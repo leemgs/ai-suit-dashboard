@@ -691,30 +691,56 @@ function showCaseDetail(c) {
 
     const firstUrl = c.url ? c.url.split(' ')[0] : '#';
     const isPreparing = c.status && c.status.includes("준비");
+    const reasonText = c.reason || "N/A";
     
     content.innerHTML = `
         <div class="detail-header">
-            <h3>${c.case_name}</h3>
-            <span class="status-badge">${c.status}</span>
+            <div class="header-main">
+                <h3>${c.case_name}</h3>
+                <div class="case-number-badge">Case No: ${c.case_no || 'Unknown'}</div>
+            </div>
+            <span class="status-badge large">${c.status}</span>
         </div>
-        <div class="detail-grid">
-            <div class="field"><span>Filed</span><strong>${c.file_date}</strong></div>
+
+        <div class="detail-grid full-grid">
+            <div class="field"><span>System ID</span><strong>${c.system_id || 'N/A'}</strong></div>
+            <div class="field"><span>Filed Date</span><strong>${c.file_date}</strong></div>
             <div class="field"><span>Court</span><strong>${c.court}</strong></div>
             <div class="field"><span>Plaintiff</span><strong>${c.plaintiff}</strong></div>
             <div class="field"><span>Defendant</span><strong>${c.defendant}</strong></div>
+            <div class="field"><span>Country</span><strong>${c.country || 'USA'}</strong></div>
+            <div class="field"><span>Plaintiff Lawyer</span><strong>${c.plaintiff_lawyer || 'N/A'}</strong></div>
+            <div class="field"><span>Defendant Lawyer</span><strong>${c.defendant_lawyer || 'N/A'}</strong></div>
         </div>
-        <div class="detail-summary">
-            <h4>Summary</h4>
-            <p>${c.summary || "No summary available."}</p>
+
+        <div class="detail-section highlight">
+            <h4>Litigation Reason (소송 이유)</h4>
+            <p>${reasonText}</p>
         </div>
+
+        <div class="detail-section">
+            <h4>Proceedings Result (진행 결과)</h4>
+            <p>${c.result || "N/A"}</p>
+        </div>
+
+        <div class="detail-section">
+            <h4>Full Case Summary & History</h4>
+            <div class="summary-text">
+                <p><strong>Summary:</strong> ${c.summary || "No detailed summary available."}</p>
+                ${c.history ? `<hr><p><strong>History:</strong> ${c.history}</p>` : ""}
+                ${c.remarks ? `<hr><p><strong>Remarks:</strong> ${c.remarks}</p>` : ""}
+            </div>
+            <div class="last-update-tag">Last Update: ${c.last_update || 'N/A'}</div>
+        </div>
+
         <div class="detail-actions">
             ${isPreparing ? `
                 <div class="warning-box animate-in">
                     <span class="warning-icon">⚠️</span>
-                    <span>Complaint document has not yet been uploaded to CourtListener.</span>
+                    <span>Legal documents have not yet been publicly uploaded to CourtListener for this case.</span>
                 </div>
             ` : `
-                <a href="${firstUrl}" target="_blank" class="btn-primary">View Docket on CourtListener</a>
+                <a href="${firstUrl}" target="_blank" class="btn-primary">View Full Docket on CourtListener</a>
             `}
             <button onclick="document.getElementById('detail-modal').style.display='none'" class="btn-secondary">Close</button>
         </div>

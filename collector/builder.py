@@ -30,21 +30,29 @@ def build_from_csv(file_path):
         print(f"Error reading CSV: {e}")
         return []
 
+    # Mapping CSV columns to a structured format for the visualizer
+    # Updated to handle both "Before" and "After" formats (with asterisks and suffixes)
     processed_data = []
     for _, row in df.iterrows():
-        # Mapping CSV columns to a structured format for the visualizer
         case_data = {
-            "case_name": row.get("소송제목 (원고 v. 피고)", "Unknown"),
-            "file_date": row.get("소송제기일", "Unknown"),
-            "case_no": row.get("소송번호", "Unknown"),
+            "case_name": row.get("소송제목 (원고 v. 피고)*", row.get("소송제목 (원고 v. 피고)", "Unknown")),
+            "file_date": row.get("소송제기일*", row.get("소송제기일", "Unknown")),
+            "case_no": row.get("소송번호*", row.get("소송번호", "Unknown")),
             "plaintiff": row.get("원고", "Unknown"),
             "defendant": row.get("피고", "Unknown"),
-            "country": row.get("국가", "USA"),
+            "country": row.get("국가*", row.get("국가", "USA")),
             "court": row.get("법원", "Unknown"),
             "status": row.get("진행현황", "Unknown"),
             "reason": row.get("소송이유", "Unknown"),
-            "url": row.get("Tracker", ""),
-            "summary": row.get("개요 및 배경 (By Gauss)", "")
+            "url": row.get("Tracker(업로드 시 제외)", row.get("Tracker", "")),
+            "summary": row.get("개요 및 배경 (By Gauss)", ""),
+            "system_id": row.get("System ID", ""),
+            "last_update": row.get("Last Update(업로드 시 제외)", row.get("Last Update", "")),
+            "history": row.get("히스토리(업로드 시 제외)", row.get("히스토리", "")),
+            "result": row.get("진행결과", ""),
+            "plaintiff_lawyer": row.get("변호사(원고)", ""),
+            "defendant_lawyer": row.get("변호사(피고)", ""),
+            "remarks": row.get("비고(업로드 시 제외)", row.get("비고", ""))
         }
         processed_data.append(case_data)
     

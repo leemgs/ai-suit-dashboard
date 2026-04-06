@@ -143,6 +143,25 @@ sudo systemctl status ai-suit-dashboard.service
 
 ---
 
+## 📊 Data Format & Maintenance
+최근 분석 효율성을 위해 소송 데이터의 CSV 포맷이 업데이트되었습니다 (v2.0).
+
+### 1. CSV 포맷 사양 (After)
+새로운 포맷은 다음과 같은 헤더 구성을 가집니다:
+- **주요 필드**: `No`, `System ID`, `진행현황`, `소송제목 (원고 v. 피고)*`, `소송번호*`, `소송제기일*`, `국가*` 등
+- **관리용 필드**: `Tracker(업로드 시 제외)`, `Last Update(업로드 시 제외)`, `비고(업로드 시 제외)` 등
+- **참고**: 별표(`*`)가 붙은 필드는 필수 항목이며, `(업로드 시 제외)` 필드는 내부 관리용 데이터임을 의미합니다.
+
+### 2. 포맷 변환 도구 (Conversion Tool)
+기존 "Before" 포맷의 CSV 파일을 새로운 포맷으로 변환하려면 제공된 스크립트를 사용하세요.
+```bash
+# 구 포맷 CSV를 신 포맷으로 변환
+python3 scripts/csv_converter.py data/old_data.csv data/new_data.csv
+```
+이 스크립트는 컬럼 순서 재배치, 헤더 레이블 업데이트(별표/제외 문구 추가), `System ID` 컬럼 추가 등을 자동으로 수행합니다.
+
+---
+
 ## 📄 Maintenance & Reproducibility
 본 레포지토리는 다음과 같은 방식으로 유지보수 및 재현 가능성을 보장합니다.
 
