@@ -1242,3 +1242,71 @@ main {
     font-size: 0.9rem;
     line-height: 1.5;
 }
+
+/* Foldable Section / Accordion UI */
+.foldable-section {
+    cursor: pointer !important;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.foldable-section:hover {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: var(--primary-glow);
+}
+
+.foldable-section .fold-icon {
+    position: absolute;
+    right: 25px;
+    top: 25px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(245, 158, 11, 0.1);
+    border-radius: 50%;
+}
+
+.foldable-section.active .fold-icon {
+    transform: rotate(180deg);
+}
+
+.foldable-content {
+    display: none;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.4s ease;
+}
+
+.foldable-section.active .foldable-content {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+    margin-top: 24px;
+}
+
+.foldable-section h4 {
+    margin-bottom: 0 !important;
+    user-select: none;
+}
+
+.foldable-section.active h4 {
+    margin-bottom: 16px !important;
+}
+
+.history-summary-box {
+    margin-bottom: 24px;
+    line-height: 1.8;
+}
+
+.history-summary-box p {
+    margin-bottom: 12px;
+}
+
+.history-summary-box strong {
+    color: white;
+    font-weight: 700;
+}

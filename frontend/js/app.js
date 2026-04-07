@@ -781,6 +781,53 @@ function parseProceedingsResult(result) {
     return html;
 }
 
+function parseHistoryCards(text) {
+    if (!text) return '';
+    
+    // Clean log lines first
+    const cleaned = cleanText(text);
+    const lines = cleaned.split('\n').filter(l => l.trim());
+    
+    let html = '';
+    let currentParagraphs = [];
+    
+    lines.forEach((line, index) => {
+        const parts = line.split(',').map(p => p.trim());
+        // Check if line matches "(Status), Date, ..."
+        if (parts.length >= 2 && parts[0].includes('(') && parts[0].includes(')')) {
+            // If we had accumulated paragraphs, flush them
+            if (currentParagraphs.length > 0) {
+                html += `<div class="history-summary-box">${currentParagraphs.map(p => `<p>${p}</p>`).join('')}</div>`;
+                currentParagraphs = [];
+            }
+            
+            const statusMatch = parts[0].match(/\((.*?)\)/);
+            const status = statusMatch ? statusMatch[1] : 'Updated';
+            const date = parts[1];
+            const content = parts.slice(2).join(', ');
+            const statusClass = status.toLowerCase() === 'started' ? 'tag-started' : 'tag-updated';
+            
+            html += `
+                <div class="result-card" style="margin-bottom: 12px;">
+                    <div class="result-card-header">
+                        <span class="update-tag ${statusClass}">${status}</span>
+                        <span class="result-date">${date}</span>
+                    </div>
+                    <div class="result-card-content">${content}</div>
+                </div>
+            `;
+        } else {
+            currentParagraphs.push(line);
+        }
+    });
+    
+    if (currentParagraphs.length > 0) {
+        html += `<div class="history-summary-box">${currentParagraphs.map(p => `<p>${p}</p>`).join('')}</div>`;
+    }
+    
+    return html;
+}
+
 function showStateCasesModal(locationName, cases) {
     const modal = document.getElementById('case-modal');
     const title = document.getElementById('modal-title');
@@ -850,13 +897,18 @@ function showCaseDetail(c) {
             ${parseProceedingsResult(c.result) || `<p>${c.result || "N/A"}</p>`}
         </div>
 
-        <div class="detail-section">
+        <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
+            <div class="fold-icon">▼</div>
             <h4>Full Case Summary & History</h4>
-            <div class="summary-text">
-                <p><strong>Summary:</strong> ${c.summary || "No detailed summary available."}</p>
-                ${c.remarks && !updateStatusHtml ? `<hr><p><strong>Remarks:</strong> ${cleanText(c.remarks).replace(/\n/g, '<br>')}</p>` : ""}
+            <div class="foldable-content">
+                <div class="summary-text">
+                    <div class="history-summary-box">
+                        <p><strong>Summary:</strong> ${c.summary || "No detailed summary available."}</p>
+                    </div>
+                    ${c.remarks ? `<hr style="margin: 20px 0; opacity: 0.1;"><div class="remarks-full">${parseHistoryCards(c.remarks)}</div>` : ""}
+                </div>
+                <div class="last-update-tag" style="margin-top: 20px;">Last Update: ${c.last_update || 'N/A'}</div>
             </div>
-            <div class="last-update-tag">Last Update: ${c.last_update || 'N/A'}</div>
         </div>
 
         <div class="detail-actions">
