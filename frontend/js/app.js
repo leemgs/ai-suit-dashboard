@@ -924,13 +924,22 @@ function showCaseDetail(c) {
 
         <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
             <div class="fold-icon">▼</div>
-            <h4>Full Case Summary & History</h4>
+            <h4>Full Case Summary</h4>
             <div class="foldable-content">
                 <div class="summary-text">
                     <div class="history-summary-box">
-                        <p><strong>Summary:</strong> ${c.summary || "No detailed summary available."}</p>
+                        ${c.summary ? `<p>${c.summary}</p>` : "<p>No detailed summary available.</p>"}
                     </div>
-                    ${c.remarks ? `<hr style="margin: 20px 0; opacity: 0.1;"><div class="remarks-full">${parseHistoryCards(c.remarks)}</div>` : ""}
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
+            <div class="fold-icon">▼</div>
+            <h4>History</h4>
+            <div class="foldable-content">
+                <div class="history-content">
+                    ${c.remarks ? `<div class="remarks-full">${parseHistoryCards(c.remarks)}</div>` : "<p>No history records available.</p>"}
                 </div>
                 <div class="last-update-tag" style="margin-top: 20px;">Last Update: ${c.last_update || 'N/A'}</div>
             </div>
