@@ -52,7 +52,8 @@ def build_from_csv(file_path):
             "result": row.get("진행결과", ""),
             "plaintiff_lawyer": row.get("변호사(원고)", ""),
             "defendant_lawyer": row.get("변호사(피고)", ""),
-            "remarks": row.get("비고(업로드 시 제외)", row.get("비고", ""))
+            "remarks": row.get("비고(업로드 시 제외)", row.get("비고", "")),
+            "target_data": row.get("대상 데이터", "")
         }
         processed_data.append(case_data)
     

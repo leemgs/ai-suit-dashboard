@@ -388,8 +388,10 @@ function renderSidebar(cases) {
         item.className = 'case-item';
         item.style.animationDelay = `${index * 0.03}s`;
         
+        const icon = getCaseIcon(c);
+        
         item.innerHTML = `
-            <div class="case-title">${c.case_name || 'Untitled Case'}</div>
+            <div class="case-title">${icon} ${c.case_name || 'Untitled Case'}</div>
             <div class="case-meta">
                 <span class="meta-icon">📍</span> ${c.court || 'Unknown Court'}
                 <span class="meta-sep">|</span>
@@ -663,6 +665,21 @@ function toggleMapDisplay(country) {
     }
 }
 
+function getCaseIcon(c) {
+    const target = (c.target_data || '').toLowerCase();
+    const reason = (c.reason || '').toLowerCase();
+    const fullText = `${target} ${reason}`;
+
+    if (fullText.includes('텍스트') || fullText.includes('text')) return '📝';
+    if (fullText.includes('오디오') || fullText.includes('audio')) return '🎵';
+    if (fullText.includes('이미지') || fullText.includes('image') || fullText.includes('사진')) return '🖼️';
+    if (fullText.includes('비디오') || fullText.includes('video') || fullText.includes('영상')) return '🎥';
+    if (fullText.includes('센서') || fullText.includes('sensor')) return '📡';
+    if (fullText.includes('3d') || fullText.includes('모델') || fullText.includes('model')) return '🧊';
+    
+    return '❗';
+}
+
 function cleanText(text) {
     if (!text) return '';
     return text.split('\n').filter(line => {
@@ -839,8 +856,9 @@ function showStateCasesModal(locationName, cases) {
     cases.forEach(c => {
         const item = document.createElement('div');
         item.className = 'modal-item';
+        const icon = getCaseIcon(c);
         item.innerHTML = `
-            <strong>${c.case_name}</strong>
+            <strong>${icon} ${c.case_name}</strong>
             <p>${c.court} | Status: ${c.status}</p>
         `;
         item.onclick = () => showCaseDetail(c);
@@ -860,10 +878,12 @@ function showCaseDetail(c) {
     
     const updateStatusHtml = parseUpdateStatus(c.remarks);
     
+    const icon = getCaseIcon(c);
+    
     content.innerHTML = `
         <div class="detail-header">
             <div class="header-main">
-                <h3>${c.case_name}</h3>
+                <h3>${icon} ${c.case_name}</h3>
                 <div class="case-number-badge">Case No: ${c.case_no || 'Unknown'}</div>
             </div>
             <span class="status-badge large">${c.status}</span>
