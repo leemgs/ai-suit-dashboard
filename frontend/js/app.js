@@ -910,7 +910,7 @@ function showCaseDetail(c) {
             <p>${reasonText}</p>
         </div>
 
-        <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
+        <div class="detail-section foldable-section active" onclick="this.classList.toggle('active')">
             <div class="fold-icon">▼</div>
             <h4>Full Case Summary</h4>
             <div class="foldable-content">
