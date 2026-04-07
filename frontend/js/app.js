@@ -663,6 +663,82 @@ function toggleMapDisplay(country) {
     }
 }
 
+function cleanText(text) {
+    if (!text) return '';
+    return text.split('\n').filter(line => {
+        // Filter out log-style lines (e.g., Name/Team/Status/Date)
+        const isLogLine = line.includes('/') && line.match(/\d{4}-\d{2}-\d{2}/);
+        return !isLogLine;
+    }).join('\n').trim();
+}
+
+function parseUpdateStatus(remarks) {
+    if (!remarks || !remarks.includes('##')) return '';
+
+    // Split by '##' but keep the header part for parsing
+    const updates = remarks.split(/(?=##)/);
+    
+    let html = '<div class="update-timeline">';
+    
+    updates.forEach(update => {
+        const lines = update.trim().split('\n');
+        if (lines.length < 1) return;
+
+        // Parse Header: ## (Status), YYYY-MM-DD, Title
+        const headerLine = lines[0].replace('##', '').trim();
+        const headerParts = headerLine.split(',').map(p => p.trim());
+        
+        const statusMatch = headerParts[0] ? headerParts[0].match(/\((.*?)\)/) : null;
+        const status = statusMatch ? statusMatch[1] : 'Updated';
+        const date = headerParts[1] || '';
+        const title = headerParts.slice(2).join(', ') || 'Update';
+
+        // Parse remaining lines for link and description
+        let link = '';
+        let contentLines = [];
+        
+        lines.slice(1).forEach(line => {
+            const trimmed = line.trim();
+            if (!trimmed) return;
+            if (trimmed.startsWith('http')) {
+                link = trimmed;
+            } else {
+                contentLines.push(trimmed);
+            }
+        });
+
+        const statusClass = status.toLowerCase() === 'started' ? 'tag-started' : 'tag-updated';
+        let content = cleanText(contentLines.join('\n'));
+        
+        // Use marked if available for content formatting
+        if (typeof marked !== 'undefined') {
+            content = marked.parse(content);
+        } else {
+            content = `<p>${content.replace(/\n/g, '<br>')}</p>`;
+        }
+
+        html += `
+            <div class="update-item">
+                <div class="update-header">
+                    <div class="update-badges">
+                        <span class="update-tag ${statusClass}">${status}</span>
+                    </div>
+                    <span class="update-date">${date}</span>
+                </div>
+                <div class="update-title">${title}</div>
+                ${link ? `<a href="${link}" target="_blank" class="update-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    관련 기사 보기
+                </a>` : ''}
+                <div class="update-content">${content}</div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    return html;
+}
+
 function showStateCasesModal(locationName, cases) {
     const modal = document.getElementById('case-modal');
     const title = document.getElementById('modal-title');
@@ -693,6 +769,8 @@ function showCaseDetail(c) {
     const isPreparing = c.status && c.status.includes("준비");
     const reasonText = c.reason || "N/A";
     
+    const updateStatusHtml = parseUpdateStatus(c.remarks);
+    
     content.innerHTML = `
         <div class="detail-header">
             <div class="header-main">
@@ -718,6 +796,13 @@ function showCaseDetail(c) {
             <p>${reasonText}</p>
         </div>
 
+        ${updateStatusHtml ? `
+        <div class="detail-section">
+            <h4>Update Status (업데이트 현황)</h4>
+            ${updateStatusHtml}
+        </div>
+        ` : ''}
+
         <div class="detail-section">
             <h4>Proceedings Result (진행 결과)</h4>
             <p>${c.result || "N/A"}</p>
@@ -727,8 +812,7 @@ function showCaseDetail(c) {
             <h4>Full Case Summary & History</h4>
             <div class="summary-text">
                 <p><strong>Summary:</strong> ${c.summary || "No detailed summary available."}</p>
-                ${c.history ? `<hr><p><strong>History:</strong> ${c.history}</p>` : ""}
-                ${c.remarks ? `<hr><p><strong>Remarks:</strong> ${c.remarks}</p>` : ""}
+                ${c.remarks && !updateStatusHtml ? `<hr><p><strong>Remarks:</strong> ${cleanText(c.remarks).replace(/\n/g, '<br>')}</p>` : ""}
             </div>
             <div class="last-update-tag">Last Update: ${c.last_update || 'N/A'}</div>
         </div>
