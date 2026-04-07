@@ -739,6 +739,48 @@ function parseUpdateStatus(remarks) {
     return html;
 }
 
+function parseProceedingsResult(result) {
+    if (!result || result === "N/A" || result === "Unknown") return '';
+    
+    const lines = result.split('\n').filter(l => l.trim());
+    if (lines.length === 0) return '';
+
+    let html = '<div class="result-list">';
+    
+    lines.forEach((line, index) => {
+        // Pattern: (Status), Date, Title
+        const parts = line.split(',').map(p => p.trim());
+        if (parts.length >= 2) {
+            const statusMatch = parts[0].match(/\((.*?)\)/);
+            const status = statusMatch ? statusMatch[1] : 'Updated';
+            const date = parts[1];
+            const content = parts.slice(2).join(', ');
+            
+            const statusClass = status.toLowerCase() === 'started' ? 'tag-started' : 'tag-updated';
+            
+            html += `
+                <div class="result-card" style="animation-delay: ${index * 0.05}s">
+                    <div class="result-card-header">
+                        <span class="update-tag ${statusClass}">${status}</span>
+                        <span class="result-date">${date}</span>
+                    </div>
+                    <div class="result-card-content">${content}</div>
+                </div>
+            `;
+        } else {
+            // Fallback for simple lines
+            html += `
+                <div class="result-card simple" style="animation-delay: ${index * 0.05}s">
+                    ${line}
+                </div>
+            `;
+        }
+    });
+
+    html += '</div>';
+    return html;
+}
+
 function showStateCasesModal(locationName, cases) {
     const modal = document.getElementById('case-modal');
     const title = document.getElementById('modal-title');
@@ -805,7 +847,7 @@ function showCaseDetail(c) {
 
         <div class="detail-section">
             <h4>Proceedings Result (진행 결과)</h4>
-            <p>${c.result || "N/A"}</p>
+            ${parseProceedingsResult(c.result) || `<p>${c.result || "N/A"}</p>`}
         </div>
 
         <div class="detail-section">
