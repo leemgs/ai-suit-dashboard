@@ -900,6 +900,11 @@ function showCaseDetail(c) {
             <div class="field"><span>Defendant Lawyer</span><strong>${c.defendant_lawyer || 'N/A'}</strong></div>
         </div>
 
+        <div class="detail-grid">
+            <div class="field"><span>Target Data (대상 데이터)</span><strong>${c.target_data || 'N/A'}</strong></div>
+            <div class="field"><span>Target Product (대상 제품)</span><strong>${c.target_product || 'N/A'}</strong></div>
+        </div>
+
         <div class="detail-section highlight">
             <h4>Litigation Reason (소송 이유)</h4>
             <p>${reasonText}</p>
