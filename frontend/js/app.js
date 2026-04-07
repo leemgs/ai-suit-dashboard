@@ -910,6 +910,18 @@ function showCaseDetail(c) {
             <p>${reasonText}</p>
         </div>
 
+        <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
+            <div class="fold-icon">▼</div>
+            <h4>Full Case Summary</h4>
+            <div class="foldable-content">
+                <div class="summary-text">
+                    <div class="history-summary-box">
+                        ${c.summary ? `<p>${c.summary}</p>` : "<p>No detailed summary available.</p>"}
+                    </div>
+                </div>
+            </div>
+        </div>
+
         ${updateStatusHtml ? `
         <div class="detail-section">
             <h4>Update Status (업데이트 현황)</h4>
@@ -922,17 +934,6 @@ function showCaseDetail(c) {
             ${parseProceedingsResult(c.result) || `<p>${c.result || "N/A"}</p>`}
         </div>
 
-        <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
-            <div class="fold-icon">▼</div>
-            <h4>Full Case Summary</h4>
-            <div class="foldable-content">
-                <div class="summary-text">
-                    <div class="history-summary-box">
-                        ${c.summary ? `<p>${c.summary}</p>` : "<p>No detailed summary available.</p>"}
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
             <div class="fold-icon">▼</div>
