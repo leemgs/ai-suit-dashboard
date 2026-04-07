@@ -122,24 +122,32 @@ sudo systemctl status ai-suit-dashboard.service
 ---
 
 ## 📊 Key Features & UI/UX
-- **High-Fidelity Interactive Maps**:
-    - **USA Map**: 50개 주 전체를 정밀하게 시각화하며, 소송 건수에 따른 히트맵 제공.
-    - **Small State UI**: 식별이 어려운 동부 연안의 작은 주(MA, RI, DC 등)를 자동 리스팅하고 호버 시 포인터 인터랙션 제공.
-    - **World Map**: 글로벌 소송 분포를 조망 가능.
-- **Unified Filter System**: 소송 진행 단계(준비, 1심, 항소, 종료 등)별 실시간 대시보드 갱신.
-- **Data-Driven Insights**:
-    - 국가별/주별 점유율 및 건수 자동 집계 요약.
-    - **CSV Export**: 시각화된 통계 데이터를 즉시 CSV로 내보내기 지원.
-- **Responsive Case Detail**:
-    - 법원 정보, 원고/피고, 사건 요약 및 공식 문서 링크(CourtListener) 유기적 연결.
+- **Interactive Litigation Heatmaps**:
+    - **Precise USA Visualization**: 50-state detailed mapping with count-based intensity gradients.
+    - **Global Perspective**: High-fidelity world map for international litigation tracking.
+    - **Advanced Navigation**: Smooth mouse-wheel zoom, panning, and responsive tooltips.
+- **Enhanced Case Intelligence (New ✨)**:
+    - **Update Status Timeline**: A professional vertical timeline tracking litigation milestones with status-coded badges (Started/Updated).
+    - **Modern Result Cards**: "Proceedings Result" are now grouped into sleek, scannable cards for complex legal developments.
+    - **Dynamic Category Icons**: Cases are automatically tagged with visual icons based on data type (📝 Text, 🎵 Audio, 🖼️ Image, 🎥 Video, 📡 Sensor, etc.).
+    - **Foldable Information Architecture**: High-density content like "Full Case Summary & History" is now foldable to maintain a clean interface.
+- **Privacy & Data Integrity**:
+    - **Automatic Log Filtering**: Intelligent `cleanText` engine that strips internal administrative logs (Team/Status logs) from public views.
+    - **Wide-Screen Optimization**: Popup modals optimized at **1400px** width for maximum readability of legal documents.
+- **Unified Filter & Search**:
+    - Multi-stage status filtering (Ready, 1st Instance, Appeal, Closed, etc.).
+    - Real-time client-side search across case titles, courts, and descriptions.
+- **Data Export & Insights**:
+    - Country-wise share analysis and summary reporting.
+    - **CSV Export**: Direct export of visualized statistics for offline reporting.
 
 ---
 
 ## 📸 Demo Screenshots
 
-| Global Litigation Map | USA Regional Heatmap | Real-time Case Search |
+| Global Litigation Map | Premium Case Timeline | Foldable Deep Dive |
 | :---: | :---: | :---: |
-| ![Global View](/var/www/invain/.gemini/antigravity/brain/d1ebc7cc-4174-42a5-b969-fb0425921f69/demo_global_map_png_1775216153968.png) | ![USA View](/var/www/invain/.gemini/antigravity/brain/d1ebc7cc-4174-42a5-b969-fb0425921f69/demo_usa_map_png_1775216173609.png) | ![Search View](/var/www/invain/.gemini/antigravity/brain/d1ebc7cc-4174-42a5-b969-fb0425921f69/demo_search_feature_png_1775216188169.png) |
+| ![Global View](/var/www/invain/.gemini/antigravity/brain/d1ebc7cc-4174-42a5-b969-fb0425921f69/demo_global_map_png_1775216153968.png) | (Timeline UI enabled) | (Foldable sections) |
 
 ---
 
