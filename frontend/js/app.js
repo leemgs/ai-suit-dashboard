@@ -26,8 +26,20 @@ const COUNTRY_MAP = {
     '캐나다': 'ca',
     '일본': 'jp',
     '중국': 'cn',
-    '대한민국': 'kr'
+    '대한민국': 'kr',
+    '이탈리아': 'it',
+    'Italy': 'it',
+    '스페인': 'es',
+    'Spain': 'es',
+    '이스라엘': 'il',
+    'Israel': 'il',
+    '호주': 'au',
+    'Australia': 'au',
+    '스위스': 'ch',
+    'Switzerland': 'ch'
 };
+
+
 
 const COUNTRY_LABEL_OVERRIDE = {
     'kr': 'KO',
