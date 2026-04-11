@@ -590,11 +590,12 @@ main {
     font-family: 'Arial', sans-serif;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    /* Responsive font size: floor is now 3 as requested */
-    --base-size: 6px;
+    /* Responsive font size: Default is now 8px for US map as requested */
+    --base-size: 8px;
     --min-size: 3px;
     font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
 }
+
 
 .state-label.world-label {
     --base-size: 14px;
