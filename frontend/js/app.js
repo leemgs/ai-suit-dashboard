@@ -676,9 +676,22 @@ function getCaseIcon(c) {
     if (fullText.includes('비디오') || fullText.includes('video') || fullText.includes('영상')) return '🎥';
     if (fullText.includes('센서') || fullText.includes('sensor')) return '📡';
     if (fullText.includes('3d') || fullText.includes('모델') || fullText.includes('model')) return '🧊';
-    
     return '❗';
 }
+
+function getStatusKey(status) {
+    if (!status) return 'unknown';
+    const s = status.toLowerCase();
+    if (s.includes('준비')) return 'ready';
+    if (s.includes('시작')) return 'started';
+    if (s.includes('1심')) return 'first';
+    if (s.includes('2심')) return 'second';
+    if (s.includes('판결')) return 'judgment';
+    if (s.includes('항소')) return 'appeal';
+    if (s.includes('종')) return 'closed';
+    return 'other';
+}
+
 
 function cleanText(text) {
     if (!text) return '';
@@ -857,13 +870,19 @@ function showStateCasesModal(locationName, cases) {
         const item = document.createElement('div');
         item.className = 'modal-item';
         const icon = getCaseIcon(c);
+        const courtDisplay = (c.court && c.court !== '-') ? c.court : 'Court information unavailable';
+        
         item.innerHTML = `
-            <strong>${icon} ${c.case_name}</strong>
-            <p>${c.court} | Status: ${c.status}</p>
+            <div class="modal-item-title">${icon} ${c.case_name}</div>
+            <div class="modal-item-meta">
+                <span class="modal-item-court"><span class="meta-icon">📍</span> ${courtDisplay}</span>
+                <span class="status-badge-small status-${getStatusKey(c.status)}">${c.status}</span>
+            </div>
         `;
         item.onclick = () => showCaseDetail(c);
         list.appendChild(item);
     });
+
 
     modal.style.display = 'flex';
 }
