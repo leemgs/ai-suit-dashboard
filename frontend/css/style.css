@@ -583,14 +583,14 @@ main {
     pointer-events: none;
     user-select: none;
     letter-spacing: -0.01em;
-    opacity: 0.8; /* Slightly more opaque for clarity */
+    opacity: 0.8;
     paint-order: stroke;
     stroke: #000000;
     stroke-width: 0.15px;
-    font-family: 'Arial', sans-serif; /* Explicitly set to Arial */
+    font-family: 'Arial', sans-serif;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    /* Responsive font size: base size is optimized for clarity, floor is 6 as requested */
+    /* Responsive font size: base size is optimized for clarity, floor is 6 universal */
     --base-size: 6px;
     --min-size: 6px;
     font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
@@ -598,7 +598,7 @@ main {
 
 .state-label.world-label {
     --base-size: 14px;
-    --min-size: 10px; /* Floor of 10 for World map */
+    --min-size: 6px; /* Updated floor to 6 for World map as requested */
     stroke-width: 0.6px;
     font-weight: 900;
 }
@@ -607,8 +607,9 @@ main {
     opacity: 1;
     fill: #ffffff !important;
     filter: drop-shadow(0 0 4px rgba(0,0,0,1));
-    --base-size: 8px; /* Slightly larger when active */
+    --base-size: 8px;
 }
+
 
 
 .state-label.world-label.active-label {
