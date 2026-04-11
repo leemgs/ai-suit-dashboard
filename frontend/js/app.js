@@ -926,25 +926,14 @@ function showCaseDetail(c) {
         <div class="detail-section">
             <h4>Update Status (업데이트 현황)</h4>
             ${updateStatusHtml}
+            <div class="last-update-tag">Last Update: ${c.last_update || 'N/A'}</div>
         </div>
-        ` : ''}
-
+        ` : `
         <div class="detail-section">
-            <h4>Proceedings Result (진행 결과)</h4>
-            ${parseProceedingsResult(c.result) || `<p>${c.result || "N/A"}</p>`}
+            <div class="last-update-tag">Last Update: ${c.last_update || 'N/A'}</div>
         </div>
+        `}
 
-
-        <div class="detail-section foldable-section" onclick="this.classList.toggle('active')">
-            <div class="fold-icon">▼</div>
-            <h4>History</h4>
-            <div class="foldable-content">
-                <div class="history-content">
-                    ${c.remarks ? `<div class="remarks-full">${parseHistoryCards(c.remarks)}</div>` : "<p>No history records available.</p>"}
-                </div>
-                <div class="last-update-tag" style="margin-top: 20px;">Last Update: ${c.last_update || 'N/A'}</div>
-            </div>
-        </div>
 
         <div class="detail-actions">
             ${isPreparing ? `
@@ -1051,6 +1040,7 @@ function applyTransform() {
     const wrapper = document.getElementById('map-svg-wrapper');
     if (wrapper) {
         wrapper.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentScale})`;
+        wrapper.style.setProperty('--map-scale', currentScale);
     }
 }
 

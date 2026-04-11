@@ -578,7 +578,6 @@ main {
 /* Map Labels */
 .state-label {
     fill: #ffffff !important;
-    font-size: 3px;
     font-weight: 800;
     text-anchor: middle;
     pointer-events: none;
@@ -589,11 +588,16 @@ main {
     stroke: #000000;
     stroke-width: 0.15px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Responsive font size: shrinks as map zooms in, but has a minimum floor */
+    --base-size: 3px;
+    --min-size: 2px;
+    font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
 }
 
-/* Worldwide labels have a larger viewBox scale */
 .state-label.world-label {
-    font-size: 14px;
+    --base-size: 14px;
+    --min-size: 10px; /* Floor of 10 for World map as requested */
     stroke-width: 0.6px;
     font-weight: 900;
 }
@@ -602,13 +606,14 @@ main {
     opacity: 1;
     fill: #ffffff !important;
     filter: drop-shadow(0 0 4px rgba(0,0,0,1));
-    font-size: 3.5px;
+    --base-size: 3.5px;
 }
 
 .state-label.world-label.active-label {
-    font-size: 18px;
+    --base-size: 18px;
     fill: #ffffff !important;
 }
+
 
 /* Zoom Controls Overlay */
 .zoom-controls {
