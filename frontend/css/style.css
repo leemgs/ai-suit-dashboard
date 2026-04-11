@@ -590,17 +590,15 @@ main {
     font-family: 'Arial', sans-serif;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    /* Responsive font size: Default is now 4px for US map as requested */
-    --base-size: 4px;
-    --min-size: 3px;
+    /* Responsive font size: Default 3px, Minimum 1px as requested */
+    --base-size: 3px;
+    --min-size: 1px;
     font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
 }
 
-
-
 .state-label.world-label {
     --base-size: 14px;
-    --min-size: 3px; /* Floor of 3 for World map as requested */
+    --min-size: 1px; /* Floor of 1 as requested */
     stroke-width: 0.4px;
     font-weight: 900;
 }
@@ -609,8 +607,9 @@ main {
     opacity: 1;
     fill: #ffffff !important;
     filter: drop-shadow(0 0 4px rgba(0,0,0,1));
-    --base-size: 8px;
+    --base-size: 4px;
 }
+
 
 
 
