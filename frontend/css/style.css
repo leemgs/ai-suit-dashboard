@@ -586,20 +586,20 @@ main {
     opacity: 0.8;
     paint-order: stroke;
     stroke: #000000;
-    stroke-width: 0.15px;
+    stroke-width: 0.1px;
     font-family: 'Arial', sans-serif;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    /* Responsive font size: base size is optimized for clarity, floor is 6 universal */
+    /* Responsive font size: floor is now 3 as requested */
     --base-size: 6px;
-    --min-size: 6px;
+    --min-size: 3px;
     font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
 }
 
 .state-label.world-label {
     --base-size: 14px;
-    --min-size: 6px; /* Updated floor to 6 for World map as requested */
-    stroke-width: 0.6px;
+    --min-size: 3px; /* Floor of 3 for World map as requested */
+    stroke-width: 0.4px;
     font-weight: 900;
 }
 
@@ -609,6 +609,7 @@ main {
     filter: drop-shadow(0 0 4px rgba(0,0,0,1));
     --base-size: 8px;
 }
+
 
 
 
