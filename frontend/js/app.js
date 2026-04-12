@@ -1079,6 +1079,8 @@ function initMapControls() {
             translateX = e.clientX - startX;
             translateY = e.clientY - startY;
             applyTransform();
+        } else if (isSelecting && box) {
+            const vRect = viewport.getBoundingClientRect();
             const curX = e.clientX;
             const curY = e.clientY;
             
@@ -1093,6 +1095,7 @@ function initMapControls() {
             box.style.height = `${height}px`;
         }
     };
+
 
     window.onmouseup = () => {
         if (isSelecting) {
@@ -1117,47 +1120,48 @@ function zoomToBox(boxRect) {
 
     const vRect = viewport.getBoundingClientRect();
     
-    // 1. Get box coordinates relative to the viewport
-    const boxX1 = boxRect.left - vRect.left;
-    const boxY1 = boxRect.top - vRect.top;
-    const boxX2 = boxRect.right - vRect.left;
-    const boxY2 = boxRect.bottom - vRect.top;
+    // 1. Calculate selection center relative to viewport
+    const screenCX = (boxRect.left + boxRect.right) / 2 - vRect.left;
+    const screenCY = (boxRect.top + boxRect.bottom) / 2 - vRect.top;
 
-    // 2. Map viewport-relative pixels back to map layout coordinates (scale 1, trans 0)
-    // Key formula: LayoutCoordinate = (ViewportRelativePixel - CurrentTranslation) / CurrentScale
-    const mX1 = (boxX1 - translateX) / currentScale;
-    const mY1 = (boxY1 - translateY) / currentScale;
-    const mX2 = (boxX2 - translateX) / currentScale;
-    const mY2 = (boxY2 - translateY) / currentScale;
-
-    const mWidth = mX2 - mX1;
-    const mHeight = mY2 - mY1;
-
-    // 3. Calculate new scale to fit the select rectangle, with 15% padding for better viewing
-    const sX = vRect.width / mWidth;
-    const sY = vRect.height / mHeight;
-    let targetScale = Math.min(sX, sY) * 0.85;
-
-    // Support ultra-deep zoom for small geographic regions
-    currentScale = Math.min(Math.max(targetScale, 0.5), 80);
-
-    // 4. Center the chosen coordinates in the viewport precisely
-    const mCenterX = (mX1 + mX2) / 2;
-    const mCenterY = (mY1 + mY2) / 2;
+    // 2. Calculate scale factor to fit selection to viewport (with 15% padding)
+    const scaleFactor = Math.min(vRect.width / boxRect.width, vRect.height / boxRect.height) * 0.85;
     
-    translateX = (vRect.width / 2) - (mCenterX * currentScale);
-    translateY = (vRect.height / 2) - (mCenterY * currentScale);
+    // 3. Apply scale change with 100x cap for ultra-detail
+    const oldScale = currentScale;
+    currentScale = Math.min(Math.max(currentScale * scaleFactor, 0.5), 100);
+
+    // 4. Update translation to keep the selection center at the viewport center
+    const actualScaleChange = currentScale / oldScale;
+    
+    // Unified Pivot Formula: NewTranslate = VpCenter - (SelectionPos - OldTranslate) * ScaleChange
+    translateX = (vRect.width / 2) - (screenCX - translateX) * actualScaleChange;
+    translateY = (vRect.height / 2) - (screenCY - translateY) * actualScaleChange;
 
     applyTransform();
 }
 
 function updateTransform(delta) {
-    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 80);
-    if (newScale !== currentScale) {
-        currentScale = newScale;
+    // Basic incremental zoom for buttons
+    const oldScale = currentScale;
+    const scaleFactor = delta > 0 ? 1.2 : 0.8;
+    currentScale = Math.min(Math.max(currentScale * scaleFactor, 0.5), 100);
+    
+    if (currentScale !== oldScale) {
+        const viewport = document.getElementById('map-viewport');
+        if (viewport) {
+            const vRect = viewport.getBoundingClientRect();
+            const actualFactor = currentScale / oldScale;
+            // Zoom towards viewport center
+            const cx = vRect.width / 2;
+            const cy = vRect.height / 2;
+            translateX = cx - (cx - translateX) * actualFactor;
+            translateY = cy - (cy - translateY) * actualFactor;
+        }
         applyTransform();
     }
 }
+
 
 
 function resetTransform() {
