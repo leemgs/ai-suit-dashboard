@@ -449,11 +449,11 @@ main {
     overflow: hidden;
     position: relative;
     background: #020617;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    /* Removed flex centering for more predictable map math */
+    display: block;
     border-bottom: 1px solid var(--border);
 }
+
 
 .map-viewport:active {
     cursor: grabbing;

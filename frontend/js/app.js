@@ -1079,12 +1079,9 @@ function initMapControls() {
             translateX = e.clientX - startX;
             translateY = e.clientY - startY;
             applyTransform();
-        } else if (isSelecting && box) {
-            const vRect = viewport.getBoundingClientRect();
             const curX = e.clientX;
             const curY = e.clientY;
             
-            // Constrain coords to viewport slightly if needed, but clientX is fine
             const left = Math.min(selectStartX, curX);
             const top = Math.min(selectStartY, curY);
             const width = Math.abs(curX - selectStartX);
@@ -1100,13 +1097,11 @@ function initMapControls() {
     window.onmouseup = () => {
         if (isSelecting) {
             isSelecting = false;
-            document.body.style.userSelect = ''; // Re-enable selection
+            document.body.style.userSelect = ''; 
             if (box) {
                 const boxRect = box.getBoundingClientRect();
                 box.style.display = 'none';
-                
-                // Set a small threshold for box zoom
-                if (boxRect.width > 15 && boxRect.height > 15) {
+                if (boxRect.width > 10 && boxRect.height > 10) {
                     zoomToBox(boxRect);
                 }
             }
@@ -1117,48 +1112,41 @@ function initMapControls() {
 }
 
 function zoomToBox(boxRect) {
-    const wrapper = document.getElementById('map-svg-wrapper');
     const viewport = document.getElementById('map-viewport');
-    if (!wrapper || !viewport) return;
+    if (!viewport) return;
 
     const vRect = viewport.getBoundingClientRect();
-    const wRect = wrapper.getBoundingClientRect();
     
-    // Core Logic: Map screen selection back to the base map coordinates
-    // We use the current bounding rect of the wrapper (which includes scale/translate)
-    // to find where the box is relative to the map's current state.
-    const x1 = (boxRect.left - wRect.left) / currentScale;
-    const y1 = (boxRect.top - wRect.top) / currentScale;
-    const x2 = (boxRect.right - wRect.left) / currentScale;
-    const y2 = (boxRect.bottom - wRect.top) / currentScale;
+    const boxX1 = boxRect.left - vRect.left;
+    const boxY1 = boxRect.top - vRect.top;
+    const boxX2 = boxRect.right - vRect.left;
+    const boxY2 = boxRect.bottom - vRect.top;
 
-    const selW = x2 - x1;
-    const selH = y2 - y1;
+    const mX1 = (boxX1 - translateX) / currentScale;
+    const mY1 = (boxY1 - translateY) / currentScale;
+    const mX2 = (boxX2 - translateX) / currentScale;
+    const mY2 = (boxY2 - translateY) / currentScale;
 
-    // Calculate new scale to fit the selection into the viewport
-    const scaleX = vRect.width / selW;
-    const scaleY = vRect.height / selH;
+    const mWidth = mX2 - mX1;
+    const mHeight = mY2 - mY1;
+
+    const sX = vRect.width / mWidth;
+    const sY = vRect.height / mHeight;
+    let targetScale = Math.min(sX, sY) * 0.9;
+
+    currentScale = Math.min(Math.max(targetScale, 0.5), 50);
+
+    const mCenterX = (mX1 + mX2) / 2;
+    const mCenterY = (mY1 + mY2) / 2;
     
-    // Use the smaller scale factor to ensure the whole box fits, add 15% margin
-    let newScale = Math.min(scaleX, scaleY) * 0.85;
-
-    // Clamp to min/max
-    newScale = Math.min(Math.max(newScale, 0.5), 10);
-    currentScale = newScale;
-
-    // Center the chosen map area in the viewport
-    const selCX = (x1 + x2) / 2;
-    const selCY = (y1 + y2) / 2;
-    
-    translateX = (vRect.width / 2) - (selCX * currentScale);
-    translateY = (vRect.height / 2) - (selCY * currentScale);
+    translateX = (vRect.width / 2) - (mCenterX * currentScale);
+    translateY = (vRect.height / 2) - (mCenterY * currentScale);
 
     applyTransform();
 }
 
-
 function updateTransform(delta) {
-    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 10);
+    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 50);
     if (newScale !== currentScale) {
         currentScale = newScale;
         applyTransform();
@@ -1171,6 +1159,7 @@ function resetTransform() {
     translateY = 0;
     applyTransform();
 }
+
 
 
 function applyTransform() {
