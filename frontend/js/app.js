@@ -240,7 +240,11 @@ async function initApp() {
 
 function updateToggleBtnText() {
     const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
-    const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+    const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => {
+        const text = cb.nextElementSibling.textContent;
+        return text.split('(')[0].trim();
+    });
+
     const btn = document.getElementById('status-toggle-btn');
     
     if (selected.length === 0) {
@@ -317,18 +321,12 @@ function updateVisualization(cases, selectedStatuses) {
         return;
     }
 
-    // 1. Filter cases by selected statuses
     const filtered = cases.filter(c => {
         if (!c.status) return false;
-        const caseStatus = c.status.trim();
-        return selectedStatuses.some(s => {
-            const filterValue = s.trim();
-            if (filterValue === '종' || filterValue === '종결' || filterValue === '종료') {
-                return caseStatus.includes('종결') || caseStatus.includes('종료') || caseStatus.includes('종');
-            }
-            return caseStatus.includes(filterValue);
-        });
+        const key = getStatusKey(c.status);
+        return selectedStatuses.includes(key);
     });
+
 
     // Store globally for search filtering
     currentFilteredCases = filtered;
@@ -461,19 +459,19 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
         currentCases.forEach(c => {
             const s = c.status || 'Unknown';
             let group = '기타';
-            if (s.includes('준비')) group = '준비';
-            else if (s.includes('시작')) group = '시작';
-            else if (s.includes('1심')) group = '1심';
-            else if (s.includes('2심')) group = '2심';
-            else if (s.includes('항소')) group = '항소';
-            else if (s.includes('판결')) group = '판결';
-            else if (s.includes('종')) group = '종료/종결';
+            if (s.includes('준비')) group = '준비 중';
+            else if (s.includes('항소')) group = '항소 제기됨';
+            else if (s.includes('제기') || s.includes('시작')) group = '소 제기됨';
+            else if (s.includes('1심')) group = '1심 진행중';
+            else if (s.includes('2심')) group = '2심 진행중';
+            else if (s.includes('판결')) group = '판결 선고';
+            else if (s.includes('종')) group = '사건 종결';
             
             counts[group] = (counts[group] || 0) + 1;
         });
 
-        // Use standard display order
-        const displayOrder = ['준비', '시작', '1심', '2심', '판결', '항소', '종료/종결'];
+        const displayOrder = ['준비 중', '소 제기됨', '1심 진행중', '2심 진행중', '판결 선고', '항소 제기됨', '사건 종결'];
+
         displayOrder.forEach(label => {
             const count = counts[label] || 0;
             const badge = document.createElement('div');
@@ -694,15 +692,19 @@ function getCaseIcon(c) {
 function getStatusKey(status) {
     if (!status) return 'unknown';
     const s = status.toLowerCase();
+    
+    // Order matters to avoid keyword collisions (e.g., '항소 제기' contains both)
     if (s.includes('준비')) return 'ready';
-    if (s.includes('시작')) return 'started';
-    if (s.includes('1심')) return 'first';
-    if (s.includes('2심')) return 'second';
-    if (s.includes('판결')) return 'judgment';
     if (s.includes('항소')) return 'appeal';
-    if (s.includes('종')) return 'closed';
+    if (s.includes('2심')) return 'second';
+    if (s.includes('1심')) return 'first';
+    if (s.includes('판결')) return 'judgment';
+    if (s.includes('제기') || s.includes('시작')) return 'started';
+    if (s.includes('종') || s.includes('결')) return 'closed';
+    
     return 'other';
 }
+
 
 
 function cleanText(text) {
