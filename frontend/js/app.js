@@ -1045,13 +1045,19 @@ function initMapControls() {
     };
 
     // Interaction Modes: Panning & Box Zoom
+    // Interaction Modes: Panning & Box Zoom
     viewport.onmousedown = (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0) return; // Left click only
 
         if (e.shiftKey) {
+            e.preventDefault(); // CRITICAL: Stop text selection/drag interference
             isSelecting = true;
             selectStartX = e.clientX;
             selectStartY = e.clientY;
+            
+            document.body.style.userSelect = 'none'; // Disable selection globally
+            viewport.style.cursor = 'crosshair';
+
             if (box) {
                 const vRect = viewport.getBoundingClientRect();
                 box.style.display = 'block';
@@ -1078,6 +1084,7 @@ function initMapControls() {
             const curX = e.clientX;
             const curY = e.clientY;
             
+            // Constrain coords to viewport slightly if needed, but clientX is fine
             const left = Math.min(selectStartX, curX);
             const top = Math.min(selectStartY, curY);
             const width = Math.abs(curX - selectStartX);
@@ -1093,10 +1100,13 @@ function initMapControls() {
     window.onmouseup = () => {
         if (isSelecting) {
             isSelecting = false;
+            document.body.style.userSelect = ''; // Re-enable selection
             if (box) {
                 const boxRect = box.getBoundingClientRect();
                 box.style.display = 'none';
-                if (boxRect.width > 20 && boxRect.height > 20) {
+                
+                // Set a small threshold for box zoom
+                if (boxRect.width > 15 && boxRect.height > 15) {
                     zoomToBox(boxRect);
                 }
             }
@@ -1114,23 +1124,38 @@ function zoomToBox(boxRect) {
     const vRect = viewport.getBoundingClientRect();
     const wRect = wrapper.getBoundingClientRect();
     
+    // Core Logic: Map screen selection back to the base map coordinates
+    // We use the current bounding rect of the wrapper (which includes scale/translate)
+    // to find where the box is relative to the map's current state.
     const x1 = (boxRect.left - wRect.left) / currentScale;
     const y1 = (boxRect.top - wRect.top) / currentScale;
     const x2 = (boxRect.right - wRect.left) / currentScale;
     const y2 = (boxRect.bottom - wRect.top) / currentScale;
 
-    const sW = x2 - x1;
-    const sH = y2 - y1;
+    const selW = x2 - x1;
+    const selH = y2 - y1;
 
-    const scaleX = vRect.width / sW;
-    const scaleY = vRect.height / sH;
-    currentScale = Math.min(Math.max(Math.min(scaleX, scaleY) * 0.85, 0.5), 10);
+    // Calculate new scale to fit the selection into the viewport
+    const scaleX = vRect.width / selW;
+    const scaleY = vRect.height / selH;
+    
+    // Use the smaller scale factor to ensure the whole box fits, add 15% margin
+    let newScale = Math.min(scaleX, scaleY) * 0.85;
 
-    translateX = (vRect.width / 2) - ((x1 + x2) / 2 * currentScale);
-    translateY = (vRect.height / 2) - ((y1 + y2) / 2 * currentScale);
+    // Clamp to min/max
+    newScale = Math.min(Math.max(newScale, 0.5), 10);
+    currentScale = newScale;
+
+    // Center the chosen map area in the viewport
+    const selCX = (x1 + x2) / 2;
+    const selCY = (y1 + y2) / 2;
+    
+    translateX = (vRect.width / 2) - (selCX * currentScale);
+    translateY = (vRect.height / 2) - (selCY * currentScale);
 
     applyTransform();
 }
+
 
 function updateTransform(delta) {
     const newScale = Math.min(Math.max(currentScale + delta, 0.5), 10);
