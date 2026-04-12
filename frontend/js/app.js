@@ -1025,37 +1025,36 @@ function initMapControls() {
     zoomOut.onclick = () => updateTransform(-0.2);
     zoomReset.onclick = resetTransform;
 
-    // Enhanced Wheel Zoom
+    // Mouse Wheel - Unified Pivot Zoom
     viewport.onwheel = (e) => {
         e.preventDefault();
-        const delta = e.deltaY > 0 ? -0.1 : 0.1;
-        
-        const mouseX = e.clientX;
-        const mouseY = e.clientY;
-        
+        const factor = e.deltaY > 0 ? 0.9 : 1.1;
         const oldScale = currentScale;
-        currentScale = Math.min(Math.max(currentScale + delta, 0.5), 10);
-        
+        currentScale = Math.min(Math.max(currentScale * factor, 0.5), 100);
+
         if (currentScale !== oldScale) {
-            const scaleFactor = currentScale / oldScale;
-            translateX = mouseX - (mouseX - translateX) * scaleFactor;
-            translateY = mouseY - (mouseY - translateY) * scaleFactor;
+            const vRect = viewport.getBoundingClientRect();
+            const mouseX = e.clientX - vRect.left;
+            const mouseY = e.clientY - vRect.top;
+            const actualFactor = currentScale / oldScale;
+
+            translateX = mouseX - (mouseX - translateX) * actualFactor;
+            translateY = mouseY - (mouseY - translateY) * actualFactor;
             applyTransform();
         }
     };
 
-    // Interaction Modes: Panning & Box Zoom
-    // Interaction Modes: Panning & Box Zoom
+    // Modes: Shift+Drag for Box, Drag for Pan
     viewport.onmousedown = (e) => {
-        if (e.button !== 0) return; // Left click only
+        if (e.button !== 0) return;
 
         if (e.shiftKey) {
-            e.preventDefault(); // CRITICAL: Stop text selection/drag interference
+            e.preventDefault();
             isSelecting = true;
             selectStartX = e.clientX;
             selectStartY = e.clientY;
             
-            document.body.style.userSelect = 'none'; // Disable selection globally
+            document.body.style.userSelect = 'none';
             viewport.style.cursor = 'crosshair';
 
             if (box) {
@@ -1071,6 +1070,7 @@ function initMapControls() {
             startX = e.clientX - translateX;
             startY = e.clientY - translateY;
             viewport.style.cursor = 'grabbing';
+            isSelecting = false; // Guard
         }
     };
 
@@ -1081,36 +1081,36 @@ function initMapControls() {
             applyTransform();
         } else if (isSelecting && box) {
             const vRect = viewport.getBoundingClientRect();
-            const curX = e.clientX;
-            const curY = e.clientY;
-            
-            const left = Math.min(selectStartX, curX);
-            const top = Math.min(selectStartY, curY);
-            const width = Math.abs(curX - selectStartX);
-            const height = Math.abs(curY - selectStartY);
-            
-            box.style.left = `${left - vRect.left}px`;
-            box.style.top = `${top - vRect.top}px`;
-            box.style.width = `${width}px`;
-            box.style.height = `${height}px`;
+            const x = Math.min(selectStartX, e.clientX);
+            const y = Math.min(selectStartY, e.clientY);
+            const w = Math.abs(e.clientX - selectStartX);
+            const h = Math.abs(e.clientY - selectStartY);
+
+            box.style.left = `${x - vRect.left}px`;
+            box.style.top = `${y - vRect.top}px`;
+            box.style.width = `${w}px`;
+            box.style.height = `${h}px`;
         }
     };
-
 
     window.onmouseup = () => {
         if (isSelecting) {
             isSelecting = false;
-            document.body.style.userSelect = ''; 
+            document.body.style.userSelect = '';
+            viewport.style.cursor = 'grab';
+            
             if (box) {
                 const boxRect = box.getBoundingClientRect();
                 box.style.display = 'none';
-                if (boxRect.width > 10 && boxRect.height > 10) {
+                if (boxRect.width > 20 && boxRect.height > 20) {
                     zoomToBox(boxRect);
                 }
             }
         }
         isDragging = false;
-        if (viewport) viewport.style.cursor = 'grab';
+        if (viewport && viewport.style.cursor === 'grabbing') {
+            viewport.style.cursor = 'grab';
+        }
     };
 }
 
@@ -1119,42 +1119,34 @@ function zoomToBox(boxRect) {
     if (!viewport) return;
 
     const vRect = viewport.getBoundingClientRect();
-    
-    // 1. Calculate selection center relative to viewport
     const screenCX = (boxRect.left + boxRect.right) / 2 - vRect.left;
     const screenCY = (boxRect.top + boxRect.bottom) / 2 - vRect.top;
 
-    // 2. Calculate scale factor to fit selection to viewport (with 15% padding)
-    const scaleFactor = Math.min(vRect.width / boxRect.width, vRect.height / boxRect.height) * 0.85;
+    const factor = Math.min(vRect.width / boxRect.width, vRect.height / boxRect.height) * 0.9;
     
-    // 3. Apply scale change with 100x cap for ultra-detail
     const oldScale = currentScale;
-    currentScale = Math.min(Math.max(currentScale * scaleFactor, 0.5), 100);
+    currentScale = Math.min(Math.max(currentScale * factor, 0.5), 100);
 
-    // 4. Update translation to keep the selection center at the viewport center
-    const actualScaleChange = currentScale / oldScale;
+    const actualChange = currentScale / oldScale;
     
-    // Unified Pivot Formula: NewTranslate = VpCenter - (SelectionPos - OldTranslate) * ScaleChange
-    translateX = (vRect.width / 2) - (screenCX - translateX) * actualScaleChange;
-    translateY = (vRect.height / 2) - (screenCY - translateY) * actualScaleChange;
+    translateX = (vRect.width / 2) - (screenCX - translateX) * actualChange;
+    translateY = (vRect.height / 2) - (screenCY - translateY) * actualChange;
 
     applyTransform();
 }
 
 function updateTransform(delta) {
-    // Basic incremental zoom for buttons
     const oldScale = currentScale;
-    const scaleFactor = delta > 0 ? 1.2 : 0.8;
-    currentScale = Math.min(Math.max(currentScale * scaleFactor, 0.5), 100);
+    const factor = delta > 0 ? 1.25 : 0.8;
+    currentScale = Math.min(Math.max(currentScale * factor, 0.5), 100);
     
     if (currentScale !== oldScale) {
         const viewport = document.getElementById('map-viewport');
         if (viewport) {
             const vRect = viewport.getBoundingClientRect();
-            const actualFactor = currentScale / oldScale;
-            // Zoom towards viewport center
             const cx = vRect.width / 2;
             const cy = vRect.height / 2;
+            const actualFactor = currentScale / oldScale;
             translateX = cx - (cx - translateX) * actualFactor;
             translateY = cy - (cy - translateY) * actualFactor;
         }
