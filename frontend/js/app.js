@@ -1117,11 +1117,14 @@ function zoomToBox(boxRect) {
 
     const vRect = viewport.getBoundingClientRect();
     
+    // 1. Get box coordinates relative to the viewport
     const boxX1 = boxRect.left - vRect.left;
     const boxY1 = boxRect.top - vRect.top;
     const boxX2 = boxRect.right - vRect.left;
     const boxY2 = boxRect.bottom - vRect.top;
 
+    // 2. Map viewport-relative pixels back to map layout coordinates (scale 1, trans 0)
+    // Key formula: LayoutCoordinate = (ViewportRelativePixel - CurrentTranslation) / CurrentScale
     const mX1 = (boxX1 - translateX) / currentScale;
     const mY1 = (boxY1 - translateY) / currentScale;
     const mX2 = (boxX2 - translateX) / currentScale;
@@ -1130,12 +1133,15 @@ function zoomToBox(boxRect) {
     const mWidth = mX2 - mX1;
     const mHeight = mY2 - mY1;
 
+    // 3. Calculate new scale to fit the select rectangle, with 15% padding for better viewing
     const sX = vRect.width / mWidth;
     const sY = vRect.height / mHeight;
-    let targetScale = Math.min(sX, sY) * 0.9;
+    let targetScale = Math.min(sX, sY) * 0.85;
 
-    currentScale = Math.min(Math.max(targetScale, 0.5), 50);
+    // Support ultra-deep zoom for small geographic regions
+    currentScale = Math.min(Math.max(targetScale, 0.5), 80);
 
+    // 4. Center the chosen coordinates in the viewport precisely
     const mCenterX = (mX1 + mX2) / 2;
     const mCenterY = (mY1 + mY2) / 2;
     
@@ -1146,12 +1152,13 @@ function zoomToBox(boxRect) {
 }
 
 function updateTransform(delta) {
-    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 50);
+    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 80);
     if (newScale !== currentScale) {
         currentScale = newScale;
         applyTransform();
     }
 }
+
 
 function resetTransform() {
     currentScale = 1;
