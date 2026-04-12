@@ -1007,53 +1007,133 @@ let currentScale = 1;
 let translateX = 0;
 let translateY = 0;
 let isDragging = false;
+let isSelecting = false;
 let startX, startY;
+let selectStartX, selectStartY;
 
 function initMapControls() {
     const viewport = document.getElementById('map-viewport');
-    const wrapper = document.getElementById('map-svg-wrapper');
     const zoomIn = document.getElementById('zoom-in');
     const zoomOut = document.getElementById('zoom-out');
     const zoomReset = document.getElementById('zoom-reset');
+    const box = document.getElementById('selection-box');
 
-    if (!viewport || !wrapper) return;
+    if (!viewport || !zoomIn || !zoomOut || !zoomReset) return;
 
     // Zoom Buttons
     zoomIn.onclick = () => updateTransform(0.2);
     zoomOut.onclick = () => updateTransform(-0.2);
     zoomReset.onclick = resetTransform;
 
-    // Wheel Zoom
+    // Enhanced Wheel Zoom
     viewport.onwheel = (e) => {
         e.preventDefault();
         const delta = e.deltaY > 0 ? -0.1 : 0.1;
-        updateTransform(delta);
+        
+        const mouseX = e.clientX;
+        const mouseY = e.clientY;
+        
+        const oldScale = currentScale;
+        currentScale = Math.min(Math.max(currentScale + delta, 0.5), 10);
+        
+        if (currentScale !== oldScale) {
+            const scaleFactor = currentScale / oldScale;
+            translateX = mouseX - (mouseX - translateX) * scaleFactor;
+            translateY = mouseY - (mouseY - translateY) * scaleFactor;
+            applyTransform();
+        }
     };
 
-    // Panning
+    // Interaction Modes: Panning & Box Zoom
     viewport.onmousedown = (e) => {
-        if (e.button !== 0) return; // Only left click
-        isDragging = true;
-        startX = e.clientX - translateX;
-        startY = e.clientY - translateY;
-        viewport.style.cursor = 'grabbing';
+        if (e.button !== 0) return;
+
+        if (e.shiftKey) {
+            isSelecting = true;
+            selectStartX = e.clientX;
+            selectStartY = e.clientY;
+            if (box) {
+                const vRect = viewport.getBoundingClientRect();
+                box.style.display = 'block';
+                box.style.left = `${e.clientX - vRect.left}px`;
+                box.style.top = `${e.clientY - vRect.top}px`;
+                box.style.width = '0px';
+                box.style.height = '0px';
+            }
+        } else {
+            isDragging = true;
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+            viewport.style.cursor = 'grabbing';
+        }
     };
 
     window.onmousemove = (e) => {
-        if (!isDragging) return;
-        translateX = e.clientX - startX;
-        translateY = e.clientY - startY;
-        applyTransform();
+        if (isDragging) {
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            applyTransform();
+        } else if (isSelecting && box) {
+            const vRect = viewport.getBoundingClientRect();
+            const curX = e.clientX;
+            const curY = e.clientY;
+            
+            const left = Math.min(selectStartX, curX);
+            const top = Math.min(selectStartY, curY);
+            const width = Math.abs(curX - selectStartX);
+            const height = Math.abs(curY - selectStartY);
+            
+            box.style.left = `${left - vRect.left}px`;
+            box.style.top = `${top - vRect.top}px`;
+            box.style.width = `${width}px`;
+            box.style.height = `${height}px`;
+        }
     };
 
     window.onmouseup = () => {
+        if (isSelecting) {
+            isSelecting = false;
+            if (box) {
+                const boxRect = box.getBoundingClientRect();
+                box.style.display = 'none';
+                if (boxRect.width > 20 && boxRect.height > 20) {
+                    zoomToBox(boxRect);
+                }
+            }
+        }
         isDragging = false;
-        viewport.style.cursor = 'grab';
+        if (viewport) viewport.style.cursor = 'grab';
     };
 }
 
+function zoomToBox(boxRect) {
+    const wrapper = document.getElementById('map-svg-wrapper');
+    const viewport = document.getElementById('map-viewport');
+    if (!wrapper || !viewport) return;
+
+    const vRect = viewport.getBoundingClientRect();
+    const wRect = wrapper.getBoundingClientRect();
+    
+    const x1 = (boxRect.left - wRect.left) / currentScale;
+    const y1 = (boxRect.top - wRect.top) / currentScale;
+    const x2 = (boxRect.right - wRect.left) / currentScale;
+    const y2 = (boxRect.bottom - wRect.top) / currentScale;
+
+    const sW = x2 - x1;
+    const sH = y2 - y1;
+
+    const scaleX = vRect.width / sW;
+    const scaleY = vRect.height / sH;
+    currentScale = Math.min(Math.max(Math.min(scaleX, scaleY) * 0.85, 0.5), 10);
+
+    translateX = (vRect.width / 2) - ((x1 + x2) / 2 * currentScale);
+    translateY = (vRect.height / 2) - ((y1 + y2) / 2 * currentScale);
+
+    applyTransform();
+}
+
 function updateTransform(delta) {
-    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 5);
+    const newScale = Math.min(Math.max(currentScale + delta, 0.5), 10);
     if (newScale !== currentScale) {
         currentScale = newScale;
         applyTransform();
@@ -1066,6 +1146,7 @@ function resetTransform() {
     translateY = 0;
     applyTransform();
 }
+
 
 function applyTransform() {
     const wrapper = document.getElementById('map-svg-wrapper');
