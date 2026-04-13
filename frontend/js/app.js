@@ -271,8 +271,11 @@ async function populateFileList() {
         });
         
         if (files.length > 0) {
-            select.value = files[0];
+            // Default to aisuit_20260414.csv if available, otherwise first in list
+            const defaultFile = files.find(f => f.includes('20260414')) || files[0];
+            select.value = defaultFile;
         }
+
     } catch (err) {
         console.error("Failed to load file list:", err);
     }
@@ -505,13 +508,14 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
             { key: 'closed', label: '사건 종결' }
         ];
 
-        // Recalculate counts based on CURRENTly displayed cases (displaySet)
+        // Recalculate counts based on CURRENTly displayed cases (currentCases)
         // to show accurate counts for the current region
         const regionCounts = {};
-        displaySet.forEach(c => {
+        currentCases.forEach(c => {
             const key = getStatusKey(c.status);
             regionCounts[key] = (regionCounts[key] || 0) + 1;
         });
+
 
         chipMapping.forEach(item => {
             const count = regionCounts[item.key] || 0;
