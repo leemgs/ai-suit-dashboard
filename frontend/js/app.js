@@ -493,14 +493,40 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
     const chipsContainer = document.getElementById('active-status-chips');
     if (chipsContainer) {
         chipsContainer.innerHTML = "";
-        selectedStatuses.forEach(s => {
+        
+        // Define the standard mapping for map-top chips
+        const chipMapping = [
+            { key: 'ready', label: '준비중' },
+            { key: 'started', label: '소 제기됨' },
+            { key: 'first', label: '1심 진행중' },
+            { key: 'second', label: '2심 진행중' },
+            { key: 'judgment', label: '판결 선고' },
+            { key: 'appeal', label: '항소 제기됨' },
+            { key: 'closed', label: '사건 종결' }
+        ];
+
+        // Recalculate counts based on CURRENTly displayed cases (displaySet)
+        // to show accurate counts for the current region
+        const regionCounts = {};
+        displaySet.forEach(c => {
+            const key = getStatusKey(c.status);
+            regionCounts[key] = (regionCounts[key] || 0) + 1;
+        });
+
+        chipMapping.forEach(item => {
+            const count = regionCounts[item.key] || 0;
             const chip = document.createElement('span');
             chip.className = 'status-chip';
-            chip.textContent = (s === '종' || s === '종료' || s === '종결') ? '종료/종결' : s;
+            // Highlight if this status is currently active in the filter
+            if (selectedStatuses.includes(item.key)) {
+                chip.classList.add('active');
+            }
+            chip.textContent = `${item.label}(${count})`;
             chipsContainer.appendChild(chip);
         });
     }
 }
+
 function initLabels() {
     // This function is now just a fallback or convenience
     initUSLabels();

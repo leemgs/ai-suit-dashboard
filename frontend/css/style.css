@@ -1551,3 +1551,32 @@ main {
     color: white;
     box-shadow: 0 0 20px var(--primary-glow);
 }
+
+/* Premium Status Chips (Map Top-Right) */
+#active-status-chips {
+    justify-content: flex-end;
+    margin-top: 0;
+}
+
+.status-chip {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.4;
+    filter: grayscale(1);
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--border);
+    color: var(--text-muted);
+}
+
+.status-chip.active {
+    opacity: 1;
+    filter: grayscale(0);
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--primary-bright);
+    border-color: var(--primary-glow);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
+.status-chip:hover {
+    transform: translateY(-1px);
+    opacity: 0.8;
+}
