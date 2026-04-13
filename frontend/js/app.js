@@ -321,7 +321,13 @@ function updateVisualization(cases, selectedStatuses) {
         return;
     }
 
+    const countryType = document.getElementById('country-select').value;
+    
+    // Update the dropdown counts based on the current region view
+    updateStatusFilterCounts(cases, countryType);
+
     const filtered = cases.filter(c => {
+
         if (!c.status) return false;
         const key = getStatusKey(c.status);
         return selectedStatuses.includes(key);
@@ -331,8 +337,8 @@ function updateVisualization(cases, selectedStatuses) {
     // Store globally for search filtering
     currentFilteredCases = filtered;
 
-    const countryType = document.getElementById('country-select').value;
     const stats = {};
+
     let maxCount = 0;
 
     // Calculate global metrics for metrics display
@@ -1278,4 +1284,47 @@ function exportToCSV(data, total, type) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+}
+
+/**
+ * Updates the status filter dropdown labels with real-time counts based on the current region.
+ * @param {Array} cases - All cases in the current dataset.
+ * @param {string} countryType - 'USA' or 'WORLD'.
+ */
+function updateStatusFilterCounts(cases, countryType) {
+    const regionCases = cases.filter(c => {
+        if (countryType === 'WORLD') return true;
+        const country = (c.country || "").trim().toLowerCase();
+        return country === 'us' || country === '미국' || country === 'usa';
+    });
+
+    const counts = {};
+    regionCases.forEach(c => {
+        const key = getStatusKey(c.status);
+        counts[key] = (counts[key] || 0) + 1;
+    });
+
+    const dropdown = document.getElementById('status-dropdown');
+    if (!dropdown) return;
+
+    const items = [
+        { key: 'ready', label: '준비 중', meta: 'Ready' },
+        { key: 'started', label: '소 제기됨', meta: 'Started' },
+        { key: 'first', label: '1심 진행중', meta: '1st Instance' },
+        { key: 'second', label: '2심 진행중', meta: '2nd Instance' },
+        { key: 'judgment', label: '판결 선고', meta: 'Decision' },
+        { key: 'appeal', label: '항소 제기됨', meta: 'Appeal' },
+        { key: 'closed', label: '사건 종결', meta: 'Closed' }
+    ];
+
+    items.forEach(item => {
+        const checkbox = dropdown.querySelector(`input[value="${item.key}"]`);
+        if (checkbox) {
+            const span = checkbox.nextElementSibling;
+            if (span) {
+                const count = counts[item.key] || 0;
+                span.textContent = `${item.label} (${count}) (${item.meta})`;
+            }
+        }
+    });
 }
