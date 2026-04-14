@@ -583,7 +583,7 @@ function initUSLabels() {
             y += adjustments[id].dy;
         }
 
-        createLabel(labelGroup, x, y, id, 'state-label', id);
+        createLabel(labelGroup, x, y, id, 'state-label', '');
     });
 }
 
@@ -619,7 +619,7 @@ function initWorldLabels() {
         const y = bbox.y + bbox.height / 2;
         const displayCode = (COUNTRY_LABEL_OVERRIDE[id] || id).toUpperCase();
 
-        createLabel(labelGroup, x, y, id, 'state-label world-label', displayCode);
+        createLabel(labelGroup, x, y, id, 'state-label world-label', '');
     });
 }
 
@@ -674,6 +674,21 @@ function renderMap(stats, countryType) {
         pathEl.onmouseleave = hideTooltip;
 
 
+        // labelElem visibility and content logic
+        if (labelElem) {
+            if (cases.length > 0) {
+                // Show label with count: e.g., CA (73)
+                labelElem.textContent = `${baseDisplayCode} (${cases.length})`;
+                labelElem.classList.add('active-label');
+                labelElem.style.display = 'block';
+            } else {
+                // Hide label if no cases to reduce clutter
+                labelElem.textContent = '';
+                labelElem.classList.remove('active-label');
+                labelElem.style.display = 'none';
+            }
+        }
+
         if (cases.length > 0) {
             pathEl.classList.add('has-cases');
             pathEl.setAttribute('data-count', cases.length);
@@ -683,19 +698,9 @@ function renderMap(stats, countryType) {
             pathEl.style.setProperty('--intensity', intensity);
             
             pathEl.onclick = () => showStateCasesModal(displayInfo, cases);
-
-            if (labelElem) {
-                // Ensure count is displayed as requested: e.g., CA (73)
-                labelElem.textContent = `${baseDisplayCode} (${cases.length})`;
-                labelElem.classList.add('active-label');
-            }
         } else {
             // Case where length is 0
             pathEl.onclick = () => showStateCasesModal(displayInfo, []);
-            if (labelElem) {
-                labelElem.textContent = baseDisplayCode;
-                labelElem.classList.remove('active-label');
-            }
         }
     });
 }
