@@ -663,8 +663,16 @@ function renderMap(stats, countryType) {
         const labelElem = document.querySelector(`.state-label[data-loc="${id}"]`);
         
         // Tooltip should always show, even with 0 cases
-        pathEl.onmouseover = (e) => showTooltip(e, `${displayInfo}: ${cases.length} litigation(s)`);
-        pathEl.onmouseout = hideTooltip;
+        pathEl.onmouseenter = (e) => showTooltip(e, `${displayInfo}: ${cases.length} litigation(s)`);
+        pathEl.onmousemove = (e) => {
+            const tt = document.getElementById('tooltip');
+            if (tt) {
+                tt.style.left = e.pageX + 'px';
+                tt.style.top = e.pageY + 'px';
+            }
+        };
+        pathEl.onmouseleave = hideTooltip;
+
 
         if (cases.length > 0) {
             pathEl.classList.add('has-cases');
