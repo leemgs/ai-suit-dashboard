@@ -1061,19 +1061,23 @@ main {
 /* Tooltip */
 .tooltip {
     position: absolute;
-    padding: 12px 18px;
-    background: #10b981;
+    padding: 10px 16px;
+    background: rgba(16, 185, 129, 0.95);
+    backdrop-filter: blur(8px);
     color: white;
-    border-radius: 10px;
-    font-size: 1.1rem;
-    font-weight: 700;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
     pointer-events: none;
-    z-index: 3000;
+    z-index: 5000;
     display: none;
-    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     white-space: nowrap;
+    transform: translate(-50%, calc(-100% - 15px));
+    transition: transform 0.1s ease-out;
 }
+
 
 /* Warning Box */
 .warning-box {

@@ -43,7 +43,7 @@ const COUNTRY_MAP = {
 
 const COUNTRY_LABEL_OVERRIDE = {
     'kr': 'KO',
-    'us': 'USA',
+    'us': 'US',
     'gb': 'UK'
 };
 
@@ -174,9 +174,10 @@ async function initApp() {
     const searchInput = document.getElementById('case-search');
     if (searchInput) {
         searchInput.addEventListener('input', () => {
-            renderSidebar(currentFilteredCases);
+            refreshVisualization();
         });
     }
+
 
     const toggleBtn = document.getElementById('status-toggle-btn');
     const dropdown = document.getElementById('status-dropdown');
@@ -353,9 +354,23 @@ function updateVisualization(cases, selectedStatuses) {
     const usaCount = usaCases.length;
 
     // 2. Further filter/group for visualization based on view (USA/World)
-    let displaySet = (countryType === 'USA') ? usaCases : filtered;
+    let displaySet = (countryType === 'US') ? usaCases : filtered;
+
+    // Apply Search Query filtering to the map view as well
+    const searchInput = document.getElementById('case-search');
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    if (query) {
+        displaySet = displaySet.filter(c => {
+            const name = (c.case_name || '').toLowerCase();
+            const court = (c.court || '').toLowerCase();
+            const status = (c.status || '').toLowerCase();
+            const country = (c.country || '').toLowerCase();
+            return name.includes(query) || court.includes(query) || status.includes(query) || country.includes(query);
+        });
+    }
 
     displaySet.forEach(c => {
+
         const id = extractLocation(c, countryType);
         if (id) {
             stats[id] = stats[id] || [];
@@ -380,20 +395,10 @@ function renderSidebar(cases) {
     
     if (!list) return;
     
-    // Filter by Search Query (Client-side)
     let displayCases = cases;
-    if (query) {
-        displayCases = cases.filter(c => {
-            const name = (c.case_name || '').toLowerCase();
-            const court = (c.court || '').toLowerCase();
-            const status = (c.status || '').toLowerCase();
-            const location = (c.location || '').toLowerCase();
-            const country = (c.country || '').toLowerCase();
-            return name.includes(query) || court.includes(query) || status.includes(query) || location.includes(query) || country.includes(query);
-        });
-    }
 
     list.innerHTML = "";
+
     if (title) title.textContent = `Case Details (${displayCases.length})`;
 
     if (displayCases.length === 0) {
@@ -450,7 +455,7 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
     if (totalEl) totalEl.textContent = total;
     
     if (shareContainer) {
-        if (selectedCountry === 'USA' && worldTotal > 0) {
+        if (selectedCountry === 'US' && worldTotal > 0) {
             const share = Math.round((usaCount / worldTotal) * 100);
             shareContainer.textContent = `미국건수/전세계건수 (점유율) = ${usaCount}/${worldTotal} (${share}%)`;
             shareContainer.style.display = 'block';
@@ -632,7 +637,7 @@ function createLabel(group, x, y, id, className, textContent) {
 
 function renderMap(stats, countryType) {
     // Select correct map paths based on the current view
-    const selector = countryType === 'USA' ? '#us-map .state-path' : '#world-paths .state-path, #world-paths g.state-path';
+    const selector = countryType === 'US' ? '#us-map .state-path' : '#world-paths .state-path, #world-paths g.state-path';
     const paths = document.querySelectorAll(selector);
     
     const counts = Object.values(stats).map(c => c.length);
@@ -688,7 +693,7 @@ function renderMap(stats, countryType) {
 }
 
 function extractLocation(c, type) {
-    if (type === 'USA') {
+    if (type === 'US') {
         return extractState(c.court);
     } else {
         return extractCountry(c.country);
@@ -698,7 +703,7 @@ function extractLocation(c, type) {
 function toggleMapDisplay(country) {
     const usMap = document.getElementById('us-map');
     const worldMap = document.getElementById('world-map');
-    if (country === 'USA') {
+    if (country === 'US') {
         if (usMap) usMap.style.display = 'block';
         if (worldMap) worldMap.style.display = 'none';
         initUSLabels();
@@ -964,7 +969,7 @@ function showCaseDetail(c) {
             <div class="field"><span>Court</span><strong>${c.court}</strong></div>
             <div class="field"><span>Plaintiff</span><strong>${c.plaintiff}</strong></div>
             <div class="field"><span>Defendant</span><strong>${c.defendant}</strong></div>
-            <div class="field"><span>Country</span><strong>${c.country || 'USA'}</strong></div>
+            <div class="field"><span>Country</span><strong>${c.country || 'US'}</strong></div>
             <div class="field"><span>Plaintiff Lawyer</span><strong>${c.plaintiff_lawyer || 'N/A'}</strong></div>
             <div class="field"><span>Defendant Lawyer</span><strong>${c.defendant_lawyer || 'N/A'}</strong></div>
         </div>
@@ -1031,9 +1036,11 @@ function showTooltip(e, text) {
     if (!tt) return;
     tt.textContent = text;
     tt.style.display = 'block';
-    tt.style.left = (e.pageX + 10) + 'px';
-    tt.style.top = (e.pageY + 10) + 'px';
+    // Position exactly at cursor; CSS transform (-50%, -100%) handles centering above
+    tt.style.left = e.pageX + 'px';
+    tt.style.top = e.pageY + 'px';
 }
+
 
 function hideTooltip() {
     const tt = document.getElementById('tooltip');
@@ -1319,7 +1326,7 @@ function exportToCSV(data, total, type) {
 /**
  * Updates the status filter dropdown labels with real-time counts based on the current region.
  * @param {Array} cases - All cases in the current dataset.
- * @param {string} countryType - 'USA' or 'WORLD'.
+ * @param {string} countryType - 'US' or 'WORLD'.
  */
 function updateStatusFilterCounts(cases, countryType) {
     const regionCases = cases.filter(c => {
