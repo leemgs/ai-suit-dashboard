@@ -1,12 +1,35 @@
-
 import os
 import pymysql
 import pandas as pd
+import logging
+import sys
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from typing import Optional
 from collector.builder import build_from_api, build_from_csv
+
+# 로깅 설정: 시간 정보를 포함하도록 포맷 지정
+LOG_FORMAT = '%(asctime)s %(levelname)s: %(message)s'
+DATE_FORMAT = '%Y-%m-%d %H:%M:%S'
+
+logging.basicConfig(
+    level=logging.INFO,
+    format=LOG_FORMAT,
+    datefmt=DATE_FORMAT,
+    stream=sys.stdout
+)
+
+# uvicorn의 기본 로깅 설정을 덮어씌워 시간 정보가 표시되도록 함
+for name in ["uvicorn", "uvicorn.error", "uvicorn.access"]:
+    log = logging.getLogger(name)
+    log.handlers = []  # 기존 핸들러 제거
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter(LOG_FORMAT, datefmt=DATE_FORMAT))
+    log.addHandler(handler)
+    log.propagate = False
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
