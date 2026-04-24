@@ -106,6 +106,7 @@ const FULL_NAMES = {
 
 let allCases = [];
 let currentFilteredCases = [];
+let currentVisibleCases = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
     // 1. Core App Setup
@@ -200,6 +201,26 @@ async function initApp() {
 
     document.getElementById('visualize-btn').addEventListener('click', handleVisualize);
     document.getElementById('country-select').addEventListener('change', handleVisualize);
+
+    // Theme Selection Logic
+    const themeSelect = document.getElementById('theme-select');
+    const savedTheme = localStorage.getItem('dashboard-theme') || 'blue';
+    
+    const applyTheme = (theme) => {
+        const themes = ['theme-blue', 'theme-black', 'theme-orange', 'theme-green', 'theme-purple'];
+        themes.forEach(t => document.body.classList.remove(t));
+        if (theme !== 'blue') {
+            document.body.classList.add(`theme-${theme}`);
+        }
+        localStorage.setItem('dashboard-theme', theme);
+        if (themeSelect) themeSelect.value = theme;
+    };
+
+    if (themeSelect) {
+        themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+        applyTheme(savedTheme);
+    }
+    
     
     // Initial UI state
     updateToggleBtnText();
@@ -380,6 +401,7 @@ function updateVisualization(cases, selectedStatuses) {
     });
 
     // 3. Render all components
+    currentVisibleCases = displaySet;
     renderStats(displaySet.length, selectedStatuses, countryType, worldTotal, usaCount, displaySet);
     toggleMapDisplay(countryType);
     renderMap(stats, countryType);
@@ -484,6 +506,16 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
             counts[group] = (counts[group] || 0) + 1;
         });
 
+        const labelToKey = {
+            '준비 중': 'ready',
+            '소 제기됨': 'started',
+            '1심 진행중': 'first',
+            '2심 진행중': 'second',
+            '판결 선고': 'judgment',
+            '항소 제기됨': 'appeal',
+            '사건 종결': 'closed'
+        };
+
         const displayOrder = ['준비 중', '소 제기됨', '1심 진행중', '2심 진행중', '판결 선고', '항소 제기됨', '사건 종결'];
 
         displayOrder.forEach(label => {
@@ -494,6 +526,9 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
                 <span class="label">${label}</span>
                 <span class="count">${count}</span>
             `;
+            badge.onclick = () => {
+                if (count > 0) showStatusCasesModal(label, labelToKey[label]);
+            };
             badgeContainer.appendChild(badge);
         });
     }
@@ -531,6 +566,12 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
                 chip.classList.add('active');
             }
             chip.textContent = `${item.label}(${count})`;
+            
+            if (count > 0) {
+                chip.style.cursor = 'pointer';
+                chip.onclick = () => showStatusCasesModal(item.label, item.key);
+            }
+            
             chipsContainer.appendChild(chip);
         });
     }
@@ -924,6 +965,11 @@ function parseHistoryCards(text) {
     }
     
     return html;
+}
+
+function showStatusCasesModal(statusLabel, statusKey) {
+    const cases = (currentVisibleCases || []).filter(c => getStatusKey(c.status) === statusKey);
+    showStateCasesModal(`Status: ${statusLabel}`, cases);
 }
 
 function showStateCasesModal(locationName, cases) {

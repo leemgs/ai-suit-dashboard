@@ -1,32 +1,122 @@
 :root {
-    /* Primary Colors - Dynamic Orange & Warm Amber */
-    --primary: #f59e0b;
-    --primary-bright: #fbbf24;
-    --primary-glow: rgba(245, 158, 11, 0.4);
+    /* DEFAULT THEME - BLUE */
+    --primary: #3b82f6;
+    --primary-bright: #60a5fa;
+    --primary-glow: rgba(59, 130, 246, 0.3);
     
-    /* Backgrounds - High Contrast Dark Theme */
+    /* Backgrounds */
     --bg-darker: #020617;
     --bg-dark: #0f172a;
-    --card-bg: rgba(30, 41, 59, 0.5);
-    --card-hover: rgba(30, 41, 59, 0.8);
-    --glass: rgba(15, 23, 42, 0.6);
+    --card-bg: #1e3a8a;
+    --card-hover: #1e40af;
+    --glass: rgba(15, 23, 42, 0.7);
     
-    /* Accents - Warm Vibrant Orange */
-    --accent: #f97316;
+    /* Accents */
+    --accent: #38bdf8;
     
-    /* Text - High Legibility Whites & Slates */
+    /* Text */
     --text-main: #f8fafc;
-    --text-dim: #94a3b8;
-    --text-muted: #64748b;
+    --text-dim: #bae6fd;
+    --text-muted: #7dd3fc;
     
     /* Borders & Dividers */
-    --border: rgba(255, 255, 255, 0.08);
-    --border-bright: rgba(255, 255, 255, 0.15);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-bright: rgba(255, 255, 255, 0.2);
     
+    /* Map Colors */
+    --map-base: #1e3a8a;
+    --map-stroke: rgba(255, 255, 255, 0.1);
+    --map-hover: #1e40af;
+    --map-bg: #020617;
+
     /* Functional Colors */
     --success: #10b981;
     --warning: #f59e0b;
     --error: #ef4444;
+}
+
+body.theme-black {
+    --primary: #f59e0b;
+    --primary-bright: #fbbf24;
+    --primary-glow: rgba(245, 158, 11, 0.4);
+    --bg-darker: #000000;
+    --bg-dark: #111111;
+    --card-bg: #1a1a1a;
+    --card-hover: #222222;
+    --glass: rgba(0, 0, 0, 0.8);
+    --accent: #f97316;
+    --text-main: #ffffff;
+    --text-dim: #a1a1aa;
+    --text-muted: #71717a;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-bright: rgba(255, 255, 255, 0.2);
+    --map-base: #18181b;
+    --map-stroke: rgba(255, 255, 255, 0.1);
+    --map-hover: #27272a;
+    --map-bg: #000000;
+}
+
+body.theme-orange {
+    --primary: #f97316;
+    --primary-bright: #fb923c;
+    --primary-glow: rgba(249, 115, 22, 0.3);
+    --bg-darker: #431407;
+    --bg-dark: #7c2d12;
+    --card-bg: #9a3412;
+    --card-hover: #c2410c;
+    --glass: rgba(67, 20, 7, 0.8);
+    --accent: #fdba74;
+    --text-main: #fff7ed;
+    --text-dim: #ffedd5;
+    --text-muted: #fed7aa;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-bright: rgba(255, 255, 255, 0.2);
+    --map-base: #9a3412;
+    --map-stroke: rgba(255, 255, 255, 0.1);
+    --map-hover: #c2410c;
+    --map-bg: #2a0a03;
+}
+
+body.theme-green {
+    --primary: #10b981;
+    --primary-bright: #34d399;
+    --primary-glow: rgba(16, 185, 129, 0.3);
+    --bg-darker: #064e3b;
+    --bg-dark: #065f46;
+    --card-bg: #047857;
+    --card-hover: #065f46;
+    --glass: rgba(6, 78, 59, 0.8);
+    --accent: #a7f3d0;
+    --text-main: #ecfdf5;
+    --text-dim: #d1fae5;
+    --text-muted: #a7f3d0;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-bright: rgba(255, 255, 255, 0.2);
+    --map-base: #047857;
+    --map-stroke: rgba(255, 255, 255, 0.1);
+    --map-hover: #059669;
+    --map-bg: #022c22;
+}
+
+body.theme-purple {
+    --primary: #8b5cf6;
+    --primary-bright: #a78bfa;
+    --primary-glow: rgba(139, 92, 246, 0.3);
+    --bg-darker: #2e1065;
+    --bg-dark: #4c1d95;
+    --card-bg: #5b21b6;
+    --card-hover: #6d28d9;
+    --glass: rgba(46, 16, 101, 0.8);
+    --accent: #ddd6fe;
+    --text-main: #f5f3ff;
+    --text-dim: #ede9fe;
+    --text-muted: #ddd6fe;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-bright: rgba(255, 255, 255, 0.2);
+    --map-base: #5b21b6;
+    --map-stroke: rgba(255, 255, 255, 0.1);
+    --map-hover: #6d28d9;
+    --map-bg: #1e0a3c;
 }
 
 * {
@@ -38,14 +128,17 @@
 
 body {
     background-color: var(--bg-darker);
-    background-image: 
-        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 0% 100%, rgba(34, 211, 238, 0.05) 0%, transparent 40%);
     color: var(--text-main);
     overflow: hidden;
     height: 100vh;
     display: flex;
     flex-direction: column;
+}
+
+body:not(.theme-white) {
+    background-image: 
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 0% 100%, rgba(34, 211, 238, 0.05) 0%, transparent 40%);
 }
 
 header {
@@ -67,7 +160,7 @@ header {
     font-size: 1.6rem;
     font-weight: 800;
     letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+    background: linear-gradient(135deg, var(--text-main) 30%, var(--primary) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -78,6 +171,10 @@ header {
     display: flex;
     gap: 16px;
     align-items: center;
+}
+
+.theme-control {
+    margin-left: 10px;
 }
 
 /* Custom Selects & Buttons */
@@ -308,6 +405,7 @@ main {
     gap: 6px;
     border: 1px solid var(--border);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
 }
 
 .status-badge-item .label {
@@ -359,7 +457,7 @@ main {
     font-weight: 900;
     line-height: 1;
     margin-top: 10px;
-    color: white;
+    color: var(--text-main);
     display: flex;
     align-items: baseline;
     gap: 12px;
@@ -448,7 +546,7 @@ main {
     cursor: grab;
     overflow: hidden;
     position: relative;
-    background: #020617;
+    background: var(--map-bg);
     /* Removed flex centering for more predictable map math */
     display: block;
     border-bottom: 1px solid var(--border);
@@ -486,7 +584,7 @@ main {
 /* Status Display Over Map - Now as a dedicated bar */
 #status-display {
     padding: 24px 40px;
-    background: rgba(15, 23, 42, 0.6);
+    background: var(--glass);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     z-index: 10;
@@ -505,7 +603,7 @@ main {
     font-size: 3.5rem;
     font-weight: 900;
     line-height: 1;
-    color: white;
+    color: var(--text-main);
     display: flex;
     align-items: baseline;
     gap: 16px;
@@ -546,16 +644,16 @@ main {
 
 /* SVG Map Paths Styling */
 .state-path {
-    fill: #1e293b;
-    stroke: rgba(255, 255, 255, 0.1);
+    fill: var(--map-base);
+    stroke: var(--map-stroke);
     stroke-width: 0.1px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
 }
 
 .state-path:hover {
-    fill: #334155;
-    stroke: rgba(255, 255, 255, 0.4);
+    fill: var(--map-hover);
+    stroke: var(--border-bright);
     stroke-width: 0.2px;
 }
 
@@ -585,16 +683,16 @@ main {
 
 /* Map Labels */
 .state-label {
-    fill: #ffffff !important;
+    fill: var(--text-main) !important;
     font-weight: 800;
     text-anchor: middle;
     pointer-events: none;
     user-select: none;
     letter-spacing: -0.01em;
-    opacity: 0.8;
+    opacity: 0.9;
     paint-order: stroke;
-    stroke: #000000;
-    stroke-width: 0.1px;
+    stroke: var(--bg-dark);
+    stroke-width: 0.2px;
     font-family: 'Outfit', sans-serif;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
@@ -994,13 +1092,13 @@ main {
 }
 
 .field strong {
-    color: white;
+    color: var(--text-main);
     font-size: 1.05rem;
     font-weight: 600;
 }
 
 .detail-summary {
-    background: rgba(255,255,255,0.03);
+    background: var(--bg-darker);
     padding: 24px;
     border-radius: 16px;
     margin-bottom: 32px;
@@ -1024,24 +1122,26 @@ main {
 }
 
 .btn-primary {
-    background: white;
-    color: black;
+    background: var(--primary);
+    color: white;
     padding: 16px;
     border-radius: 14px;
     text-decoration: none;
     font-weight: 700;
     text-align: center;
     transition: all 0.2s;
+    border: none;
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+    box-shadow: 0 10px 20px var(--primary-glow);
+    filter: brightness(1.1);
 }
 
 .btn-secondary {
-    background: rgba(255,255,255,0.05);
-    color: white;
+    background: var(--card-bg);
+    color: var(--text-main);
     border: 1px solid var(--border);
     padding: 16px;
     border-radius: 14px;
@@ -1051,7 +1151,7 @@ main {
 }
 
 .btn-secondary:hover {
-    background: rgba(255,255,255,0.1);
+    background: var(--card-hover);
 }
 
 /* Tooltip */
