@@ -117,7 +117,24 @@ sudo systemctl status ai-suit-dashboard.service
 3.  **다중 필터 & 검색**: 헤더의 `진행상태`로 소송 단계를 거르고, 사이드바의 `Search`로 특정 사건을 찾습니다.
 4.  **상세 정보 & 내보내기**: 개별 사건 클릭 시 상세 모달이 뜨며, 결과 통계를 `Export CSV`로 저장합니다.
 
-👉 **[상세 사용자 가이드 (Detailed User Guide)](file:///work/github-aigovsensing/ai-suit-dashboard/doc/user_guide.md)** 에서 각 기능의 자세한 활용법을 확인하세요.
+👈 **[상세 사용자 가이드 (Detailed User Guide)](file:///work/github-aigovsensing/ai-suit-dashboard/doc/user_guide.md)** 에서 각 기능의 자세한 활용법을 확인하세요.
+
+---
+
+## 💡 Why AI Litigation Dashboard? (Strengths & Differentiators)
+본 플랫폼은 단순한 데이터 나열을 넘어, 분석가와 의사결정권자에게 최적화된 **독보적인 사용성**과 **기술적 강점**을 제공합니다.
+
+1.  **초고속 인메모리 검색 (No-Latency Search)**:
+    *   데이터베이스에 매번 쿼리를 던지는 기존 방식과 달리, 선택된 데이터셋을 브라우저 메모리에 로드하여 처리합니다. 수천 건의 데이터도 **타이핑과 동시에 즉각적으로 필터링**되어 검색 지연이 전혀 없습니다.
+2.  **사용자 친화적인 CSV 기반 관리**:
+    *   복잡한 SQL 지식 없이도 **엑셀(Excel)이나 구글 시트**를 통해 소송 데이터를 직접 수정하고 업데이트할 수 있습니다. 기업 내부의 비공개 데이터를 관리하기에 최적화된 개방형 포맷을 지원합니다.
+3.  **고급 지도 인터랙션 (Advanced Map Control)**:
+    *   **자유로운 줌/이동**: 마우스 휠을 통한 Zoom-In/Out과 드래그를 이용한 부드러운 화면 이동을 지원하여 전세계를 한눈에 조망하거나 특정 로컬 지역을 상세히 탐색할 수 있습니다.
+    *   **영역 선택 탐색 (Shift + Drag)**: `Shift + 마우스 드래그`를 통해 특정 범위를 사각형으로 지정하면 해당 영역 내의 소송 건들만 즉시 필터링하여 리스트업합니다.
+4.  **전문가용 멀티 테마 지원 (Premium Themes)**:
+    *   사용자의 환경과 선호도에 맞춰 **5가지 전문 UI 테마**(Blue, Black, Orange, Green, Purple)를 제공합니다. 한 번 설정한 테마는 재방문 시에도 자동으로 유지됩니다.
+5.  **증거 기반의 법적 추적성**:
+    *   모든 소송 건은 **CourtListener 등 원천 소스**와 직접 연결되어 있어, 클릭 한 번으로 실제 법원 판결문이나 소장을 확인할 수 있습니다.
 
 ---
 

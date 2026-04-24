@@ -968,6 +968,18 @@ main {
 .status-other { background: rgba(255, 255, 255, 0.05); color: var(--text-dim); border: 1px solid var(--border); }
 
 
+.no-cases-message {
+    padding: 60px 40px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    background: var(--bg-darker);
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+    margin: 20px 0;
+}
+
 .close-btn {
     margin-top: 30px;
     width: 100%;

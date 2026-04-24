@@ -980,22 +980,29 @@ function showStateCasesModal(locationName, cases) {
     title.textContent = `Litigation in ${locationName}`;
     list.innerHTML = "";
     
-    cases.forEach(c => {
+    if (cases && cases.length > 0) {
+        cases.forEach(c => {
+            const item = document.createElement('div');
+            item.className = 'modal-item';
+            const icon = getCaseIcon(c);
+            const courtDisplay = (c.court && c.court !== '-') ? c.court : 'Court information unavailable';
+            
+            item.innerHTML = `
+                <div class="modal-item-title">${icon} ${c.case_name}</div>
+                <div class="modal-item-meta">
+                    <span class="modal-item-court"><span class="meta-icon">📍</span> ${courtDisplay}</span>
+                    <span class="status-badge-small status-${getStatusKey(c.status)}">${c.status}</span>
+                </div>
+            `;
+            item.onclick = () => showCaseDetail(c);
+            list.appendChild(item);
+        });
+    } else {
         const item = document.createElement('div');
-        item.className = 'modal-item';
-        const icon = getCaseIcon(c);
-        const courtDisplay = (c.court && c.court !== '-') ? c.court : 'Court information unavailable';
-        
-        item.innerHTML = `
-            <div class="modal-item-title">${icon} ${c.case_name}</div>
-            <div class="modal-item-meta">
-                <span class="modal-item-court"><span class="meta-icon">📍</span> ${courtDisplay}</span>
-                <span class="status-badge-small status-${getStatusKey(c.status)}">${c.status}</span>
-            </div>
-        `;
-        item.onclick = () => showCaseDetail(c);
+        item.className = 'no-cases-message';
+        item.textContent = "비인가 데이터 학습 이슈와 연계된 소송 사례는 현재까지 포착되지 않았습니다.";
         list.appendChild(item);
-    });
+    }
 
 
     modal.style.display = 'flex';
