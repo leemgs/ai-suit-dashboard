@@ -367,8 +367,8 @@ main {
 
 #status-display .total-count::before {
     content: 'Total Cases';
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     color: var(--primary-bright);
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -513,11 +513,11 @@ main {
 
 #status-display .total-count::before {
     content: 'Total Cases';
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     color: var(--primary-bright);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
 }
 
 #status-display .share-info {
@@ -595,18 +595,18 @@ main {
     paint-order: stroke;
     stroke: #000000;
     stroke-width: 0.1px;
-    font-family: 'Arial', sans-serif;
+    font-family: 'Outfit', sans-serif;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    /* Responsive font size: Default 3px, Minimum 1px as requested */
-    --base-size: 3px;
+    /* Adjusted base-size to match the 1rem (approx 16px) visual size of "TOTAL CASES" */
+    --base-size: 1.8px;
     --min-size: 1px;
     font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
 }
 
 .state-label.world-label {
-    --base-size: 14px;
-    --min-size: 1px; /* Floor of 1 as requested */
+    --base-size: 8.5px;
+    --min-size: 1px;
     stroke-width: 0.4px;
     font-weight: 900;
 }
@@ -615,15 +615,11 @@ main {
     opacity: 1;
     fill: #ffffff !important;
     filter: drop-shadow(0 0 4px rgba(0,0,0,1));
-    --base-size: 4px;
+    --base-size: 2.2px;
 }
 
-
-
-
-
 .state-label.world-label.active-label {
-    --base-size: 18px;
+    --base-size: 10.5px;
     fill: #ffffff !important;
 }
 
