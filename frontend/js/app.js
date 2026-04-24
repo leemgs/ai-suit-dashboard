@@ -1317,10 +1317,13 @@ function renderSummaryTable(stats, total, type) {
     `;
 
     sorted.forEach(item => {
-        const locName = type === 'WORLD' ? (item.loc).toUpperCase() : item.loc;
+        const displayCode = item.loc.toUpperCase();
+        const fullName = FULL_NAMES[item.loc] || FULL_NAMES[item.loc.toLowerCase()] || "";
+        const locDisplayName = fullName ? `${displayCode} (${fullName})` : displayCode;
+        
         html += `
             <tr>
-                <td>${locName}</td>
+                <td>${locDisplayName}</td>
                 <td><b>${item.count}</b></td>
                 <td>${item.share}%</td>
             </tr>
@@ -1363,8 +1366,10 @@ function exportToCSV(data, total, type) {
     csv += (type === 'WORLD' ? "Country" : "State") + ",Count,Share (%)\n";
     
     data.forEach(item => {
-        const locName = type === 'WORLD' ? item.loc.toUpperCase() : item.loc;
-        csv += `${locName},${item.count},${item.share}\n`;
+        const displayCode = item.loc.toUpperCase();
+        const fullName = FULL_NAMES[item.loc] || FULL_NAMES[item.loc.toLowerCase()] || "";
+        const locDisplayName = fullName ? `${displayCode} (${fullName})` : displayCode;
+        csv += `"${locDisplayName}",${item.count},${item.share}\n`;
     });
     
     csv += `TOTAL,${total},100\n`;
