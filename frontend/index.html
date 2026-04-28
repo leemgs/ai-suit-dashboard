@@ -47,6 +47,14 @@
                 <button id="visualize-btn" class="visualize-btn">Update Display</button>
             </div>
             <div class="control-group">
+                <label>REPORT</label>
+                <button id="report-menu-btn" class="help-btn">월간 보고서 생성</button>
+            </div>
+            <div class="control-group">
+                <label>STATISTICS</label>
+                <button id="stats-menu-btn" class="visualize-btn">통계</button>
+            </div>
+            <div class="control-group">
                 <label>GUIDE</label>
                 <button id="help-btn" class="help-btn">User Guide</button>
             </div>
@@ -233,6 +241,36 @@
                 <button class="zoom-btn" id="zoom-out">−</button>
                 <button class="zoom-btn" id="zoom-reset">⟲</button>
             </div>
+
+            <!-- Statistics Container -->
+            <div id="stats-container" class="stats-container" style="display: none;">
+                <div class="stats-header">
+                    <h2>Litigation Statistics</h2>
+                    <button id="stats-close-btn" class="btn-secondary">Back to Map</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stats-card" id="stats-by-claim">
+                        <h3>1. Case List) Filter by Claim</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div class="stats-card" id="stats-by-defendant">
+                        <h3>2. By Defendant) Filter by Claim</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div class="stats-card" id="stats-by-judge">
+                        <h3>3. By Judge) Filter by Claim</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div class="stats-card" id="stats-by-decision">
+                        <h3>4. By Decision) Filter by Claim</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div class="stats-card" id="stats-by-data">
+                        <h3>5. 대상 데이타) Filter by Claim</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
     <div id="tooltip" class="tooltip"></div>
@@ -265,6 +303,36 @@
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" id="close-help-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="modal-overlay">
+        <div class="modal report-modal">
+            <div class="detail-header">
+                <h2>월간 소송 현황 보고서 자동 작성</h2>
+            </div>
+            <div class="report-controls">
+                <div class="control-group">
+                    <label>보고서 타입</label>
+                    <select id="report-type-select">
+                        <option value="filing_date">소송제기일 중심</option>
+                        <option value="last_update">최근 업데이트 중심</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>대상 월 (연도-월)</label>
+                    <input type="month" id="report-month-input" value="2025-03">
+                </div>
+                <button id="generate-report-btn" class="visualize-btn">보고서 생성</button>
+            </div>
+            <div id="report-result-container" class="report-result markdown-body" style="display: none;">
+                <!-- Generated report content -->
+            </div>
+            <div class="modal-actions">
+                <button id="download-docx-btn" class="btn-export" style="display: none;">Download .docx</button>
+                <button class="btn-secondary" id="close-report-btn">Close</button>
             </div>
         </div>
     </div>

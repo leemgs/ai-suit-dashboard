@@ -225,7 +225,57 @@ async function initApp() {
     // Initial UI state
     updateToggleBtnText();
 
-    // Help Modal (Dynamic User Guide Loader)
+    // Report Modal Logic
+    const reportMenuBtn = document.getElementById('report-menu-btn');
+    const reportModal = document.getElementById('report-modal');
+    const closeReportBtn = document.getElementById('close-report-btn');
+    const generateReportBtn = document.getElementById('generate-report-btn');
+    const downloadDocxBtn = document.getElementById('download-docx-btn');
+    const reportResultContainer = document.getElementById('report-result-container');
+
+    if (reportMenuBtn && reportModal && closeReportBtn) {
+        reportMenuBtn.onclick = () => {
+            reportModal.style.display = 'flex';
+            reportResultContainer.style.display = 'none';
+            downloadDocxBtn.style.display = 'none';
+        };
+        closeReportBtn.onclick = () => reportModal.style.display = 'none';
+        
+        generateReportBtn.onclick = async () => {
+            const type = document.getElementById('report-type-select').value;
+            const month = document.getElementById('report-month-input').value;
+            const fileName = document.getElementById('csv-select').value;
+            
+            generateReportBtn.innerHTML = '<span class="loader"></span> 생성 중...';
+            generateReportBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/report/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, month, file_name: fileName })
+                });
+                
+                if (!response.ok) throw new Error("보고서 생성 실패 (API Key 확인 필요)");
+                
+                const result = await response.json();
+                reportResultContainer.innerHTML = marked.parse(result.report);
+                reportResultContainer.style.display = 'block';
+                downloadDocxBtn.style.display = 'block';
+                
+                // Store report content for download
+                downloadDocxBtn.onclick = () => downloadReportAsDocx(result.report, `${month}_Litigation_Report`);
+                
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                generateReportBtn.textContent = '보고서 생성';
+                generateReportBtn.disabled = false;
+            }
+        };
+    }
+
+    // Help Modal Logic
     const helpBtn = document.getElementById('help-btn');
     const helpModal = document.getElementById('help-modal');
     const closeHelpBtn = document.getElementById('close-help-btn');
@@ -238,7 +288,6 @@ async function initApp() {
                 const response = await fetch('/doc/user_guide.md');
                 if (!response.ok) throw new Error("Documentation not found.");
                 const markdown = await response.text();
-                // Render markdown to HTML using marked
                 helpContentPlaceholder.innerHTML = marked.parse(markdown);
             } catch (err) {
                 helpContentPlaceholder.innerHTML = `<p class="error-msg">Failed to load User Guide: ${err.message}</p>`;
@@ -249,15 +298,118 @@ async function initApp() {
     if (helpBtn && helpModal && closeHelpBtn) {
         helpBtn.onclick = openHelpModal;
         closeHelpBtn.onclick = () => helpModal.style.display = 'none';
-        window.addEventListener('click', (e) => {
+        window.onclick = (e) => {
             if (e.target === helpModal) helpModal.style.display = 'none';
-        });
+            if (e.target === reportModal) reportModal.style.display = 'none';
+        };
+    }
+
+    // Statistics Page Logic
+    const statsMenuBtn = document.getElementById('stats-menu-btn');
+    const statsContainer = document.getElementById('stats-container');
+    const statsCloseBtn = document.getElementById('stats-close-btn');
+    const mapViewport = document.getElementById('map-viewport');
+    const sidebar = document.querySelector('.sidebar');
+    const statusDisplay = document.getElementById('status-display');
+
+    if (statsMenuBtn && statsContainer && statsCloseBtn) {
+        statsMenuBtn.onclick = async () => {
+            // Hide Map & Sidebar, Show Stats
+            mapViewport.style.display = 'none';
+            sidebar.style.display = 'none';
+            statusDisplay.style.display = 'none';
+            document.querySelector('.world-summary-container').style.display = 'none';
+            statsContainer.style.display = 'block';
+            
+            await loadStatistics();
+        };
+        
+        statsCloseBtn.onclick = () => {
+            // Show Map & Sidebar, Hide Stats
+            mapViewport.style.display = 'block';
+            sidebar.style.display = 'flex';
+            statusDisplay.style.display = 'block';
+            statsContainer.style.display = 'none';
+            refreshVisualization();
+        };
     }
 
     // Attempt an initial visualize if values are set
     if (document.getElementById('csv-select').value) {
         await handleVisualize();
     }
+}
+
+async function downloadReportAsDocx(content, title) {
+    try {
+        const response = await fetch('/api/report/download', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content, title })
+        });
+        
+        if (!response.ok) throw new Error("다운로드 실패");
+        
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title}.docx`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function loadStatistics() {
+    const fileName = document.getElementById('csv-select').value;
+    const url = fileName ? `/api/statistics?file_name=${fileName}` : '/api/statistics';
+    
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("통계 데이터 로드 실패");
+        const stats = await response.json();
+        
+        renderStatsCard('stats-by-claim', stats.claim);
+        renderStatsCard('stats-by-defendant', stats.defendant);
+        renderStatsCard('stats-by-judge', stats.judge);
+        renderStatsCard('stats-by-decision', stats.decision);
+        renderStatsCard('stats-by-data', stats.target_data);
+        
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function renderStatsCard(containerId, data) {
+    const container = document.querySelector(`#${containerId} .stats-content`);
+    if (!container) return;
+    
+    if (!data || Object.keys(data).length === 0) {
+        container.innerHTML = '<p class="empty-msg">No data available</p>';
+        return;
+    }
+    
+    const max = Math.max(...Object.values(data));
+    let html = '<table class="stats-table"><thead><tr><th>Item</th><th>Count</th></tr></thead><tbody>';
+    
+    for (const [key, val] of Object.entries(data)) {
+        const percentage = (val / max) * 100;
+        html += `
+            <tr>
+                <td>
+                    <div style="margin-bottom: 4px;">${key}</div>
+                    <div class="stats-bar-bg"><div class="stats-bar-fill" style="width: ${percentage}%"></div></div>
+                </td>
+                <td style="font-weight: 700; vertical-align: top; padding-top: 12px;">${val}</td>
+            </tr>
+        `;
+    }
+    
+    html += '</tbody></table>';
+    container.innerHTML = html;
 }
 
 function updateToggleBtnText() {
