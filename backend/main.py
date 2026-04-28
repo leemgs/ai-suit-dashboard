@@ -140,7 +140,7 @@ def get_statistics(file_name: Optional[str] = Query(None)):
     col_mapping = {
         "claim": ["청구 내용", "Reason", "소송 사유", "Claim", "소송이유"],
         "defendant": ["피고", "Defendant", "피고*"],
-        "judge": ["판사", "Judge", "담당 판사"],
+        "judge": ["판사", "Judge", "담당 판사", "법원", "Court"],
         "decision": ["진행현황", "Status", "진행현황*", "Decision"],
         "target_data": ["대상 데이터", "Target Data", "대상 데이터*", "대상 데이타"]
     }
