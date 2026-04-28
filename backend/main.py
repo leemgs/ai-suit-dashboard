@@ -227,7 +227,7 @@ async def generate_report(request: dict):
         ]
 
         model = genai.GenerativeModel(
-            model_name='gemini-1.5-flash',
+            model_name='gemini-1.5-flash-latest',
             safety_settings=safety_settings
         )
         response = model.generate_content(prompt)
