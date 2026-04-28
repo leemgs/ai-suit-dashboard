@@ -17,5 +17,7 @@ services:
     volumes:
       - ..:/app
     command: bash -c "pip install -r requirements.txt && uvicorn backend.main:app --host 0.0.0.0 --port 8007"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
     ports:
       - "8007:8007"
