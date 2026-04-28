@@ -159,6 +159,26 @@ def get_statistics(file_name: Optional[str] = Query(None)):
                 return name
             series = series.apply(clean_def)
 
+        if key_type == "target_data":
+            # Categorize Target Data into requested groups
+            def categorize_data(text):
+                text = text.lower()
+                mapping = {
+                    "Authors/Books": ["book", "text", "novel", "author", "책", "도서", "저서", "글", "문학", "작가"],
+                    "Music/Recordings": ["music", "audio", "song", "recording", "음악", "음원", "노래", "오디오", "가수"],
+                    "Visual Art": ["image", "art", "picture", "photo", "drawing", "painting", "이미지", "그림", "사진", "미술", "예술", "작품"],
+                    "Video/Film": ["video", "movie", "film", "youtube", "비디오", "영상", "영화", "유튜브"],
+                    "Voice/Likeness": ["voice", "face", "likeness", "biometric", "목소리", "얼굴", "초상", "음성"],
+                    "News": ["news", "article", "journalism", "뉴스", "기사", "언론"],
+                    "Publishers": ["publish", "publisher", "press", "출판", "신문사"],
+                    "Code/Software": ["code", "software", "programming", "github", "코드", "소프트웨어", "프로그래밍", "깃허브"]
+                }
+                for cat, keywords in mapping.items():
+                    if any(kw in text for kw in keywords):
+                        return cat
+                return "Other"
+            series = series.apply(categorize_data)
+
         return series.value_counts().head(n).to_dict()
 
     col_mapping = {
