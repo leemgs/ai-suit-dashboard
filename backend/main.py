@@ -179,6 +179,25 @@ def get_statistics(file_name: Optional[str] = Query(None)):
                 return "Other"
             series = series.apply(categorize_data)
 
+        if key_type == "claim":
+            # Categorize Claims into requested groups
+            def categorize_claim(text):
+                text = text.lower()
+                mapping = {
+                    "Direct copyright": ["direct", "copyright infringement", "저작권 침해", "복제", "무단 사용", "무단 수집"],
+                    "Vicarious infringement": ["vicarious", "대위"],
+                    "Contributory infringement": ["contributory", "기여", "방조"],
+                    "Inducement": ["inducement", "유도", "권장"],
+                    "DMCA": ["dmca", "digital millennium", "저작권 보호"],
+                    "Latham Act": ["latham", "lanham", "상표", "부정경쟁"],
+                    "Sate law claims": ["state law", "common law", "주법", "관습법", "불공정", "퍼블리시티"]
+                }
+                for cat, keywords in mapping.items():
+                    if any(kw in text for kw in keywords):
+                        return cat
+                return "기타"
+            series = series.apply(categorize_claim)
+
         return series.value_counts().head(n).to_dict()
 
     col_mapping = {
