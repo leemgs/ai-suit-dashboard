@@ -65,6 +65,18 @@ export PYTHONPATH=$PYTHONPATH:.
 python3 collector/main.py
 ```
 
+### 4. 🤖 Gemini AI 설정 (월간 보고서 생성 필수)
+Gemini 기반의 월간 보고서 자동 작성 기능을 사용하려면 **Google AI API Key**가 필요합니다.
+
+1.  **API Key 발급**: [Google AI Studio](https://aistudio.google.com/)에서 API 키를 발급받습니다.
+2.  **환경변수 등록**:
+    *   **로컬 실행 시**:
+        ```bash
+        export GOOGLE_API_KEY="your_actual_api_key_here"
+        ```
+    *   **Docker 실행 시**: `docker/docker-compose.yml` 파일의 `environment` 섹션에 추가하거나, 컨테이너 실행 시 `-e` 옵션을 사용합니다.
+    *   **GitHub Actions/Secret 설정**: GitHub 리포지토리의 `Settings > Secrets and variables > Actions`에 `GOOGLE_API_KEY`를 등록하여 자동화 파이프라인에서 활용할 수 있습니다.
+
 ### 3. 🤖 Auto-Start with systemd (Service Setup)
 서버 부팅 시 대시보드를 자동으로 실행하려면 `systemd` 서비스를 설정하세요.
 
@@ -112,10 +124,18 @@ sudo systemctl status ai-suit-dashboard.service
 ## 📖 User Guide (How to Use)
 **AI Litigation Dashboard**의 기능을 효과적으로 활용하는 방법입니다.
 
-1.  **Dataset 선택**: 상단 헤더의 `CSV Select`에서 데이터를 골라 `Update`를 클릭합니다.
+1.  **Dataset 선택**: 상단 헤더의 `CSV Select`에서 데이터를 골라 `Update Display`를 클릭합니다.
 2.  **지도 탐색**: `USA` / `WORLD` 간 전환, 마우스 휠을 이용한 줌/이동, 툴팁 확인이 가능합니다.
 3.  **다중 필터 & 검색**: 헤더의 `진행상태`로 소송 단계를 거르고, 사이드바의 `Search`로 특정 사건을 찾습니다.
-4.  **상세 정보 & 내보내기**: 개별 사건 클릭 시 상세 모달이 뜨며, 결과 통계를 `Export CSV`로 저장합니다.
+4.  **📊 실시간 통계 (New ✨)**: 
+    *   헤더 우측의 **[통계]** 버튼을 클릭하면 현재 데이터셋에 대한 심층 분석 탭이 열립니다.
+    *   **청구 내용(Claim), 피고(Defendant), 판사(Judge), 판결 결과(Decision), 대상 데이터(Target Data)**별 Top 10 차트와 통계를 한눈에 확인할 수 있습니다.
+5.  **📝 월간 보고서 자동 생성 (New ✨)**:
+    *   헤더의 **[월간 보고서 생성]** 버튼을 클릭합니다.
+    *   **보고서 타입** (소송제기일 중심 vs 최근 업데이트 중심)과 **대상 월**을 선택합니다.
+    *   **[보고서 생성]**을 누르면 Gemini AI가 데이터를 분석하여 요약, 주요 현황, 시사점, 삼성전자 영향 분석이 포함된 전문 보고서를 작성합니다.
+    *   생성된 보고서는 **[Download .docx]** 버튼을 통해 워드 파일로 즉시 저장할 수 있습니다.
+6.  **상세 정보 & 내보내기**: 개별 사건 클릭 시 상세 모달이 뜨며, 결과 통계를 `Export CSV`로 저장합니다.
 
 👈 **[상세 사용자 가이드 (Detailed User Guide)](file:///work/github-aigovsensing/ai-suit-dashboard/doc/user_guide.md)** 에서 각 기능의 자세한 활용법을 확인하세요.
 
@@ -138,7 +158,10 @@ sudo systemctl status ai-suit-dashboard.service
 
 ---
 
-## 📊 Key Features & UI/UX
+- **Advanced Analytics & Reporting (New ✨)**:
+    - **Gemini-Powered Monthly Reports**: Automated generation of professional legal trend reports including executive summaries and enterprise impact analysis.
+    - **Interactive Statistics Dashboard**: Real-time aggregation of claims, defendants, judges, and decisions with visual bar charts.
+    - **DOCX Export**: One-click download for AI-generated reports in professional Word format.
 - **Interactive Litigation Heatmaps**:
     - **Precise USA Visualization**: 50-state detailed mapping with count-based intensity gradients.
     - **Global Perspective**: High-fidelity world map for international litigation tracking.
