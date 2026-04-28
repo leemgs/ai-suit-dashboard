@@ -273,7 +273,7 @@ async function initApp() {
             } catch (err) {
                 console.error("Report Generation Error:", err);
                 alert(`⚠️ 오류 발생: ${err.message}\n\n도움말: 만약 API Key 관련 오류라면, README.md의 'Gemini AI 설정' 가이드를 참고하여 환경변수를 등록해 주세요.`);
-                reportResultContainer.innerHTML = `<div class="error-box"><h3>Report Generation Error</h3><p>${err.message}</p><p>Please check your <code>GEMINI_API_KEY</code> configuration in the repository settings.</p></div>`;
+                reportResultContainer.innerHTML = `<div class="error-box"><h3>Report Generation Error</h3><p>${err.message}</p><p>도움말: 서버 실행 시 <code>GEMINI_API_KEY</code> 환경변수가 올바르게 설정되었는지 확인해 주세요.</p></div>`;
                 reportResultContainer.style.display = 'block';
             } finally {
                 generateReportBtn.textContent = '보고서 생성';
