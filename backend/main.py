@@ -58,9 +58,21 @@ def get_conn():
 
 def find_col_in_df(keys, df):
     """Helper to find a column in a dataframe based on multiple potential names"""
+    # 1. Try exact match first
+    for k in keys:
+        for col in df.columns:
+            if k.lower() == col.lower():
+                return col
+    
+    # 2. Try partial match, but avoid columns containing both '원고' and '피고' if we are looking for only one
     for k in keys:
         for col in df.columns:
             if k.lower() in col.lower():
+                # If searching for '피고', avoid '원고 v. 피고'
+                if k == "피고" and "원고" in col:
+                    continue
+                if k == "원고" and "피고" in col:
+                    continue
                 return col
     return None
 
@@ -129,12 +141,24 @@ def get_statistics(file_name: Optional[str] = Query(None)):
         data = build_from_api()
         df = pd.DataFrame(data)
 
-    def get_top_n(series, n=10):
+    def get_top_n(series, n=15, key_type=None):
         # Convert to string and strip whitespace to ensure clean grouping
         series = series.astype(str).str.strip()
         # Filter out empty strings or "Unknown"
         series = series[series.str.lower() != "unknown"]
         series = series[series != ""]
+        
+        if key_type == "defendant":
+            # Basic cleaning for defendant names
+            def clean_def(name):
+                # Remove "et al." or "et al"
+                name = name.replace("et al.", "").replace("et al", "").strip()
+                # If there's a comma list like "A, B, C", take the first one or clean all
+                if "," in name:
+                    name = name.split(",")[0].strip()
+                return name
+            series = series.apply(clean_def)
+
         return series.value_counts().head(n).to_dict()
 
     col_mapping = {
@@ -149,7 +173,7 @@ def get_statistics(file_name: Optional[str] = Query(None)):
     for key, keys in col_mapping.items():
         col = find_col_in_df(keys, df)
         if col:
-            stats[key] = get_top_n(df[col])
+            stats[key] = get_top_n(df[col], key_type=key)
         else:
             stats[key] = {}
 
