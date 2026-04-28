@@ -169,7 +169,11 @@ async def generate_report(request: dict):
 
     if file_name:
         csv_path = os.path.join("data", file_name)
-        df = pd.read_csv(csv_path)
+        if os.path.exists(csv_path):
+            # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
+            df = pd.read_csv(csv_path, skiprows=2).fillna("")
+        else:
+            raise HTTPException(status_code=404, detail="File not found")
     else:
         data = build_from_api()
         df = pd.DataFrame(data)
