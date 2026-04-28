@@ -384,7 +384,7 @@ async function loadStatistics() {
         
         renderStatsCard('stats-by-claim', stats.claim);
         renderStatsCard('stats-by-defendant', stats.defendant);
-        renderStatsCard('stats-by-judge', stats.judge);
+        renderStatsCard('stats-by-country', stats.country);
         renderStatsCard('stats-by-decision', stats.decision);
         renderStatsCard('stats-by-data', stats.target_data);
         
