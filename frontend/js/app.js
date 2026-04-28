@@ -305,11 +305,14 @@ async function initApp() {
     if (helpBtn && helpModal && closeHelpBtn) {
         helpBtn.onclick = openHelpModal;
         closeHelpBtn.onclick = () => helpModal.style.display = 'none';
-        window.onclick = (e) => {
-            if (e.target === helpModal) helpModal.style.display = 'none';
-            if (e.target === reportModal) reportModal.style.display = 'none';
-        };
     }
+
+    // Consolidated Modal Background Click Handler
+    window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-overlay')) {
+            e.target.style.display = 'none';
+        }
+    });
 
     // Statistics Page Logic
     const statsMenuBtn = document.getElementById('stats-menu-btn');
@@ -1180,6 +1183,7 @@ function showCaseDetail(c) {
     const icon = getCaseIcon(c);
     
     content.innerHTML = `
+        <button class="modal-close-top" onclick="document.getElementById('detail-modal').style.display='none'">&times;</button>
         <div class="detail-header">
             <div class="header-main">
                 <h3>${icon} ${c.case_name}</h3>
@@ -1249,12 +1253,7 @@ function showCaseDetail(c) {
     modal.style.display = 'flex';
 }
 
-// Close modals when clicking outside
-window.onclick = (e) => {
-    if (e.target.className === 'modal-overlay') {
-        e.target.style.display = 'none';
-    }
-};
+// Modals are now handled by a consolidated event listener in the initialization section
 
 function showTooltip(e, text) {
     const tt = document.getElementById('tooltip');

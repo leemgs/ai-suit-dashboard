@@ -280,6 +280,7 @@
     <!-- Modals -->
     <div id="case-modal" class="modal-overlay">
         <div class="modal">
+            <button class="modal-close-top" onclick="document.getElementById('case-modal').style.display='none'">&times;</button>
             <h2 id="modal-title">Cases</h2>
             <div id="modal-case-list" class="modal-list"></div>
             <button onclick="document.getElementById('case-modal').style.display='none'" class="close-btn">Close</button>
@@ -295,6 +296,7 @@
     <!-- Help Modal (Dynamic User Guide) -->
     <div id="help-modal" class="modal-overlay">
         <div class="modal guide-modal">
+            <button class="modal-close-top" onclick="document.getElementById('help-modal').style.display='none'">&times;</button>
             <div class="detail-header">
                 <h2>User Guide</h2>
             </div>
@@ -309,7 +311,8 @@
 
     <!-- Report Modal -->
     <div id="report-modal" class="modal-overlay">
-        <div class="modal report-modal">
+        <div class="modal inner-modal">
+            <button class="modal-close-top" onclick="document.getElementById('report-modal').style.display='none'">&times;</button>
             <div class="detail-header">
                 <h2>월간 소송 현황 보고서 자동 작성</h2>
             </div>
