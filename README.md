@@ -40,6 +40,9 @@
 ```bash
 # Docker Compose 실행
 docker-compose -f docker/docker-compose.yml up -d
+
+# 또는 API Key를 직접 주입하여 실행
+GEMINI_API_KEY="your_actual_api_key" docker-compose -f docker/docker-compose.yml up -d
 ```
 *   **Access UI**: `http://localhost:8007`
 *   **MariaDB External Port**: `13306`
