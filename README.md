@@ -66,16 +66,16 @@ python3 collector/main.py
 ```
 
 ### 4. 🤖 Gemini AI 설정 (월간 보고서 생성 필수)
-Gemini 기반의 월간 보고서 자동 작성 기능을 사용하려면 **Google AI API Key**가 필요합니다.
+Gemini 기반의 월간 보고서 자동 작성 기능을 사용하려면 **Gemini API Key**가 필요합니다.
 
 1.  **API Key 발급**: [Google AI Studio](https://aistudio.google.com/)에서 API 키를 발급받습니다.
 2.  **환경변수 등록**:
     *   **로컬 실행 시**:
         ```bash
-        export GOOGLE_API_KEY="your_actual_api_key_here"
+        export GEMINI_API_KEY="your_actual_api_key_here"
         ```
     *   **Docker 실행 시**: `docker/docker-compose.yml` 파일의 `environment` 섹션에 추가하거나, 컨테이너 실행 시 `-e` 옵션을 사용합니다.
-    *   **GitHub Actions/Secret 설정**: GitHub 리포지토리의 `Settings > Secrets and variables > Actions`에 `GOOGLE_API_KEY`를 등록하여 자동화 파이프라인에서 활용할 수 있습니다.
+    *   **GitHub Actions/Secret 설정**: GitHub 리포지토리의 `Settings > Secrets and variables > Actions`에 `GEMINI_API_KEY`를 등록하여 자동화 파이프라인에서 활용할 수 있습니다.
 
 ### 3. 🤖 Auto-Start with systemd (Service Setup)
 서버 부팅 시 대시보드를 자동으로 실행하려면 `systemd` 서비스를 설정하세요.

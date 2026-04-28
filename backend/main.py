@@ -38,12 +38,12 @@ for name in ["uvicorn", "uvicorn.error", "uvicorn.access"]:
 logger = logging.getLogger(__name__)
 
 # Gemini Config
-api_key = os.environ.get("GOOGLE_API_KEY")
+api_key = os.environ.get("GEMINI_API_KEY")
 if api_key:
     genai.configure(api_key=api_key)
     logger.info("Gemini API configured.")
 else:
-    logger.warning("GOOGLE_API_KEY not found. Report generation will fail.")
+    logger.warning("GEMINI_API_KEY not found. Report generation will fail.")
 
 app = FastAPI()
 
@@ -232,8 +232,8 @@ async def generate_report(request: dict):
     except Exception as e:
         logger.error(f"Gemini API Error: {str(e)}")
         if not api_key:
-            logger.critical("CRITICAL: GOOGLE_API_KEY is missing. Monthly report generation is disabled.")
-            raise HTTPException(status_code=500, detail="GOOGLE_API_KEY가 설정되지 않았습니다. 깃허브 레포 설정 또는 서버 환경변수를 확인하세요.")
+            logger.critical("CRITICAL: GEMINI_API_KEY is missing. Monthly report generation is disabled.")
+            raise HTTPException(status_code=500, detail="GEMINI_API_KEY가 설정되지 않았습니다. 깃허브 레포 설정 또는 서버 환경변수를 확인하세요.")
         raise HTTPException(status_code=500, detail=f"Gemini API Error: {str(e)}")
 
 @app.post("/api/report/download")
