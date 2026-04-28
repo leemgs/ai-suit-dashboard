@@ -15,19 +15,20 @@
         <div class="logo">AI-LITIGATION<span>DASHBOARD</span></div>
         <div class="controls">
             <div class="control-group">
-                <label for="csv-select">Dataset</label>
+                <label for="csv-select">DATASET</label>
                 <select id="csv-select">
                     <option value="">Select Dataset...</option>
                 </select>
             </div>
             <div class="control-group">
-                <label for="country-select">Region</label>
+                <label for="country-select">REGION</label>
                 <select id="country-select">
                     <option value="US">국가: US (미국)</option>
                     <option value="WORLD" selected>국가: 전세계 (Global)</option>
                 </select>
             </div>
-            <div class="status-filter-container">
+            <div class="control-group status-filter-container">
+                <label>STATUS</label>
                 <button type="button" id="status-toggle-btn" class="status-toggle-btn">진행상태: 전체</button>
                 <div id="status-dropdown" class="status-dropdown">
                     <label><input type="checkbox" value="ready" checked> <span>준비 중 (Ready)</span></label>
@@ -41,8 +42,14 @@
 
 
             </div>
-            <button id="visualize-btn" class="visualize-btn">Update Display</button>
-            <button id="help-btn" class="help-btn">User Guide</button>
+            <div class="control-group">
+                <label>UPDATE</label>
+                <button id="visualize-btn" class="visualize-btn">Update Display</button>
+            </div>
+            <div class="control-group">
+                <label>GUIDE</label>
+                <button id="help-btn" class="help-btn">User Guide</button>
+            </div>
             <div class="control-group theme-control">
                 <label for="theme-select">THEME</label>
                 <select id="theme-select">
