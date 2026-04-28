@@ -3,4 +3,5 @@ uvicorn
 pymysql
 pandas
 requests
-google-generativeai\npython-docx
+google-generativeai
+python-docx
