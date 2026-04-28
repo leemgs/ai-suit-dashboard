@@ -223,13 +223,17 @@ async def generate_report(request: dict):
         response = model.generate_content(prompt)
         
         if response.candidates and response.candidates[0].content.parts:
+            logger.info(f"Report generated successfully for {month} ({report_type})")
             return {"report": response.text}
         else:
-            logger.warning("Gemini response blocked or no candidates.")
-            return {"report": "### 보고서 생성 실패\n\nGemini AI의 응답이 차단되었습니다. 데이터의 민감도 설정을 확인해주세요."}
+            logger.error("Gemini response blocked or no candidates. This might be due to content safety filters.")
+            return {"report": "### 보고서 생성 실패\n\nGemini AI의 응답이 차단되었습니다. 데이터의 민감도 설정을 확인하거나, 질문 내용을 검토해주세요."}
             
     except Exception as e:
-        logger.error(f"Gemini error: {e}")
+        logger.error(f"Gemini API Error: {str(e)}")
+        if not api_key:
+            logger.critical("CRITICAL: GOOGLE_API_KEY is missing. Monthly report generation is disabled.")
+            raise HTTPException(status_code=500, detail="GOOGLE_API_KEY가 설정되지 않았습니다. 깃허브 레포 설정 또는 서버 환경변수를 확인하세요.")
         raise HTTPException(status_code=500, detail=f"Gemini API Error: {str(e)}")
 
 @app.post("/api/report/download")

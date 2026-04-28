@@ -256,9 +256,13 @@ async function initApp() {
                     body: JSON.stringify({ type, month, file_name: fileName })
                 });
                 
-                if (!response.ok) throw new Error("보고서 생성 실패 (API Key 확인 필요)");
-                
                 const result = await response.json();
+                
+                if (!response.ok) {
+                    const errorMsg = result.detail || "보고서 생성 실패";
+                    throw new Error(errorMsg);
+                }
+                
                 reportResultContainer.innerHTML = marked.parse(result.report);
                 reportResultContainer.style.display = 'block';
                 downloadDocxBtn.style.display = 'block';
@@ -267,7 +271,10 @@ async function initApp() {
                 downloadDocxBtn.onclick = () => downloadReportAsDocx(result.report, `${month}_Litigation_Report`);
                 
             } catch (err) {
-                alert(err.message);
+                console.error("Report Generation Error:", err);
+                alert(`⚠️ 오류 발생: ${err.message}\n\n도움말: 만약 API Key 관련 오류라면, README.md의 'Gemini AI 설정' 가이드를 참고하여 환경변수를 등록해 주세요.`);
+                reportResultContainer.innerHTML = `<div class="error-box"><h3>Report Generation Error</h3><p>${err.message}</p><p>Please check your <code>GOOGLE_API_KEY</code> configuration in the repository settings.</p></div>`;
+                reportResultContainer.style.display = 'block';
             } finally {
                 generateReportBtn.textContent = '보고서 생성';
                 generateReportBtn.disabled = false;
