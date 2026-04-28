@@ -75,6 +75,9 @@ Gemini 기반의 월간 보고서 자동 작성 기능을 사용하려면 **Gemi
         export GEMINI_API_KEY="your_actual_api_key_here"
         ```
     *   **Docker 실행 시**: `docker/docker-compose.yml` 파일의 `environment` 섹션에 추가하거나, 컨테이너 실행 시 `-e` 옵션을 사용합니다.
+        ```bash
+        docker-compose run -e GEMINI_API_KEY="your_actual_api_key" backend
+        ```
     *   **GitHub Actions/Secret 설정**: GitHub 리포지토리의 `Settings > Secrets and variables > Actions`에 `GEMINI_API_KEY`를 등록하여 자동화 파이프라인에서 활용할 수 있습니다.
 
 ### 3. 🤖 Auto-Start with systemd (Service Setup)
