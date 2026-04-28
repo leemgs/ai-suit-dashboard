@@ -120,7 +120,8 @@ def get_statistics(file_name: Optional[str] = Query(None)):
     if file_name:
         csv_path = os.path.join("data", file_name)
         if os.path.exists(csv_path):
-            df = pd.read_csv(csv_path)
+            # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
+            df = pd.read_csv(csv_path, skiprows=2).fillna("")
         else:
             raise HTTPException(status_code=404, detail="File not found")
     else:
@@ -129,10 +130,15 @@ def get_statistics(file_name: Optional[str] = Query(None)):
         df = pd.DataFrame(data)
 
     def get_top_n(series, n=10):
+        # Convert to string and strip whitespace to ensure clean grouping
+        series = series.astype(str).str.strip()
+        # Filter out empty strings or "Unknown"
+        series = series[series.str.lower() != "unknown"]
+        series = series[series != ""]
         return series.value_counts().head(n).to_dict()
 
     col_mapping = {
-        "claim": ["청구 내용", "Reason", "소송 사유", "Claim"],
+        "claim": ["청구 내용", "Reason", "소송 사유", "Claim", "소송이유"],
         "defendant": ["피고", "Defendant", "피고*"],
         "judge": ["판사", "Judge", "담당 판사"],
         "decision": ["진행현황", "Status", "진행현황*", "Decision"],
