@@ -923,8 +923,16 @@ function initLabels() {
 
 
 function initUSLabels() {
+    const usMap = document.getElementById('us-map');
+    if (!usMap) return;
+    
     const labelGroup = document.getElementById('state-labels');
     if (!labelGroup) return;
+    
+    // Force temporary display to get correct BBox coordinates if map is hidden
+    const wasHidden = usMap.style.display === 'none';
+    if (wasHidden) usMap.style.display = 'block';
+    
     labelGroup.innerHTML = '';
     
     const adjustments = {
@@ -953,22 +961,40 @@ function initUSLabels() {
 
 
     statePaths.forEach((data, id) => {
-        const { bbox } = data;
+        let { bbox } = data;
+        
+        // If bbox is empty, we might be calling this while display: none
+        // Although toggleMapDisplay should handle it, we add a fallback check.
+        if (bbox.width === 0 && bbox.height === 0) return;
+
         let x = bbox.x + bbox.width / 2;
         let y = bbox.y + bbox.height / 2;
         
+        if (id === 'DC') {
+            x = 148.5; y = 62.5;
+        }
+
         if (adjustments[id]) {
             x += adjustments[id].dx;
             y += adjustments[id].dy;
         }
 
-        createLabel(labelGroup, x, y, id, 'state-label', '');
+        createLabel(labelGroup, x, y, id, 'state-label us-label', '');
     });
+
+    if (wasHidden) usMap.style.display = 'none';
 }
 
 function initWorldLabels() {
+    const worldMap = document.getElementById('world-map');
+    if (!worldMap) return;
+
     const labelGroup = document.getElementById('world-labels');
     if (!labelGroup) return;
+
+    const wasHidden = worldMap.style.display === 'none';
+    if (wasHidden) worldMap.style.display = 'block';
+
     labelGroup.innerHTML = '';
 
     const countryPaths = new Map();
@@ -1000,6 +1026,8 @@ function initWorldLabels() {
 
         createLabel(labelGroup, x, y, id, 'state-label world-label', '');
     });
+
+    if (wasHidden) worldMap.style.display = 'none';
 }
 
 function createLabel(group, x, y, id, className, textContent) {
@@ -1037,7 +1065,12 @@ function renderMap(stats, countryType) {
         const baseDisplayCode = (COUNTRY_LABEL_OVERRIDE[id] || id).toUpperCase();
         const fullName = FULL_NAMES[id];
         const displayInfo = fullName ? `${baseDisplayCode} (${fullName})` : baseDisplayCode;
-        const labelElem = document.querySelector(`.state-label[data-loc="${id}"]`);
+        
+        // Target labels specifically within the active map container to avoid conflicts
+        const labelSelector = countryType === 'US' 
+            ? `#us-map .state-label[data-loc="${id}"]` 
+            : `#world-map .state-label[data-loc="${id}"]`;
+        const labelElem = document.querySelector(labelSelector);
 
         // Tooltip logic
         el.onmouseenter = (e) => showTooltip(e, `${displayInfo}: ${cases.length} litigation(s)`);
@@ -1055,10 +1088,12 @@ function renderMap(stats, countryType) {
             if (cases.length > 0) {
                 labelElem.textContent = `${baseDisplayCode} (${cases.length})`;
                 labelElem.classList.add('active-label');
+                labelElem.setAttribute('visibility', 'visible');
                 labelElem.style.display = 'block';
             } else {
                 labelElem.textContent = '';
                 labelElem.classList.remove('active-label');
+                labelElem.setAttribute('visibility', 'hidden');
                 labelElem.style.display = 'none';
             }
         }
