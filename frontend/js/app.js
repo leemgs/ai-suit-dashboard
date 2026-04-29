@@ -235,6 +235,11 @@ async function initApp() {
 
     if (reportMenuBtn && reportModal && closeReportBtn) {
         reportMenuBtn.onclick = () => {
+            const pw = prompt("이 메뉴는 접근이 제한되어 있습니다. 암호를 입력해주세요.");
+            if (pw !== "2848") {
+                if (pw !== null) alert("암호가 일치하지 않습니다.");
+                return;
+            }
             reportModal.style.display = 'flex';
             reportResultContainer.style.display = 'none';
             downloadDocxBtn.style.display = 'none';
