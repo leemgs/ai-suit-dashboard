@@ -1871,6 +1871,25 @@ main {
     color: #fff;
 }
 
+/* Statistics Count Link */
+.stats-count-link {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding: 2px 8px;
+    background: rgba(245, 158, 11, 0.1);
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.stats-count-link:hover {
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    transform: scale(1.1);
+}
+
 /* Enhanced Report Modal UI */
 .report-modal-content {
     background: rgba(15, 23, 42, 0.95) !important;

@@ -418,6 +418,16 @@ function renderStatsCard(containerId, statsObj) {
     const total = statsObj.total || 0;
     const categoryCount = Object.keys(data).length;
 
+    // Map container ID to internal type
+    const typeMap = {
+        'stats-by-claim': 'claim',
+        'stats-by-defendant': 'defendant',
+        'stats-by-country': 'country',
+        'stats-by-decision': 'decision',
+        'stats-by-data': 'target_data'
+    };
+    const type = typeMap[containerId];
+
     // Update Header with counts (e.g., 1. By Claim (청구 내용): 137건 (카테고리 개수: 8개))
     const currentTitle = header.textContent;
     const baseTitle = currentTitle.includes(':') ? currentTitle.split(':')[0] : currentTitle;
@@ -433,19 +443,129 @@ function renderStatsCard(containerId, statsObj) {
     
     for (const [key, val] of Object.entries(data)) {
         const percentage = (val / max) * 100;
+        // Escape the key string for use in onclick
+        const escapedKey = key.replace(/'/g, "\\'");
         html += `
             <tr>
                 <td>
                     <div style="margin-bottom: 4px;">${key}</div>
                     <div class="stats-bar-bg"><div class="stats-bar-fill" style="width: ${percentage}%"></div></div>
                 </td>
-                <td style="font-weight: 700; vertical-align: top; padding-top: 12px;">${val}</td>
+                <td style="font-weight: 700; vertical-align: top; padding-top: 12px; white-space: nowrap;">
+                    <a href="javascript:void(0)" class="stats-count-link" onclick="showCategoryCases('${type}', '${escapedKey}')">${val}</a>
+                </td>
             </tr>
         `;
     }
     
     html += '</tbody></table>';
     container.innerHTML = html;
+}
+
+/**
+ * Filter and show cases belonging to a specific statistics category
+ */
+function showCategoryCases(type, itemName) {
+    if (!allCases || allCases.length === 0) {
+        alert("No data loaded. Please refresh the map first.");
+        return;
+    }
+
+    // Keyword mapping matching backend logic
+    const categoryKeywords = {
+        'target_data': {
+            "Authors/Books": ["book", "text", "novel", "author", "책", "도서", "저서", "글", "문학", "작가"],
+            "Music/Recordings": ["music", "audio", "song", "recording", "음악", "음원", "노래", "오디오", "가수"],
+            "Visual Art": ["image", "art", "picture", "photo", "drawing", "painting", "이미지", "그림", "사진", "미술", "예술", "작품"],
+            "Video/Film": ["video", "movie", "film", "youtube", "비디오", "영상", "영화", "유튜브"],
+            "Voice/Likeness": ["voice", "face", "likeness", "biometric", "목소리", "얼굴", "초상", "음성"],
+            "News": ["news", "article", "journalism", "뉴스", "기사", "언론"],
+            "Publishers": ["publish", "publisher", "press", "출판", "신문사"],
+            "Code/Software": ["code", "software", "programming", "github", "코드", "소프트웨어", "프로그래밍", "깃허브"]
+        },
+        'claim': {
+            "Direct copyright": ["direct", "copyright infringement", "저작권 침해", "복제", "무단 사용", "무단 수집"],
+            "Vicarious infringement": ["vicarious", "대위"],
+            "Contributory infringement": ["contributory", "기여", "방조"],
+            "Inducement": ["inducement", "유도", "권장"],
+            "DMCA": ["dmca", "digital millennium", "저작권 보호"],
+            "Latham Act": ["latham", "lanham", "상표", "부정경쟁"],
+            "Sate law claims": ["state law", "common law", "주법", "관습법", "불공정", "퍼블리시티"]
+        }
+    };
+
+    let filtered = [];
+
+    // Local categorization logic matching backend/main.py
+    filtered = allCases.filter(c => {
+        if (type === 'claim') {
+            const val = (c.claim || "").toLowerCase();
+            if (itemName === '기타') {
+                // If not matching any keyword category
+                const isMatched = Object.values(categoryKeywords.claim).some(keywords => 
+                    keywords.some(kw => val.includes(kw.toLowerCase()))
+                );
+                return !isMatched && val !== "";
+            }
+            const keywords = categoryKeywords.claim[itemName];
+            return keywords && keywords.some(kw => val.includes(kw.toLowerCase()));
+        } 
+        
+        if (type === 'target_data') {
+            const val = (c.target_data || "").toLowerCase();
+            if (itemName === 'Other') {
+                const isMatched = Object.values(categoryKeywords.target_data).some(keywords => 
+                    keywords.some(kw => val.includes(kw.toLowerCase()))
+                );
+                return !isMatched && val !== "";
+            }
+            const keywords = categoryKeywords.target_data[itemName];
+            return keywords && keywords.some(kw => val.includes(kw.toLowerCase()));
+        }
+
+        if (type === 'defendant') {
+            const val = (c.defendant || "").toLowerCase();
+            if (itemName === '기타') return false; // Hard to filter '기타' without the full top list
+            // Simple check: does the defendant column contain the item name?
+            // (Handling "et al" removal is implicit if the item name is clean)
+            return val.includes(itemName.toLowerCase());
+        }
+
+        if (type === 'country') {
+            const val = (c.country || "").toLowerCase();
+            return val === itemName.toLowerCase() || (itemName === '미국' && val === 'us') || (itemName === '한국' && val === 'kr');
+        }
+
+        if (type === 'decision') {
+            const val = (c.status || "").toLowerCase();
+            return val === itemName.toLowerCase();
+        }
+
+        return false;
+    });
+
+    if (filtered.length === 0) {
+        alert("Could not find matching cases for " + itemName);
+        return;
+    }
+
+    // Show in case-modal
+    const modal = document.getElementById('case-modal');
+    const title = document.getElementById('modal-title');
+    const list = document.getElementById('modal-case-list');
+
+    title.textContent = `${itemName} 소송 건수 (${filtered.length}건)`;
+    list.innerHTML = filtered.map(c => `
+        <div class="modal-case-item" onclick="showCaseDetail(${JSON.stringify(c).replace(/"/g, '&quot;')})">
+            <div class="case-header">
+                <strong>${c.case_name}</strong>
+                <span class="status-badge">${c.status}</span>
+            </div>
+            <div class="case-meta">${c.court} | ${c.file_date}</div>
+        </div>
+    `).join('');
+
+    modal.style.display = 'flex';
 }
 
 function updateToggleBtnText() {
