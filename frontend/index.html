@@ -249,6 +249,36 @@
                     <div id="main-detail-content"></div>
                 </div>
             </div>
+
+            <!-- Statistics View Container -->
+            <div id="stats-container" class="stats-container" style="display: none;">
+                <div class="stats-header">
+                    <h2>📊 AI 소송 데이터 종합 통계</h2>
+                    <button id="stats-close-btn" class="btn-secondary">닫기 (Close)</button>
+                </div>
+                <div class="stats-grid">
+                    <div id="stats-by-claim" class="stats-card">
+                        <h3>1. By Claim (청구 내용)</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div id="stats-by-defendant" class="stats-card">
+                        <h3>2. By Defendant (피고)</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div id="stats-by-country" class="stats-card">
+                        <h3>3. By Country (국가)</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div id="stats-by-decision" class="stats-card">
+                        <h3>4. By Decision (판결 결과)</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                    <div id="stats-by-data" class="stats-card">
+                        <h3>5. By Target Data (학습 데이터)</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
     <div id="tooltip" class="tooltip"></div>
