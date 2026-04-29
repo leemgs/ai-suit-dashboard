@@ -311,25 +311,29 @@
 
     <!-- Report Modal -->
     <div id="report-modal" class="modal-overlay">
-        <div class="modal inner-modal">
+        <div class="modal inner-modal report-modal-content">
             <button class="modal-close-top" onclick="document.getElementById('report-modal').style.display='none'">&times;</button>
             <div class="detail-header">
-                <h2>월간 소송 현황 보고서 자동 작성</h2>
+                <h2>📊 AI 소송 월간 동향 보고서 자동 작성</h2>
             </div>
-            <div class="report-controls">
-                <div class="control-group">
-                    <label>보고서 타입</label>
-                    <select id="report-type-select">
-                        <option value="filing_date">소송제기일 중심</option>
-                        <option value="last_update">최근 업데이트 중심</option>
-                    </select>
+            
+            <div class="report-form-container">
+                <div class="report-form-grid">
+                    <div class="report-field">
+                        <label>📂 보고서 타입</label>
+                        <select id="report-type-select">
+                            <option value="filing_date">소송제기일 중심</option>
+                            <option value="last_update">최근 업데이트 중심</option>
+                        </select>
+                    </div>
+                    <div class="report-field">
+                        <label>📅 대상 월 (연도-월)</label>
+                        <input type="month" id="report-month-input" value="2025-03">
+                    </div>
                 </div>
-                <div class="control-group">
-                    <label>대상 월 (연도-월)</label>
-                    <input type="month" id="report-month-input" value="2025-03">
-                </div>
-                <button id="generate-report-btn" class="visualize-btn">보고서 생성</button>
+                <button id="generate-report-btn">🚀 보고서 생성 시작</button>
             </div>
+
             <div id="report-result-container" class="report-result markdown-body" style="display: none;">
                 <!-- Generated report content -->
             </div>

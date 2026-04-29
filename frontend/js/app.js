@@ -251,7 +251,7 @@ async function initApp() {
             const month = document.getElementById('report-month-input').value;
             const fileName = document.getElementById('csv-select').value;
             
-            generateReportBtn.innerHTML = '<span class="loader"></span> 생성 중...';
+            generateReportBtn.innerHTML = '<span class="loader"></span> AI 분석 중...';
             generateReportBtn.disabled = true;
             
             try {
@@ -281,7 +281,7 @@ async function initApp() {
                 reportResultContainer.innerHTML = `<div class="error-box"><h3>Report Generation Error</h3><p>${err.message}</p><p>도움말: 서버 실행 시 <code>GEMINI_API_KEY</code> 환경변수가 올바르게 설정되었는지 확인해 주세요.</p></div>`;
                 reportResultContainer.style.display = 'block';
             } finally {
-                generateReportBtn.textContent = '보고서 생성';
+                generateReportBtn.innerHTML = '🚀 보고서 생성 시작';
                 generateReportBtn.disabled = false;
             }
         };
