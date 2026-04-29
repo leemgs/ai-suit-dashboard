@@ -246,7 +246,8 @@ async def generate_report(request: dict):
     if report_type == "filing_date":
         date_col = find_col_in_df(["소송제기일", "Filing Date"], df)
     else:
-        date_col = find_col_in_df(["Last Update", "최근 업데이트"], df)
+        # Use explicit column name provided in the mission
+        date_col = find_col_in_df(["Last Update(업로드 시 제외)", "Last Update", "최근 업데이트"], df)
 
     if not date_col:
         raise HTTPException(status_code=400, detail=f"Date column for {report_type} not found")
