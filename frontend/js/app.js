@@ -499,7 +499,8 @@ function showCategoryCases(type, itemName) {
     // Local categorization logic matching backend/main.py
     filtered = allCases.filter(c => {
         if (type === 'claim') {
-            const val = (c.claim || "").toLowerCase();
+            // The builder.py uses 'reason' for the claim/소송이유 column
+            const val = (c.reason || "").toLowerCase();
             if (itemName === '기타') {
                 // If not matching any keyword category
                 const isMatched = Object.values(categoryKeywords.claim).some(keywords => 
