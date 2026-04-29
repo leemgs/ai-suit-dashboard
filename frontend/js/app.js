@@ -1087,6 +1087,16 @@ function renderMap(stats, countryType) {
             filterSidebarByLocation(displayInfo, cases);
         };
     });
+
+    // Add background click listener to reset
+    const container = countryType === 'US' ? document.getElementById('us-map') : document.getElementById('world-paths');
+    if (container) {
+        container.onclick = (e) => {
+            if (e.target === container || e.target.id === 'world-map') {
+                resetSidebar();
+            }
+        };
+    }
 }
 
 function filterSidebarByLocation(locationName, cases) {
