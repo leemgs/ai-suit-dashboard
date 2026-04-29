@@ -233,6 +233,15 @@ async function initApp() {
     const downloadDocxBtn = document.getElementById('download-docx-btn');
     const reportResultContainer = document.getElementById('report-result-container');
 
+    // Set default month to current
+    const monthInput = document.getElementById('report-month-input');
+    if (monthInput) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        monthInput.value = `${year}-${month}`;
+    }
+
     if (reportMenuBtn && reportModal && closeReportBtn) {
         reportMenuBtn.onclick = () => {
             const pw = prompt("이 메뉴는 접근이 제한되어 있습니다. 암호를 입력해주세요.");
