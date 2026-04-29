@@ -602,9 +602,8 @@ async function populateFileList() {
         });
         
         if (files.length > 0) {
-            // Default to aisuit_20260414.csv if available, otherwise first in list
-            const defaultFile = files.find(f => f.includes('20260414')) || files[0];
-            select.value = defaultFile;
+            // Default to the first file in the list (latest file as sorted by backend)
+            select.value = files[0];
         }
 
     } catch (err) {
