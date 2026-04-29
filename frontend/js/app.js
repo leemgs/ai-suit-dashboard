@@ -393,11 +393,23 @@ async function loadStatistics() {
     }
 }
 
-function renderStatsCard(containerId, data) {
-    const container = document.querySelector(`#${containerId} .stats-content`);
-    if (!container) return;
+function renderStatsCard(containerId, statsObj) {
+    const card = document.getElementById(containerId);
+    if (!card) return;
+    const container = card.querySelector('.stats-content');
+    const header = card.querySelector('h3');
+    if (!container || !header) return;
     
-    if (!data || Object.keys(data).length === 0) {
+    const data = statsObj.data || {};
+    const total = statsObj.total || 0;
+    const categoryCount = Object.keys(data).length;
+
+    // Update Header with counts (e.g., 1. By Claim (청구 내용): 137건 (카테고리 개수: 8개))
+    const currentTitle = header.textContent;
+    const baseTitle = currentTitle.includes(':') ? currentTitle.split(':')[0] : currentTitle;
+    header.textContent = `${baseTitle}: ${total}건 (카테고리 개수: ${categoryCount}개)`;
+    
+    if (!data || categoryCount === 0) {
         container.innerHTML = '<p class="empty-msg">No data available</p>';
         return;
     }

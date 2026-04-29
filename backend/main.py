@@ -198,7 +198,7 @@ def get_statistics(file_name: Optional[str] = Query(None)):
                 return "기타"
             series = series.apply(categorize_claim)
 
-        return series.value_counts().head(n).to_dict()
+        return series.value_counts().head(n).to_dict(), len(series)
 
     col_mapping = {
         "claim": ["청구 내용", "Reason", "소송 사유", "Claim", "소송이유"],
@@ -212,9 +212,10 @@ def get_statistics(file_name: Optional[str] = Query(None)):
     for key, keys in col_mapping.items():
         col = find_col_in_df(keys, df)
         if col:
-            stats[key] = get_top_n(df[col], key_type=key)
+            data_dict, total_count = get_top_n(df[col], key_type=key)
+            stats[key] = {"data": data_dict, "total": total_count}
         else:
-            stats[key] = {}
+            stats[key] = {"data": {}, "total": 0}
 
     return stats
 
