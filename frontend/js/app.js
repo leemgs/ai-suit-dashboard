@@ -157,6 +157,7 @@ async function loadWorldMap() {
                 if (clone.tagName === 'path') {
                     clone.classList.add('state-path', 'country');
                 } else if (clone.tagName === 'g') {
+                    clone.classList.add('state-path', 'country');
                     clone.querySelectorAll('path').forEach(p => p.classList.add('state-path', 'country'));
                 }
                 container.appendChild(clone);
@@ -358,6 +359,24 @@ async function initApp() {
         };
     }
 
+    // Case Detail View Back Button
+    const detailBackBtn = document.getElementById('detail-back-btn');
+    const caseDetailView = document.getElementById('case-detail-view');
+    const summaryContainer = document.getElementById('map-summary-container');
+
+    if (detailBackBtn && caseDetailView && mapViewport) {
+        detailBackBtn.onclick = () => {
+            caseDetailView.style.display = 'none';
+            mapViewport.style.display = 'block';
+            statusDisplay.style.display = 'block';
+            if (summaryContainer && summaryContainer.getAttribute('data-visible') === 'true') {
+                summaryContainer.style.display = 'block';
+            }
+            // Clear selection highlight in sidebar
+            document.querySelectorAll('.case-item').forEach(el => el.classList.remove('selected'));
+        };
+    }
+
     // Attempt an initial visualize if values are set
     if (document.getElementById('csv-select').value) {
         await handleVisualize();
@@ -550,23 +569,27 @@ function showCategoryCases(type, itemName) {
         return;
     }
 
-    // Show in case-modal
-    const modal = document.getElementById('case-modal');
-    const title = document.getElementById('modal-title');
-    const list = document.getElementById('modal-case-list');
+    if (filtered.length === 0) {
+        alert("Could not find matching cases for " + itemName);
+        return;
+    }
 
-    title.textContent = `${itemName} 소송 건수 (${filtered.length}건)`;
-    list.innerHTML = filtered.map(c => `
-        <div class="modal-case-item" onclick="showCaseDetail(${JSON.stringify(c).replace(/"/g, '&quot;')})">
-            <div class="case-header">
-                <strong>${c.case_name}</strong>
-                <span class="status-badge">${c.status}</span>
-            </div>
-            <div class="case-meta">${c.court} | ${c.file_date}</div>
-        </div>
-    `).join('');
+    // Switch back to map view from statistics
+    const statsContainer = document.getElementById('stats-container');
+    const mapViewport = document.getElementById('map-viewport');
+    const sidebar = document.querySelector('.sidebar');
+    const statusDisplay = document.getElementById('status-display');
 
-    modal.style.display = 'flex';
+    if (statsContainer) statsContainer.style.display = 'none';
+    if (mapViewport) mapViewport.style.display = 'block';
+    if (sidebar) sidebar.style.display = 'flex';
+    if (statusDisplay) statusDisplay.style.display = 'block';
+
+    const title = document.getElementById('list-title');
+    if (title) title.innerHTML = `Case Details: ${itemName} <button class="btn-reset-sidebar" onclick="resetSidebar()">✕</button>`;
+
+    renderSidebar(filtered);
+    refreshVisualization(); // Ensure map is also updated
 }
 
 function updateToggleBtnText() {
@@ -717,7 +740,7 @@ function updateVisualization(cases, selectedStatuses) {
     renderSummaryTable(stats, displaySet.length, countryType);
 }
 
-function renderSidebar(cases) {
+function renderSidebar(cases, customTitle) {
     const list = document.getElementById('litigation-list');
     const title = document.getElementById('list-title');
     const searchInput = document.getElementById('case-search');
@@ -729,7 +752,14 @@ function renderSidebar(cases) {
 
     list.innerHTML = "";
 
-    if (title) title.textContent = `Case Details (${displayCases.length})`;
+    if (title) {
+        if (customTitle) {
+            title.innerHTML = customTitle;
+        } else if (!title.innerHTML.includes('btn-reset-sidebar')) {
+            // Only update with generic count if not currently filtered by location/status
+            title.textContent = `Case Details (${displayCases.length})`;
+        }
+    }
 
     if (displayCases.length === 0) {
         list.innerHTML = `<p class="empty-msg">${query ? 'No cases found for "' + query + '"' : 'No cases match the selected filters.'}</p>`;
@@ -985,53 +1015,48 @@ function createLabel(group, x, y, id, className, textContent) {
 
 
 function renderMap(stats, countryType) {
-    // Select correct map paths based on the current view
-    const selector = countryType === 'US' ? '#us-map .state-path' : '#world-paths .state-path, #world-paths g.state-path';
+    const selector = countryType === 'US' ? '#us-map .state-path' : '#world-paths .state-path';
     const paths = document.querySelectorAll(selector);
     
     const counts = Object.values(stats).map(c => c.length);
     const maxCount = counts.length > 0 ? Math.max(...counts) : 1;
 
+    // Reset all paths first
     paths.forEach(el => {
-        // Handle both simple paths and grouped paths
-        const id = (el.id || el.parentElement.id);
-        if (!id) return;
+        el.classList.remove('has-cases', 'selected-location');
+        el.removeAttribute('data-count');
+        el.style.removeProperty('--intensity');
+        el.onclick = null; // Clear old handlers
+    });
+
+    paths.forEach(el => {
+        const id = el.id || (el.parentElement && el.parentElement.id);
+        if (!id || id === 'world-paths' || id === 'us-map' || id === 'map-svg-wrapper') return;
 
         const cases = stats[id] || [];
-        const pathEl = el.tagName === 'path' ? el : el.querySelector('path');
-        if (!pathEl) return;
-
-        // Reset styles first
-        pathEl.classList.remove('has-cases');
-        pathEl.removeAttribute('data-count');
-        pathEl.style.removeProperty('--intensity');
-
         const baseDisplayCode = (COUNTRY_LABEL_OVERRIDE[id] || id).toUpperCase();
         const fullName = FULL_NAMES[id];
         const displayInfo = fullName ? `${baseDisplayCode} (${fullName})` : baseDisplayCode;
         const labelElem = document.querySelector(`.state-label[data-loc="${id}"]`);
-        
-        // Tooltip should always show, even with 0 cases
-        pathEl.onmouseenter = (e) => showTooltip(e, `${displayInfo}: ${cases.length} litigation(s)`);
-        pathEl.onmousemove = (e) => {
+
+        // Tooltip logic
+        el.onmouseenter = (e) => showTooltip(e, `${displayInfo}: ${cases.length} litigation(s)`);
+        el.onmousemove = (e) => {
             const tt = document.getElementById('tooltip');
             if (tt) {
                 tt.style.left = e.pageX + 'px';
                 tt.style.top = e.pageY + 'px';
             }
         };
-        pathEl.onmouseleave = hideTooltip;
+        el.onmouseleave = hideTooltip;
 
-
-        // labelElem visibility and content logic
+        // Label update
         if (labelElem) {
             if (cases.length > 0) {
-                // Show label with count: e.g., CA (73)
                 labelElem.textContent = `${baseDisplayCode} (${cases.length})`;
                 labelElem.classList.add('active-label');
                 labelElem.style.display = 'block';
             } else {
-                // Hide label if no cases to reduce clutter
                 labelElem.textContent = '';
                 labelElem.classList.remove('active-label');
                 labelElem.style.display = 'none';
@@ -1039,19 +1064,42 @@ function renderMap(stats, countryType) {
         }
 
         if (cases.length > 0) {
-            pathEl.classList.add('has-cases');
-            pathEl.setAttribute('data-count', cases.length);
-            
-            // Logarithmic scale for better visual distribution
+            el.classList.add('has-cases');
+            el.setAttribute('data-count', cases.length);
             const intensity = 0.3 + (0.7 * (Math.log(cases.length + 1) / Math.log(maxCount + 1)));
-            pathEl.style.setProperty('--intensity', intensity);
-            
-            pathEl.onclick = () => showStateCasesModal(displayInfo, cases);
-        } else {
-            // Case where length is 0
-            pathEl.onclick = () => showStateCasesModal(displayInfo, []);
+            el.style.setProperty('--intensity', intensity);
         }
+
+        // Unified click handler with bubble support
+        el.onclick = (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.state-path').forEach(p => p.classList.remove('selected-location'));
+            
+            // Highlight the entire group or path
+            if (el.tagName === 'g') {
+                el.classList.add('selected-location');
+            } else if (el.parentElement && el.parentElement.tagName === 'g' && el.parentElement.id === id) {
+                el.parentElement.classList.add('selected-location');
+            } else {
+                el.classList.add('selected-location');
+            }
+            
+            filterSidebarByLocation(displayInfo, cases);
+        };
     });
+}
+
+function filterSidebarByLocation(locationName, cases) {
+    const customTitle = `Case Details in ${locationName} <button class="btn-reset-sidebar" onclick="resetSidebar()">✕</button>`;
+    renderSidebar(cases, customTitle);
+}
+
+function resetSidebar() {
+    const title = document.getElementById('list-title');
+    if (title) title.textContent = `Case Details (${currentFilteredCases.length})`;
+    
+    document.querySelectorAll('.state-path').forEach(p => p.classList.remove('selected-location'));
+    renderSidebar(currentFilteredCases);
 }
 
 function extractLocation(c, type) {
@@ -1277,94 +1325,83 @@ function parseHistoryCards(text) {
 
 function showStatusCasesModal(statusLabel, statusKey) {
     const cases = (currentVisibleCases || []).filter(c => getStatusKey(c.status) === statusKey);
-    showStateCasesModal(`Status: ${statusLabel}`, cases);
-}
-
-function showStateCasesModal(locationName, cases) {
-    const modal = document.getElementById('case-modal');
-    const title = document.getElementById('modal-title');
-    const list = document.getElementById('modal-case-list');
-
-    title.textContent = `Litigation in ${locationName}`;
-    list.innerHTML = "";
     
-    if (cases && cases.length > 0) {
-        cases.forEach(c => {
-            const item = document.createElement('div');
-            item.className = 'modal-item';
-            const icon = getCaseIcon(c);
-            const courtDisplay = (c.court && c.court !== '-') ? c.court : 'Court information unavailable';
-            
-            item.innerHTML = `
-                <div class="modal-item-title">${icon} ${c.case_name}</div>
-                <div class="modal-item-meta">
-                    <span class="modal-item-court"><span class="meta-icon">📍</span> ${courtDisplay}</span>
-                    <span class="status-badge-small status-${getStatusKey(c.status)}">${c.status}</span>
-                </div>
-            `;
-            item.onclick = () => showCaseDetail(c);
-            list.appendChild(item);
-        });
-    } else {
-        const item = document.createElement('div');
-        item.className = 'no-cases-message';
-        item.textContent = "비인가 데이터 학습 이슈와 연계된 소송 사례는 현재까지 포착되지 않았습니다.";
-        list.appendChild(item);
-    }
-
-
-    modal.style.display = 'flex';
+    const list = document.getElementById('litigation-list');
+    const title = document.getElementById('list-title');
+    
+    if (title) title.innerHTML = `Case Details: ${statusLabel} <button class="btn-reset-sidebar" onclick="resetSidebar()">✕</button>`;
+    
+    renderSidebar(cases);
 }
+
 
 function showCaseDetail(c) {
-    const modal = document.getElementById('detail-modal');
-    const content = document.getElementById('detail-content');
+    const caseDetailView = document.getElementById('case-detail-view');
+    const mainDetailContent = document.getElementById('main-detail-content');
+    const mapViewport = document.getElementById('map-viewport');
+    const statusDisplay = document.getElementById('status-display');
+    const summaryContainer = document.getElementById('map-summary-container');
+
+    if (!caseDetailView || !mainDetailContent) return;
+
+    // Highlight selected item in sidebar
+    document.querySelectorAll('.case-item').forEach(el => el.classList.remove('selected'));
+    const items = document.querySelectorAll('.case-item');
+    for (let item of items) {
+        if (item.querySelector('.case-title').textContent.includes(c.case_name)) {
+            item.classList.add('selected');
+            break;
+        }
+    }
 
     const firstUrl = c.url ? c.url.split(' ')[0] : '#';
     const isPreparing = c.status && c.status.includes("준비");
     const reasonText = c.reason || "N/A";
-    
     const updateStatusHtml = parseUpdateStatus(c.remarks);
-    
     const icon = getCaseIcon(c);
-    
-    content.innerHTML = `
-        <button class="modal-close-top" onclick="document.getElementById('detail-modal').style.display='none'">&times;</button>
+
+    // Store visibility of summary container
+    if (summaryContainer) {
+        summaryContainer.setAttribute('data-visible', summaryContainer.style.display !== 'none');
+        summaryContainer.style.display = 'none';
+    }
+
+    mainDetailContent.innerHTML = `
         <div class="detail-header">
             <div class="header-main">
-                <h3>${icon} ${c.case_name}</h3>
-                <div class="case-number-badge">Case No: ${c.case_no || 'Unknown'}</div>
+                <h3 class="detail-main-title">${icon} ${c.case_name}</h3>
+                <div class="case-number-badge detail-case-no">Case No: ${c.case_no || 'Unknown'}</div>
             </div>
-            <span class="status-badge large">${c.status}</span>
+            <span class="status-badge large detail-status-badge">${c.status}</span>
         </div>
 
-        <div class="detail-grid full-grid">
+        <div class="detail-grid full-grid detail-main-grid">
             <div class="field"><span>System ID</span><strong>${c.system_id || 'N/A'}</strong></div>
             <div class="field"><span>Filed Date</span><strong>${c.file_date}</strong></div>
             <div class="field"><span>Court</span><strong>${c.court}</strong></div>
+            <div class="field"><span>Country</span><strong>${c.country || 'US'}</strong></div>
             <div class="field"><span>Plaintiff</span><strong>${c.plaintiff}</strong></div>
             <div class="field"><span>Defendant</span><strong>${c.defendant}</strong></div>
-            <div class="field"><span>Country</span><strong>${c.country || 'US'}</strong></div>
             <div class="field"><span>Plaintiff Lawyer</span><strong>${c.plaintiff_lawyer || 'N/A'}</strong></div>
             <div class="field"><span>Defendant Lawyer</span><strong>${c.defendant_lawyer || 'N/A'}</strong></div>
         </div>
 
-        <div class="detail-grid">
+        <div class="detail-grid detail-sub-grid">
             <div class="field"><span>Target Data (대상 데이터)</span><strong>${c.target_data || 'N/A'}</strong></div>
             <div class="field"><span>Target Product (대상 제품)</span><strong>${c.target_product || 'N/A'}</strong></div>
         </div>
 
-        <div class="detail-section highlight">
+        <div class="detail-section highlight detail-reason-section">
             <h4>Litigation Reason (소송 이유)</h4>
-            <p>${reasonText}</p>
+            <p class="detail-reason-text">${reasonText}</p>
         </div>
 
-        <div class="detail-section foldable-section active" onclick="this.classList.toggle('active')">
+        <div class="detail-section foldable-section active detail-summary-section" onclick="this.classList.toggle('active')">
             <div class="fold-icon">▼</div>
             <h4>Full Case Summary</h4>
             <div class="foldable-content">
                 <div class="summary-text">
-                    <div class="history-summary-box">
+                    <div class="history-summary-box detail-summary-box">
                         ${c.summary ? `<p>${c.summary}</p>` : "<p>No detailed summary available.</p>"}
                     </div>
                 </div>
@@ -1372,7 +1409,7 @@ function showCaseDetail(c) {
         </div>
 
         ${updateStatusHtml ? `
-        <div class="detail-section">
+        <div class="detail-section detail-updates-section">
             <h4>Update Status (업데이트 현황)</h4>
             ${updateStatusHtml}
             <div class="last-update-tag">Last Update: ${c.last_update || 'N/A'}</div>
@@ -1383,20 +1420,24 @@ function showCaseDetail(c) {
         </div>
         `}
 
-
-        <div class="detail-actions">
+        <div class="detail-actions main-detail-actions">
             ${isPreparing ? `
                 <div class="warning-box animate-in">
                     <span class="warning-icon">⚠️</span>
                     <span>Legal documents have not yet been publicly uploaded to CourtListener for this case.</span>
                 </div>
             ` : `
-                <a href="${firstUrl}" target="_blank" class="btn-primary">View Full Docket on CourtListener</a>
+                <a href="${firstUrl}" target="_blank" class="btn-primary detail-primary-btn">View Full Docket on CourtListener</a>
             `}
-            <button onclick="document.getElementById('detail-modal').style.display='none'" class="btn-secondary">Close</button>
         </div>
     `;
-    modal.style.display = 'flex';
+
+    caseDetailView.style.display = 'block';
+    mapViewport.style.display = 'none';
+    statusDisplay.style.display = 'none';
+    
+    // Smooth scroll to top
+    caseDetailView.scrollTop = 0;
 }
 
 // Modals are now handled by a consolidated event listener in the initialization section

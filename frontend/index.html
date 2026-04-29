@@ -242,33 +242,11 @@
                 <button class="zoom-btn" id="zoom-reset">⟲</button>
             </div>
 
-            <!-- Statistics Container -->
-            <div id="stats-container" class="stats-container" style="display: none;">
-                <div class="stats-header">
-                    <h2>Litigation Statistics</h2>
-                    <button id="stats-close-btn" class="btn-secondary">Back to Map</button>
-                </div>
-                <div class="stats-grid">
-                    <div class="stats-card" id="stats-by-claim">
-                        <h3>1. By Claim (청구 내용)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div class="stats-card" id="stats-by-defendant">
-                        <h3>2. By Defendant (피고)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div class="stats-card" id="stats-by-country">
-                        <h3>3. By 국가</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div class="stats-card" id="stats-by-decision">
-                        <h3>4. By Decision (판결 결과)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div class="stats-card" id="stats-by-data">
-                        <h3>5. Target Data (대상 데이터)</h3>
-                        <div class="stats-content"></div>
-                    </div>
+            <!-- Case Detail View Container -->
+            <div id="case-detail-view" class="case-detail-view" style="display: none;">
+                <div class="detail-header-main">
+                    <button id="detail-back-btn" class="btn-secondary">← Back to Map</button>
+                    <div id="main-detail-content"></div>
                 </div>
             </div>
         </section>
@@ -278,14 +256,6 @@
 
 
     <!-- Modals -->
-    <div id="case-modal" class="modal-overlay">
-        <div class="modal">
-            <button class="modal-close-top" onclick="document.getElementById('case-modal').style.display='none'">&times;</button>
-            <h2 id="modal-title">Cases</h2>
-            <div id="modal-case-list" class="modal-list"></div>
-            <button onclick="document.getElementById('case-modal').style.display='none'" class="close-btn">Close</button>
-        </div>
-    </div>
 
     <div id="detail-modal" class="modal-overlay">
         <div class="modal inner-modal" id="detail-content">

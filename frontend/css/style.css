@@ -2055,3 +2055,157 @@ main {
 .modal {
     position: relative; /* Ensure absolute positioning of close button works */
 }
+
+/* Case Detail View Container (Main Area) */
+.case-detail-view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-dark);
+    z-index: 1000;
+    padding: 40px;
+    overflow-y: auto;
+    animation: slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(20px);
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.detail-header-main {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+#detail-back-btn {
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-weight: 700;
+    transition: all 0.2s;
+}
+
+#detail-back-btn:hover {
+    transform: translateX(-5px);
+}
+
+/* Sidebar Item Selection Highlight */
+.case-item.selected {
+    border-color: var(--primary);
+    background: var(--primary-glow);
+    box-shadow: 0 0 15px var(--primary-glow);
+}
+
+/* Scrollbar for detail view */
+.case-detail-view::-webkit-scrollbar {
+    width: 8px;
+}
+
+.case-detail-view::-webkit-scrollbar-thumb {
+    background: var(--border-bright);
+    border-radius: 10px;
+}
+
+/* Pulse animation for map highlights */
+@keyframes pulse-highlight {
+    0% { filter: drop-shadow(0 0 0px var(--primary)); }
+    50% { filter: drop-shadow(0 0 15px var(--primary)); }
+    100% { filter: drop-shadow(0 0 0px var(--primary)); }
+}
+
+.state-path.selected-location {
+    stroke: white !important;
+    stroke-width: 0.5px !important;
+    animation: pulse-highlight 2s infinite;
+    opacity: 1 !important;
+}
+
+.btn-reset-sidebar {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-left: 10px;
+    font-size: 12px;
+    transition: all 0.2s;
+    vertical-align: middle;
+}
+
+.btn-reset-sidebar:hover {
+    background: var(--error);
+    color: white;
+    border-color: var(--error);
+    transform: scale(1.1);
+}
+
+/* Detail View Refinements */
+.detail-main-title {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.detail-case-no {
+    font-size: 1.1rem;
+    padding: 8px 16px;
+}
+
+.detail-status-badge {
+    font-size: 1.2rem;
+    padding: 12px 24px;
+}
+
+.detail-main-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.detail-sub-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.detail-reason-section {
+    margin-top: 30px;
+}
+
+.detail-reason-text {
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+.detail-summary-section {
+    margin-top: 20px;
+}
+
+.detail-summary-box {
+    font-size: 1rem;
+}
+
+.detail-updates-section {
+    margin-top: 30px;
+}
+
+.main-detail-actions {
+    margin-top: 40px;
+    justify-content: flex-start !important;
+    gap: 20px;
+}
+
+.detail-primary-btn {
+    padding: 14px 28px !important;
+    font-size: 1rem !important;
+}
