@@ -73,9 +73,9 @@
             <div class="control-group theme-control">
                 <label for="theme-select">THEME</label>
                 <select id="theme-select">
-                    <option value="professional" selected>Professional (Navy & Ivory)</option>
+                    <option value="professional">Professional (Navy & Ivory)</option>
                     <option value="pet">Pet (Colorful Block)</option>
-                    <option value="illustration">Illustration (Olive & Black)</option>
+                    <option value="illustration" selected>Illustration (Olive & Black)</option>
                     <option value="fashion">Fashion (Beige & Grey)</option>
                     <option value="ux">UX (Minimalist Blue/Red)</option>
                     <option value="model">Model (Dark/Experimental)</option>
@@ -112,6 +112,9 @@
                 <div class="total-count">0</div>
                 <div id="share-info" class="share-info"></div>
                 <div id="active-status-chips"></div>
+                <div id="summary-link-wrapper" class="summary-link-wrapper">
+                    <button id="open-summary-modal-btn" class="summary-popup-btn">미국 주별 소송 현황</button>
+                </div>
             </header>
             
             <div class="map-viewport" id="map-viewport">
@@ -242,15 +245,24 @@
                 </div>
             </div>
 
-            <div id="map-summary-container" class="world-summary-container" style="display: none;">
-                <div class="summary-header">
-                    <h3 id="summary-title">국가별 소송 현황 상세</h3>
-                    <div class="summary-actions">
-                        <button id="export-csv-btn" class="btn-export">Export CSV</button>
+            <!-- Map Summary Modal (Triggered by Link) -->
+            <div id="map-summary-modal" class="modal-overlay">
+                <div class="modal inner-modal summary-modal-content">
+                    <button class="modal-close-top" onclick="document.getElementById('map-summary-modal').style.display='none'">&times;</button>
+                    <div id="map-summary-container" class="world-summary-container">
+                        <div class="summary-header">
+                            <h3 id="summary-title">국가별 소송 현황 상세</h3>
+                            <div class="summary-actions">
+                                <button id="export-csv-btn" class="btn-export">Export CSV</button>
+                            </div>
+                        </div>
+                        <div id="stats-table-wrapper"></div>
+                        <div id="text-summary" class="text-summary"></div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-secondary" onclick="document.getElementById('map-summary-modal').style.display='none'">닫기 (Close)</button>
                     </div>
                 </div>
-                <div id="stats-table-wrapper"></div>
-                <div id="text-summary" class="text-summary"></div>
             </div>
 
             <!-- Zoom Controls -->

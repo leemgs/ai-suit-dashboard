@@ -244,7 +244,7 @@ async function initApp() {
 
     // Theme Selection Logic
     const themeSelect = document.getElementById('theme-select');
-    const savedTheme = localStorage.getItem('dashboard-theme') || 'blue';
+    const savedTheme = localStorage.getItem('dashboard-theme') || 'illustration';
     
     const applyTheme = (theme) => {
         const themes = ['theme-professional', 'theme-pet', 'theme-illustration', 'theme-fashion', 'theme-ux', 'theme-model', 'theme-blue', 'theme-black', 'theme-orange', 'theme-green', 'theme-purple'];
@@ -1304,14 +1304,18 @@ function ensureMapView() {
 function toggleMapDisplay(country) {
     const usMap = document.getElementById('us-map');
     const worldMap = document.getElementById('world-map');
+    const summaryBtn = document.getElementById('open-summary-modal-btn');
+
     if (country === 'US') {
         if (usMap) usMap.style.display = 'block';
         if (worldMap) worldMap.style.display = 'none';
+        if (summaryBtn) summaryBtn.textContent = '미국 주별 소송 현황';
         initUSLabels();
         resetTransform(); 
     } else {
         if (usMap) usMap.style.display = 'none';
         if (worldMap) worldMap.style.display = 'block';
+        if (summaryBtn) summaryBtn.textContent = '전세계 국가별 소송 현황';
         initWorldLabels();
         resetTransform();
     }
@@ -1831,16 +1835,21 @@ function applyTransform() {
 function renderSummaryTable(stats, total, type) {
     const container = document.getElementById('map-summary-container');
     const wrapper = document.getElementById('stats-table-wrapper');
-    const textSummary = document.getElementById('text-summary');
     const titleEl = document.getElementById('summary-title');
-    const exportBtn = document.getElementById('export-csv-btn');
+    const openBtn = document.getElementById('open-summary-modal-btn');
+    const modal = document.getElementById('map-summary-modal');
 
     if (!container || total === 0) {
-        if (container) container.style.display = 'none';
+        if (openBtn) openBtn.style.display = 'none';
         return;
     }
 
-    container.style.display = 'block';
+    if (openBtn) {
+        openBtn.style.display = 'inline-block';
+        openBtn.onclick = () => {
+            if (modal) modal.style.display = 'flex';
+        };
+    }
     if (titleEl) {
         titleEl.textContent = type === 'WORLD' ? '전세계 국가별 소송 현황' : '미국 주별 소송 현황';
     }
