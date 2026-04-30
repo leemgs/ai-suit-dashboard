@@ -95,6 +95,15 @@
             const cyRef = useRef(null);
             const containerRef = useRef(null);
 
+            // Extract unique countries for filter
+            const availableCountries = useMemo(() => {
+                const countries = new Set();
+                data.forEach(item => {
+                    if (item.country) countries.add(item.country.trim());
+                });
+                return Array.from(countries).sort();
+            }, [data]);
+
             // Extract unique entities for search
             const entities = useMemo(() => {
                 const plaintiffs = new Set();
@@ -214,7 +223,10 @@
                 // Filter data based on UI state
                 let filteredData = data.filter(item => {
                     const matchesStatus = filters.status === 'ALL' || (item.status || '').includes(filters.status);
+                    
+                    // Country Matching - Now dynamic based on dataset values
                     const matchesCountry = filters.country === 'ALL' || (item.country || '').includes(filters.country);
+
                     const year = parseInt((item.file_date || '').substring(0, 4));
                     const matchesYear = isNaN(year) || (year >= filters.yearRange[0] && year <= filters.yearRange[1]);
                     return matchesStatus && matchesCountry && matchesYear;
@@ -559,11 +571,10 @@
                                     value={filters.country}
                                     onChange={(e) => setFilters(f => ({ ...f, country: e.target.value }))}
                                 >
-                                    <option value="ALL">전체 국가</option>
-                                    <option value="US">미국 (US)</option>
-                                    <option value="KR">한국 (KR)</option>
-                                    <option value="EU">유럽 (EU)</option>
-                                    <option value="GB">영국 (UK)</option>
+                                    <option value="ALL">전체 국가 (All Countries)</option>
+                                    {availableCountries.map(country => (
+                                        <option key={country} value={country}>{country}</option>
+                                    ))}
                                 </select>
                             </div>
 
