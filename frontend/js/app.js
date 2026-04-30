@@ -207,6 +207,10 @@ async function loadWorldMap() {
 async function initApp() {
     await populateFileList();
     
+    // Auto-visualize on initial load
+    await handleVisualize();
+
+    
     // Search Functionality
     const searchInput = document.getElementById('case-search');
     if (searchInput) {
@@ -275,12 +279,12 @@ async function initApp() {
         const performSearch = () => {
             const query = datasetQueryInput.value.trim().toLowerCase();
             if (!query) {
-                datasetSearchResults.innerHTML = "<p class="empty-msg">데이터셋 이름을 입력해주세요.</p>";
+                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터셋 이름을 입력해주세요.</p>";
                 return;
             }
             
             if (!allCases || allCases.length === 0) {
-                datasetSearchResults.innerHTML = "<p class="empty-msg">데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.</p>";
+                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.</p>";
                 return;
             }
             
@@ -700,7 +704,10 @@ async function populateFileList() {
                 if (index === 0) option.selected = true; // 최신 파일을 기본 선택
                 select.appendChild(option);
             });
+            // Ensure the value is set to the first file
             select.value = files[0];
+        } else {
+            console.warn("No CSV files found in /api/files");
         }
 
     } catch (err) {

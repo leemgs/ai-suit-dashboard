@@ -56,6 +56,13 @@ def get_conn():
         cursorclass=pymysql.cursors.DictCursor
     )
 
+def get_data_dir():
+    """Helper to find the data directory robustly using absolute paths"""
+    # This file is in backend/main.py, so project root is one level up
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    data_dir = os.path.join(base_dir, "data")
+    return data_dir
+
 def find_col_in_df(keys, df):
     """Helper to find a column in a dataframe based on multiple potential names"""
     # 1. Try exact match first
@@ -84,7 +91,7 @@ def get_cases(file_name: Optional[str] = Query(None, description="Name of the CS
     2. Otherwise, fetch live data from CourtListener API.
     """
     if file_name:
-        csv_path = os.path.join("data", file_name)
+        csv_path = os.path.join(get_data_dir(), file_name)
         if os.path.exists(csv_path):
             try:
                 data = build_from_csv(csv_path)
@@ -118,7 +125,7 @@ def get_db_cases():
 @app.get("/api/files")
 def list_data_files():
     """Helper to see available CSVs"""
-    data_dir = "data"
+    data_dir = get_data_dir()
     if not os.path.exists(data_dir):
         return []
     # Return files sorted by name descending (latest first)
@@ -130,7 +137,7 @@ def get_statistics(file_name: Optional[str] = Query(None)):
     Returns aggregated statistics for the dashboard.
     """
     if file_name:
-        csv_path = os.path.join("data", file_name)
+        csv_path = os.path.join(get_data_dir(), file_name)
         if os.path.exists(csv_path):
             # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
             df = pd.read_csv(csv_path, skiprows=2).fillna("")
@@ -232,7 +239,7 @@ async def generate_report(request: dict):
         raise HTTPException(status_code=500, detail="Gemini API Key not configured")
 
     if file_name:
-        csv_path = os.path.join("data", file_name)
+        csv_path = os.path.join(get_data_dir(), file_name)
         if os.path.exists(csv_path):
             # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
             df = pd.read_csv(csv_path, skiprows=2).fillna("")
