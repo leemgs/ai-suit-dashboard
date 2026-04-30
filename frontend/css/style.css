@@ -1853,96 +1853,79 @@ main {
 }
 
 /* --- Refined User Guide (Premium Markdown Styling) --- */
-.help-content {
+.help-content, .markdown-body {
     color: var(--text-main);
-    line-height: 1.8;
-    font-size: 1.05rem;
+    line-height: 1.7;
+    font-size: 1rem;
     text-align: left !important;
+    padding: 10px;
 }
 
-.help-content h1 {
-    font-size: 2.2rem;
-    font-weight: 900;
-    background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 32px;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 16px;
-}
-
-.help-content h2 {
-    font-size: 1.8rem;
-    margin-top: 40px;
-    margin-bottom: 20px;
-    color: var(--primary-bright);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.help-content h3 {
-    font-size: 1.3rem;
-    margin-top: 30px;
-    margin-bottom: 16px;
-    color: white;
-    padding: 10px 18px;
-    background: rgba(255, 255, 255, 0.03);
-    border-left: 4px solid var(--primary);
-    border-radius: 4px 12px 12px 4px;
-}
-
-.help-content p {
-    margin-bottom: 20px;
-    color: var(--text-dim);
-}
-
-.help-content ul, .help-content ol {
-    margin-bottom: 24px;
-    padding-left: 20px;
-    list-style: none;
-}
-
-.help-content li {
-    position: relative;
-    margin-bottom: 14px;
-    padding-left: 28px;
-    color: var(--text-dim);
-}
-
-.help-content li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
+.help-content h1, .markdown-body h1 {
+    font-size: 2rem;
+    font-weight: 800;
     color: var(--primary);
-    font-weight: 900;
-    opacity: 0.7;
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
 }
 
-.help-content li strong {
-    color: white;
+.help-content h2, .markdown-body h2 {
+    font-size: 1.5rem;
+    margin-top: 36px;
+    margin-bottom: 18px;
+    color: var(--primary-bright);
+    font-weight: 700;
+    border-left: 5px solid var(--primary);
+    padding-left: 15px;
+}
+
+.help-content h3, .markdown-body h3 {
+    font-size: 1.25rem;
+    margin-top: 28px;
+    margin-bottom: 14px;
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.05);
+    border-left: 3px solid var(--primary-bright);
+    border-radius: 4px;
+}
+
+.help-content p, .markdown-body p {
+    margin-bottom: 16px;
+    color: var(--text-main);
+}
+
+.help-content ul, .help-content ol, .markdown-body ul, .markdown-body ol {
+    margin-bottom: 24px;
+    padding-left: 24px;
+    list-style: disc !important;
+}
+
+.help-content li, .markdown-body li {
+    margin-bottom: 12px;
+    color: var(--text-main);
+}
+
+.help-content li strong, .markdown-body li strong {
     font-weight: 700;
 }
 
-.help-content hr {
+.help-content hr, .markdown-body hr {
     border: none;
-    height: 1px;
-    background: linear-gradient(to right, transparent, var(--border-bright), transparent);
+    border-top: 1px solid var(--border);
     margin: 40px 0;
 }
 
-.help-content blockquote {
-    background: rgba(245, 158, 11, 0.05);
-    border-left: 4px solid var(--primary);
-    padding: 20px 24px;
+.help-content blockquote, .markdown-body blockquote {
     margin: 24px 0;
-    border-radius: 0 16px 16px 0;
-    color: var(--text-main);
-    font-size: 1.1rem;
-    font-weight: 600;
+    padding: 20px 24px;
+    background: rgba(245, 158, 11, 0.08);
+    border-left: 4px solid var(--warning);
+    border-radius: 0 12px 12px 0;
     font-style: italic;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    color: var(--text-main);
 }
 
 .stats-count-link {
