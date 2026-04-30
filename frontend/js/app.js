@@ -1,4 +1,5 @@
 const STATE_ABBR = {
+    // English Full Names
     'ALABAMA': 'AL', 'ALASKA': 'AK', 'ARIZONA': 'AZ', 'ARKANSAS': 'AR', 'CALIFORNIA': 'CA',
     'COLORADO': 'CO', 'CONNECTICUT': 'CT', 'DELAWARE': 'DE', 'FLORIDA': 'FL', 'GEORGIA': 'GA',
     'HAWAII': 'HI', 'IDAHO': 'ID', 'ILLINOIS': 'IL', 'INDIANA': 'IN', 'IOWA': 'IA',
@@ -8,35 +9,35 @@ const STATE_ABBR = {
     'NEW MEXICO': 'NM', 'NEW YORK': 'NY', 'NORTH CAROLINA': 'NC', 'NORTH DAKOTA': 'ND', 'OHIO': 'OH',
     'OKLAHOMA': 'OK', 'OREGON': 'OR', 'PENNSYLVANIA': 'PA', 'RHODE ISLAND': 'RI', 'SOUTH CAROLINA': 'SC',
     'SOUTH DAKOTA': 'SD', 'TENNESSEE': 'TN', 'TEXAS': 'TX', 'UTAH': 'UT', 'VERMONT': 'VT',
-    'VIRGINIA': 'VA', 'WASHINGTON': 'WA', 'WEST VIRGINIA': 'WV', 'WI': 'WI', 'WY': 'WY',
+    'VIRGINIA': 'VA', 'WASHINGTON': 'WA', 'WEST VIRGINIA': 'WV', 'WISCONSIN': 'WI', 'WYOMING': 'WY',
     'DISTRICT OF COLUMBIA': 'DC', 'WASHINGTON D.C.': 'DC',
+    
+    // Common Court Abbreviations
+    'CAL.': 'CA', 'N.Y.': 'NY', 'TEX.': 'TX', 'DEL.': 'DE', 'FLA.': 'FL', 'GA.': 'GA',
+    'ILL.': 'IL', 'MASS.': 'MA', 'MICH.': 'MI', 'MINN.': 'MN', 'MO.': 'MO', 'N.C.': 'NC',
+    'N.J.': 'NJ', 'OHIO': 'OH', 'PA.': 'PA', 'TENN.': 'TN', 'VA.': 'VA', 'WASH.': 'WA',
+    
     // Korean names
-    '캘리포니아': 'CA', '뉴욕': 'NY', '버지니아': 'VA', '메사추세츠': 'MA', '일리노이': 'IL',
+    '캘리포니아': 'CA', '뉴욕': 'NY', '버지니아': 'VA', '메사추세츠': 'MA', '매사추세츠': 'MA', '일리노이': 'IL',
     '조지아': 'GA', '네바다': 'NV', '플로리다': 'FL', '델라웨어': 'DE', '펜실베이니아': 'PA',
     '메릴랜드': 'MD', '애리조나': 'AZ', '몬태나': 'MT', '텍사스': 'TX', '워싱턴': 'WA',
-    '콜로라도': 'CO', '뉴저지': 'NJ', '미시간': 'MI', '오하이오': 'OH', '코네티컷': 'CT'
+    '콜로라도': 'CO', '뉴저지': 'NJ', '미시간': 'MI', '오하이오': 'OH', '코네티컷': 'CT', '테네시': 'TN'
 };
 
 const COUNTRY_MAP = {
-    '미국': 'us',
-    '한국': 'kr',
-    '독일': 'de',
-    '영국': 'gb',
-    '프랑스': 'fr',
-    '캐나다': 'ca',
-    '일본': 'jp',
-    '중국': 'cn',
-    '대한민국': 'kr',
-    '이탈리아': 'it',
-    'Italy': 'it',
-    '스페인': 'es',
-    'Spain': 'es',
-    '이스라엘': 'il',
-    'Israel': 'il',
-    '호주': 'au',
-    'Australia': 'au',
-    '스위스': 'ch',
-    'Switzerland': 'ch'
+    '미국': 'us', 'USA': 'us', 'U.S.': 'us', 'UNITED STATES': 'us',
+    '한국': 'kr', 'SOUTH KOREA': 'kr', 'KOREA': 'kr', '대한민국': 'kr',
+    '독일': 'de', 'GERMANY': 'de',
+    '영국': 'gb', 'UK': 'gb', 'UNITED KINGDOM': 'gb',
+    '프랑스': 'fr', 'FRANCE': 'fr',
+    '캐나다': 'ca', 'CANADA': 'ca',
+    '일본': 'jp', 'JAPAN': 'jp',
+    '중국': 'cn', 'CHINA': 'cn',
+    '이탈리아': 'it', 'ITALY': 'it',
+    '스페인': 'es', 'SPAIN': 'es',
+    '이스라엘': 'il', 'ISRAEL': 'il',
+    '호주': 'au', 'AUSTRALIA': 'au',
+    '스위스': 'ch', 'SWITZERLAND': 'ch'
 };
 
 
@@ -797,14 +798,29 @@ function extractState(courtText) {
     if (!courtText) return null;
     const upper = courtText.toUpperCase();
     
+    // 1. Try common court patterns first (e.g. N.D. Cal.)
+    // We already have these in STATE_ABBR as 'CAL.', 'N.Y.', etc.
+    
     // Priority: Long names first to avoid 'MA' matching 'MAINE' early
     const sortedStates = Object.entries(STATE_ABBR).sort((a, b) => b[0].length - a[0].length);
     
     for (const [fullName, abbr] of sortedStates) {
-        if (upper.includes(fullName) || upper.includes(` ${abbr} `) || upper.includes(`, ${abbr}`)) {
-            return abbr;
+        // If it's a short 2-letter abbreviation, use word boundaries or specific delimiters
+        if (fullName.length <= 3) {
+             // Match " CA ", ", CA", "(CA)", " CA," or "CA."
+             const regex = new RegExp(`(^|[^A-Z])${fullName.replace('.', '\\.')}([^A-Z]|$)`, 'i');
+             if (regex.test(upper)) return abbr;
+        } else {
+             // For long names, simple include check is usually fine
+             if (upper.includes(fullName)) return abbr;
         }
     }
+
+    // Fallback: check if the text itself IS the abbreviation
+    if (upper.length === 2 && Object.values(STATE_ABBR).includes(upper)) {
+        return upper;
+    }
+
     return null;
 }
 
