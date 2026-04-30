@@ -293,6 +293,22 @@
         </div>
     </div>
 
+    <!-- Case List Modal (for Statistics/Search) -->
+    <div id="case-list-modal" class="modal-overlay">
+        <div class="modal inner-modal case-list-modal-content">
+            <button class="modal-close-top" onclick="document.getElementById('case-list-modal').style.display='none'">&times;</button>
+            <div class="detail-header">
+                <h2 id="modal-list-title">Filtered Case List</h2>
+            </div>
+            <div id="modal-list-content" class="modal-list-container">
+                <!-- List of cases will be injected here -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="document.getElementById('case-list-modal').style.display='none'">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Help Modal (Dynamic User Guide) -->
     <div id="help-modal" class="modal-overlay">
         <div class="modal guide-modal">

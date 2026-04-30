@@ -568,27 +568,35 @@ function showCategoryCases(type, itemName) {
         return;
     }
 
-    if (filtered.length === 0) {
-        alert("Could not find matching cases for " + itemName);
-        return;
+    // Display in Modal instead of Sidebar
+    const modal = document.getElementById('case-list-modal');
+    const title = document.getElementById('modal-list-title');
+    const content = document.getElementById('modal-list-content');
+
+    if (modal && title && content) {
+        title.textContent = `${itemName} (${filtered.length}건)`;
+        content.innerHTML = '';
+        
+        filtered.forEach(c => {
+            const item = document.createElement('div');
+            item.className = 'modal-case-item';
+            item.innerHTML = `
+                <h4>${c.case_name || 'Untitled Case'}</h4>
+                <div class="modal-case-meta">
+                    <span>📅 ${c.file_date || 'Unknown'}</span>
+                    <span>📍 ${c.court || 'Unknown'}</span>
+                    <span>⚖️ ${c.status || 'Unknown'}</span>
+                </div>
+            `;
+            item.onclick = () => {
+                modal.style.display = 'none'; // Close list
+                showCaseDetail(c); // Show detail modal
+            };
+            content.appendChild(item);
+        });
+        
+        modal.style.display = 'flex';
     }
-
-    // Switch back to map view from statistics
-    const statsContainer = document.getElementById('stats-container');
-    const mapViewport = document.getElementById('map-viewport');
-    const sidebar = document.querySelector('.sidebar');
-    const statusDisplay = document.getElementById('status-display');
-
-    if (statsContainer) statsContainer.style.display = 'none';
-    if (mapViewport) mapViewport.style.display = 'block';
-    if (sidebar) sidebar.style.display = 'flex';
-    if (statusDisplay) statusDisplay.style.display = 'block';
-
-    const title = document.getElementById('list-title');
-    if (title) title.innerHTML = `Case Details: ${itemName} <button class="btn-reset-sidebar" onclick="resetSidebar()">✕</button>`;
-
-    renderSidebar(filtered);
-    refreshVisualization(); // Ensure map is also updated
 }
 
 function updateToggleBtnText() {
