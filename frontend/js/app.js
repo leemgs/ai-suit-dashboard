@@ -258,6 +258,66 @@ async function initApp() {
     }
     
     
+
+    // Dataset Search Logic
+    const datasetSearchBtn = document.getElementById("dataset-search-btn");
+    const datasetSearchModal = document.getElementById("dataset-search-modal");
+    const executeDatasetSearchBtn = document.getElementById("execute-dataset-search");
+    const datasetQueryInput = document.getElementById("dataset-query-input");
+    const datasetSearchResults = document.getElementById("dataset-search-results");
+
+    if (datasetSearchBtn && datasetSearchModal) {
+        datasetSearchBtn.onclick = () => {
+            datasetSearchModal.style.display = "flex";
+            datasetQueryInput.focus();
+        };
+        
+        const performSearch = () => {
+            const query = datasetQueryInput.value.trim().toLowerCase();
+            if (!query) {
+                datasetSearchResults.innerHTML = "<p class="empty-msg">데이터셋 이름을 입력해주세요.</p>";
+                return;
+            }
+            
+            if (!allCases || allCases.length === 0) {
+                datasetSearchResults.innerHTML = "<p class="empty-msg">데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.</p>";
+                return;
+            }
+            
+            const filtered = allCases.filter(c => {
+                const targetData = (c.target_data || "").toLowerCase();
+                return targetData.includes(query);
+            });
+            
+            if (filtered.length === 0) {
+                datasetSearchResults.innerHTML = `<p class="empty-msg">"${query}"와(과) 관련된 소송 건을 찾을 수 없습니다.</p>`;
+                return;
+            }
+            
+            datasetSearchResults.innerHTML = "";
+            filtered.forEach(c => {
+                const item = document.createElement("div");
+                item.className = "modal-case-item";
+                item.innerHTML = `
+                    <h4>${c.case_name || "Untitled Case"}</h4>
+                    <div class="modal-case-meta">
+                        <span>📅 ${c.file_date || "Unknown"}</span>
+                        <span>📍 ${c.court || "Unknown"}</span>
+                        <span>📦 대상: ${c.target_data || "Unknown"}</span>
+                    </div>
+                `;
+                item.onclick = () => {
+                    datasetSearchModal.style.display = "none";
+                    showCaseDetail(c);
+                };
+                datasetSearchResults.appendChild(item);
+            });
+        };
+
+        executeDatasetSearchBtn.onclick = performSearch;
+        datasetQueryInput.onkeypress = (e) => { if (e.key === "Enter") performSearch(); };
+    }
+
     // Initial UI state
     updateToggleBtnText();
 

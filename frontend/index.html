@@ -55,6 +55,10 @@
                 <button id="stats-menu-btn" class="visualize-btn">통계</button>
             </div>
             <div class="control-group">
+                <label>DATASET</label>
+                <button id="dataset-search-btn" class="visualize-btn">데이터셋 소송 조회</button>
+            </div>
+            <div class="control-group">
                 <label>GUIDE</label>
                 <button id="help-btn" class="help-btn">User Guide</button>
             </div>
@@ -311,6 +315,26 @@
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" onclick="document.getElementById('case-list-modal').style.display='none'">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dataset Search Modal -->
+    <div id="dataset-search-modal" class="modal-overlay">
+        <div class="modal inner-modal dataset-search-modal-content">
+            <button class="modal-close-top" onclick="document.getElementById('dataset-search-modal').style.display='none'">&times;</button>
+            <div class="detail-header">
+                <h2>🔍 데이터셋 소송 조회</h2>
+            </div>
+            <div class="search-input-group">
+                <input type="text" id="dataset-query-input" placeholder="조회할 데이터셋 이름을 입력하세요 (예: Books3, Common Crawl)...">
+                <button id="execute-dataset-search" class="visualize-btn">조회</button>
+            </div>
+            <div id="dataset-search-results" class="modal-list-container">
+                <p class="empty-msg">데이터셋 이름을 입력하고 조회 버튼을 눌러주세요.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="document.getElementById('dataset-search-modal').style.display='none'">Close</button>
             </div>
         </div>
     </div>
