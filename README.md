@@ -134,6 +134,21 @@ python3 scripts/csv_converter.py [기존파일] [신규파일]
 | 26 | [나의 사건검색 (서울중앙지법)](https://seoul.scourt.go.kr) | 국내 소송번호를 이용한 세부 정보 조회 | 무료 |
 | 27 | [AI Copyright Case Tracker](https://chatgptiseatingtheworld.com/aicopyrightcasetracker/) | 실시간 AI 저작권 소송 현황 트래커 | 무료 |
 
+### 주요 학술 논문 (Academic Papers)
+AI 소송 및 저작권 쟁점과 관련된 글로벌 탑티어 학회(NeurIPS, ICML, CVPR, FAccT 등) 및 주요 법률 학술지의 핵심 논문입니다.
+
+| No. | 연도 (Year) | 논문 제목 (Title) | 게재지 (Venue) | 주요 내용 (Key Topics) |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 2021 | [On the Dangers of Stochastic Parrots](https://dl.acm.org/doi/10.1145/3442188.3445922) | ACM FAccT | LLM의 데이터 수집 위험성 및 편향성 분석 |
+| 2 | 2021 | [Extracting Training Data from Large Language Models](https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting) | USENIX Security | LLM에서 학습 데이터가 그대로 복원되는 저작권 침해 사례 증명 |
+| 3 | 2023 | [Diffusion Art or Copyright Infringement?](https://arxiv.org/abs/2301.12673) | CVPR/NeurIPS (Ext) | 확산 모델(Diffusion)의 이미지 복제 및 저작권 문제 기술적 분석 |
+| 4 | 2023 | [Generative AI and Copyright Law](https://crsreports.congress.gov/) | CRS Report | 생성형 AI 결과물의 저작물성 및 공정이용(Fair Use) 법적 분석 |
+| 5 | 2023 | [Who Owns the Output of Generative AI?](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4427503) | Law Review | 생성형 AI 산출물의 소유권 및 법적 책임 주체에 관한 고찰 |
+| 6 | 2022 | [Membership Inference Attacks against ML Models](https://ieeexplore.ieee.org/document/7958569) | IEEE S&P | 특정 데이터가 모델 학습에 사용되었는지 역추적하는 기술적 방법론 |
+| 7 | 2024 | [Fair Use in the Age of Generative AI](https://osf.io/preprints/lawariv/m6z5p/) | Legal Research | 생성형 AI 학습 데이터 수집에 대한 공정이용 원칙의 현대적 해석 |
+| 8 | 2021 | [Stealing Machine Learning Models via Prediction APIs](https://www.usenix.org/conference/usenixsecurity16/presentation/tramer) | USENIX Security | API를 통한 모델 추출 및 지식 재산권(IP) 탈취 위험 분석 |
+| 9 | 2024 | [Copyright and AI: A Global Perspective](https://academic.oup.com/jiplp) | JIPLP (Oxford) | 미국, 유럽 등 글로벌 주요국의 AI 관련 저작권 법령 비교 분석 |
+
 ---
 **AI Litigation Dashboard Team**
 *For questions and issues, please use the issue tracker.*
