@@ -391,3 +391,10 @@ app.mount("/doc", StaticFiles(directory="doc"), name="doc")
 @app.get("/")
 def read_root():
     return FileResponse("frontend/index.html")
+
+@app.get("/lineage.html")
+def read_lineage():
+    return FileResponse("frontend/lineage.html")
+
+# Fallback for any other static files in frontend root
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

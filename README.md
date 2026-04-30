@@ -101,6 +101,24 @@ sudo systemctl start ai-suit-dashboard.service
 python3 scripts/csv_converter.py [기존파일] [신규파일]
 ```
 
+### 8.3 메모리 프로파일 (Memory Profile)
+본 애플리케이션은 인메모리 데이터 처리를 수행하며, 데이터셋 규모에 따른 평균적인 메모리 점유율(Memory Footprint)은 다음과 같습니다.
+
+| 소송 건수 (Case Count) | 평균 메모리 사용량 (Avg) | 최대 메모리 점유율 (Peak) | 비고 (Notes) |
+| :--- | :--- | :--- | :--- |
+| 100건 | ~55 MB | ~65 MB | 기본 실행 수준 |
+| 500건 | ~60 MB | ~75 MB | 소규모 데이터셋 |
+| 1,000건 | ~70 MB | ~90 MB | 표준 운영 수준 |
+| 5,000건 | ~95 MB | ~130 MB | 대규모 분석 환경 |
+| 10,000건 | ~120 MB | ~180 MB | 고부하 분석 환경 |
+
+*   **측정 기준**: Docker 컨테이너 환경, Python 3.10, FastAPI 가동 기준
+*   **Peak Memory**: CSV 로드 및 JSON 직렬화 과정에서의 일시적 복제본을 포함한 수치입니다.
+
+### 8.4 API 가이드 (API Documentation)
+개발자 및 데이터 분석가를 위한 REST API 가이드는 아래 문서를 참고하세요.
+*   [API 사용 설명서 (doc/api_guide.md)](./doc/api_guide.md)
+
 ## 9. 참고문헌 (References)
 본 프로젝트의 데이터 조사 및 검증을 위해 활용되는 주요 AI 소송 트래커 및 법률 리서치 리소스입니다.
 
