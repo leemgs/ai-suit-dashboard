@@ -101,6 +101,39 @@ sudo systemctl start ai-suit-dashboard.service
 python3 scripts/csv_converter.py [기존파일] [신규파일]
 ```
 
+## 9. 참고문헌 (References)
+본 프로젝트의 데이터 조사 및 검증을 위해 활용되는 주요 AI 소송 트래커 및 법률 리서치 리소스입니다.
+
+| No. | 사이트명 (Site) | 설명 (Description) | 비용 (Cost) |
+| :--- | :--- | :--- | :--- |
+| 1 | [PACER](https://pacer.uscourts.gov) | 연방 법원 사건 색인/기본 정보, 전체 소송 문서 열람 | 문서 기준 과금 (~$3/사건) |
+| 2 | [CourtListener](https://www.courtlistener.com) | 판례·의견 검색, 고급 알림, API 지원 | 무료 (고급 $25/월) |
+| 3 | [RECAP Archive](https://www.courtlistener.com/recap) | PACER 문서 무료 아카이브 서비스 | 무료 |
+| 4 | [Justia Dockets](https://dockets.justia.com) | 연방/지방법원 사건 검색 및 색인 | 무료 |
+| 5 | [Google Scholar (Cases)](https://scholar.google.com) | 판례 및 법원 의견 검색 | 무료 |
+| 6 | [FindLaw Cases & Codes](https://caselaw.findlaw.com) | 판례 및 법령 열람 | 무료 |
+| 7 | [Legal Information Institute (LII)](https://www.law.cornell.edu) | 코넬대 법대 제공 법령/판례 설명 | 무료 |
+| 8 | [PACER Monitor](https://www.pacermonitor.com) | 사건 추적, 알림, 시각화 및 팀 기능 | $49 ~ $499+ |
+| 9 | [CourtLink (LexisNexis)](https://www.lexisnexis.com/en-us/products/courtlink.page) | 맞춤 소송 모니터링 및 고급 DB 검색 | 견적 기반 |
+| 10 | [Westlaw](https://www.westlaw.com) | 전방위 법률 리서치 및 심화 분석 | 견적 기반 |
+| 11 | [LexisNexis](https://www.lexisnexis.com) | 통합 법률·판례·뉴스 리서치 | 견적 기반 |
+| 12 | [Bloomberg Law](https://pro.bloomberglaw.com) | 리서치 + 소송/뉴스 데이터 분석 | ~$475+ |
+| 13 | [Fastcase](https://www.fastcase.com) | 기본 판례/법령 검색 및 인용 분석 | $65 ~ $95/월 |
+| 14 | [Casemaker](https://www.casemakerlegal.com) | 법령/판례 검색 및 고급 리서치 툴 | $60 ~ $95/월 |
+| 15 | [HeinOnline](https://home.heinonline.org) | 학술자료 및 법률 저널 DB | 견적 기반 |
+| 16 | [Law360](https://www.law360.com) | 실시간 소송 뉴스, 분석 및 알림 서비스 | ~$199+ |
+| 17 | [MLex](https://www.mlex.com) | 글로벌 규제·소송 뉴스 및 심층 분석 | 견적 기반 |
+| 18 | [Law.com](https://www.law.com) | 법률 뉴스 및 사례 심화 리포트 | 구독 기반 |
+| 19 | [Oyez](https://www.oyez.org) | 미국 대법원 의견 및 오디오 아카이브 | 무료 |
+| 20 | [Free Law Project](https://free.law) | 판례/법원 자료 API 및 오픈 데이터 | 무료 |
+| 21 | [State Court Portals](https://www.scourt.go.kr) | 각 주별 법원 사건 검색 및 서류 열람 | 대부분 무료 |
+| 22 | [PlainSite](https://www.plainsite.org) | 기업 소송 및 판례 검색, 리포트 | 무료 ~ 유료 |
+| 23 | [LegiScan](https://legiscan.com) | 입법/법령/AI 법률 트래킹 및 RSS 알림 | $25 ~ $3000/연 |
+| 24 | [Fisher Phillips AI Tracker](https://www.fisherphillips.com/en/innovations-center/ai-litigation-tracker.html) | 주별 AI 소송 현황 트래커 | 무료 |
+| 25 | [DAIL (Database of AI Litigation)](https://blogs.gwu.edu/law-eti/ai-litigation-database) | 조지워싱턴대 윤리기술 이니셔티브 제공 DB | 무료 |
+| 26 | [나의 사건검색 (서울중앙지법)](https://seoul.scourt.go.kr) | 국내 소송번호를 이용한 세부 정보 조회 | 무료 |
+| 27 | [AI Copyright Case Tracker](https://chatgptiseatingtheworld.com/aicopyrightcasetracker/) | 실시간 AI 저작권 소송 현황 트래커 | 무료 |
+
 ---
 **AI Litigation Dashboard Team**
 *For questions and issues, please use the issue tracker.*
