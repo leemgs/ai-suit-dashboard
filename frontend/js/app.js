@@ -1836,6 +1836,8 @@ function renderSummaryTable(stats, total, type) {
     const container = document.getElementById('map-summary-container');
     const wrapper = document.getElementById('stats-table-wrapper');
     const titleEl = document.getElementById('summary-title');
+    const textSummary = document.getElementById('text-summary');
+    const exportBtn = document.getElementById('export-csv-btn');
     const openBtn = document.getElementById('open-summary-modal-btn');
     const modal = document.getElementById('map-summary-modal');
 
