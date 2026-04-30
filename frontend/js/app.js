@@ -48,6 +48,40 @@ const COUNTRY_LABEL_OVERRIDE = {
     'gb': 'UK'
 };
 
+const CATEGORY_KEYWORDS = {
+    'target_data': {
+        "Authors/Books": ["book", "text", "novel", "author", "책", "도서", "저서", "글", "문학", "작가"],
+        "Music/Recordings": ["music", "audio", "song", "recording", "음악", "음원", "노래", "오디오", "가수"],
+        "Visual Art": ["image", "art", "picture", "photo", "drawing", "painting", "이미지", "그림", "사진", "미술", "예술", "작품"],
+        "Video/Film": ["video", "movie", "film", "youtube", "비디오", "영상", "영화", "유튜브"],
+        "Voice/Likeness": ["voice", "face", "likeness", "biometric", "목소리", "얼굴", "초상", "음성"],
+        "News": ["news", "article", "journalism", "뉴스", "기사", "언론"],
+        "Publishers": ["publish", "publisher", "press", "출판", "신문사"],
+        "Code/Software": ["code", "software", "programming", "github", "코드", "소프트웨어", "프로그래밍", "깃허브"]
+    },
+    'claim': {
+        "Direct copyright": ["direct", "copyright infringement", "저작권 침해", "복제", "무단 사용", "무단 수집"],
+        "Vicarious infringement": ["vicarious", "대위"],
+        "Contributory infringement": ["contributory", "기여", "방조"],
+        "Inducement": ["inducement", "유도", "권장"],
+        "DMCA": ["dmca", "digital millennium", "저작권 보호"],
+        "Latham Act": ["latham", "lanham", "상표", "부정경쟁"],
+        "Sate law claims": ["state law", "common law", "주법", "관습법", "불공정", "퍼블리시티"]
+    }
+};
+
+const CATEGORY_ICONS = {
+    "Authors/Books": "📚",
+    "Music/Recordings": "🎵",
+    "Visual Art": "🎨",
+    "Video/Film": "🎬",
+    "Voice/Likeness": "👤",
+    "News": "📰",
+    "Publishers": "🏢",
+    "Code/Software": "💻",
+    "Other": "📦"
+};
+
 const FULL_NAMES = {
     // US States
     'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas', 'CA': 'California',
@@ -489,56 +523,31 @@ function showCategoryCases(type, itemName) {
         return;
     }
 
-    // Keyword mapping matching backend logic
-    const categoryKeywords = {
-        'target_data': {
-            "Authors/Books": ["book", "text", "novel", "author", "책", "도서", "저서", "글", "문학", "작가"],
-            "Music/Recordings": ["music", "audio", "song", "recording", "음악", "음원", "노래", "오디오", "가수"],
-            "Visual Art": ["image", "art", "picture", "photo", "drawing", "painting", "이미지", "그림", "사진", "미술", "예술", "작품"],
-            "Video/Film": ["video", "movie", "film", "youtube", "비디오", "영상", "영화", "유튜브"],
-            "Voice/Likeness": ["voice", "face", "likeness", "biometric", "목소리", "얼굴", "초상", "음성"],
-            "News": ["news", "article", "journalism", "뉴스", "기사", "언론"],
-            "Publishers": ["publish", "publisher", "press", "출판", "신문사"],
-            "Code/Software": ["code", "software", "programming", "github", "코드", "소프트웨어", "프로그래밍", "깃허브"]
-        },
-        'claim': {
-            "Direct copyright": ["direct", "copyright infringement", "저작권 침해", "복제", "무단 사용", "무단 수집"],
-            "Vicarious infringement": ["vicarious", "대위"],
-            "Contributory infringement": ["contributory", "기여", "방조"],
-            "Inducement": ["inducement", "유도", "권장"],
-            "DMCA": ["dmca", "digital millennium", "저작권 보호"],
-            "Latham Act": ["latham", "lanham", "상표", "부정경쟁"],
-            "Sate law claims": ["state law", "common law", "주법", "관습법", "불공정", "퍼블리시티"]
-        }
-    };
-
     let filtered = [];
 
     // Local categorization logic matching backend/main.py
     filtered = allCases.filter(c => {
         if (type === 'claim') {
-            // The builder.py uses 'reason' for the claim/소송이유 column
             const val = (c.reason || "").toLowerCase();
             if (itemName === '기타') {
-                // If not matching any keyword category
-                const isMatched = Object.values(categoryKeywords.claim).some(keywords => 
+                const isMatched = Object.values(CATEGORY_KEYWORDS.claim).some(keywords => 
                     keywords.some(kw => val.includes(kw.toLowerCase()))
                 );
                 return !isMatched && val !== "";
             }
-            const keywords = categoryKeywords.claim[itemName];
+            const keywords = CATEGORY_KEYWORDS.claim[itemName];
             return keywords && keywords.some(kw => val.includes(kw.toLowerCase()));
         } 
         
         if (type === 'target_data') {
             const val = (c.target_data || "").toLowerCase();
             if (itemName === 'Other') {
-                const isMatched = Object.values(categoryKeywords.target_data).some(keywords => 
+                const isMatched = Object.values(CATEGORY_KEYWORDS.target_data).some(keywords => 
                     keywords.some(kw => val.includes(kw.toLowerCase()))
                 );
                 return !isMatched && val !== "";
             }
-            const keywords = categoryKeywords.target_data[itemName];
+            const keywords = CATEGORY_KEYWORDS.target_data[itemName];
             return keywords && keywords.some(kw => val.includes(kw.toLowerCase()));
         }
 
@@ -1237,13 +1246,20 @@ function getCaseIcon(c) {
     const reason = (c.reason || '').toLowerCase();
     const fullText = `${target} ${reason}`;
 
-    if (fullText.includes('텍스트') || fullText.includes('text')) return '📝';
-    if (fullText.includes('오디오') || fullText.includes('audio')) return '🎵';
-    if (fullText.includes('이미지') || fullText.includes('image') || fullText.includes('사진')) return '🖼️';
-    if (fullText.includes('비디오') || fullText.includes('video') || fullText.includes('영상')) return '🎥';
-    if (fullText.includes('센서') || fullText.includes('sensor')) return '📡';
-    if (fullText.includes('3d') || fullText.includes('모델') || fullText.includes('model')) return '🧊';
-    return '❗';
+    let matchedCategory = "Other";
+    
+    // Find matching category based on keywords
+    for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS.target_data)) {
+        if (keywords.some(kw => fullText.includes(kw.toLowerCase()))) {
+            matchedCategory = category;
+            break;
+        }
+    }
+
+    const icon = CATEGORY_ICONS[matchedCategory] || "📦";
+    
+    // Return icon wrapped in a styled span for a badge-like look
+    return `<span class="case-category-icon" title="${matchedCategory}">${icon}</span>`;
 }
 
 function getStatusKey(status) {
