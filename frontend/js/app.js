@@ -937,40 +937,22 @@ function initUSLabels() {
     labelGroup.innerHTML = '';
     
     const adjustments = {
-        'FL': { dx: 2, dy: 1 }, 'MI': { dx: 1, dy: 2 }, 'LA': { dx: -1, dy: 0 },
+        'FL': { dx: 3, dy: 1 }, 'MI': { dx: 1, dy: 2 }, 'LA': { dx: -1, dy: 0 },
         'CA': { dx: -1, dy: 0 }, 'AK': { dx: 0, dy: -2 }, 'HI': { dx: 0, dy: -2 },
-        'NJ': { dx: 0, dy: 0 }, 'RI': { dx: 0, dy: 0 }, 'DE': { dx: 0, dy: 0 },
-        'MD': { dx: 0, dy: 0 }, 'NH': { dx: 0, dy: 0 }, 'CT': { dx: 0, dy: 0 },
-        'VT': { dx: 0, dy: 0 }, 'MA': { dx: 0, dy: 0 }, 'DC': { dx: 0, dy: 0 },
-        'ME': { dx: 2, dy: 0 }
+        'NJ': { dx: 1, dy: 0 }, 'MD': { dx: 1, dy: 0 }, 'MA': { dx: 1, dy: -1 },
+        'VT': { dx: 0, dy: -1 }, 'NH': { dx: 1, dy: 1 }, 'ME': { dx: 2, dy: 0 }
     };
-
-    const SMALL_STATES = ['MA', 'CT', 'DE', 'DC', 'RI', 'NJ', 'MD'];
-
-    const statePaths = new Map();
 
     document.querySelectorAll('#us-map .state-path').forEach(path => {
         const id = path.id;
         if (!id || id.length !== 2) return;
-        
+
         const bbox = path.getBBox();
-        const area = bbox.width * bbox.height;
-        if (!statePaths.has(id) || area > statePaths.get(id).area) {
-            statePaths.set(id, { bbox, area });
-        }
-    });
-
-
-    statePaths.forEach((data, id) => {
-        let { bbox } = data;
-        
-        // If bbox is empty, we might be calling this while display: none
-        // Although toggleMapDisplay should handle it, we add a fallback check.
-        if (bbox.width === 0 && bbox.height === 0) return;
+        if (bbox.width === 0) return; // Skip if still zero
 
         let x = bbox.x + bbox.width / 2;
         let y = bbox.y + bbox.height / 2;
-        
+
         if (id === 'DC') {
             x = 148.5; y = 62.5;
         }

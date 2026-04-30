@@ -683,37 +683,31 @@ main {
 
 /* Map Labels */
 .state-label {
-    fill: var(--text-main) !important;
-    font-weight: 800;
+    fill: #ffffff !important;
+    font-size: 3.5px !important;
+    font-weight: 900;
+    pointer-events: none !important;
     text-anchor: middle;
-    pointer-events: none;
-    user-select: none;
-    letter-spacing: -0.01em;
-    opacity: 0.9;
     paint-order: stroke;
-    stroke: var(--bg-dark);
-    stroke-width: 0.2px;
+    stroke: #000000 !important;
+    stroke-width: 0.6px !important;
     font-family: 'Outfit', sans-serif;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    
-    /* Adjusted base-size to match the 1rem (approx 16px) visual size of "TOTAL CASES" */
-    --base-size: 1.8px;
-    --min-size: 1px;
-    font-size: max(var(--min-size), calc(var(--base-size) / var(--map-scale, 1)));
+    transition: opacity 0.3s ease;
+    opacity: 0; /* Hidden by default, shown by active-label */
 }
 
-.state-label.world-label {
-    --base-size: 8.5px;
-    --min-size: 1px;
-    stroke-width: 0.4px;
-    font-weight: 900;
+.us-label {
+    font-size: 3.2px !important;
+}
+
+.world-label {
+    font-size: 14px !important;
+    stroke-width: 2px !important;
 }
 
 .state-label.active-label {
-    opacity: 1;
-    fill: #ffffff !important;
-    filter: drop-shadow(0 0 4px rgba(0,0,0,1));
-    --base-size: 2.2px;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 .state-label.world-label.active-label {
