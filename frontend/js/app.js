@@ -343,18 +343,16 @@ async function initApp() {
             mapViewport.style.display = 'none';
             sidebar.style.display = 'none';
             statusDisplay.style.display = 'none';
-            document.querySelector('.world-summary-container').style.display = 'none';
+            if (document.querySelector('.world-summary-container')) {
+                document.querySelector('.world-summary-container').style.display = 'none';
+            }
             statsContainer.style.display = 'block';
             
             await loadStatistics();
         };
         
         statsCloseBtn.onclick = () => {
-            // Show Map & Sidebar, Hide Stats
-            mapViewport.style.display = 'block';
-            sidebar.style.display = 'flex';
-            statusDisplay.style.display = 'block';
-            statsContainer.style.display = 'none';
+            ensureMapView();
             refreshVisualization();
         };
     }
@@ -676,6 +674,9 @@ function updateVisualization(cases, selectedStatuses) {
         console.error("Invalid cases data", cases);
         return;
     }
+
+    // Automatically switch back to map view if we are in Statistics or Detail view
+    ensureMapView();
 
     const countryType = document.getElementById('country-select').value;
     
@@ -1152,6 +1153,24 @@ function extractLocation(c, type) {
         return extractState(c.court);
     } else {
         return extractCountry(c.country);
+    }
+}
+
+function ensureMapView() {
+    const statsContainer = document.getElementById('stats-container');
+    const mapViewport = document.getElementById('map-viewport');
+    const sidebar = document.querySelector('.sidebar');
+    const statusDisplay = document.getElementById('status-display');
+    const caseDetailView = document.getElementById('case-detail-view');
+    const summaryContainer = document.getElementById('map-summary-container');
+
+    if (statsContainer) statsContainer.style.display = 'none';
+    if (mapViewport) mapViewport.style.display = 'block';
+    if (sidebar) sidebar.style.display = 'flex';
+    if (statusDisplay) statusDisplay.style.display = 'block';
+    if (caseDetailView) caseDetailView.style.display = 'none';
+    if (summaryContainer && summaryContainer.getAttribute('data-visible') === 'true') {
+        summaryContainer.style.display = 'block';
     }
 }
 
