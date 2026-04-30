@@ -693,15 +693,15 @@ async function populateFileList() {
         const files = await response.json();
         const select = document.getElementById('csv-select');
         
-        files.forEach(file => {
-            const option = document.createElement('option');
-            option.value = file;
-            option.textContent = file;
-            select.appendChild(option);
-        });
-        
         if (files.length > 0) {
-            // Default to the first file in the list (latest file as sorted by backend)
+            select.innerHTML = ""; // 기존의 "Select Dataset..." 안내 문구 제거
+            files.forEach((file, index) => {
+                const option = document.createElement('option');
+                option.value = file;
+                option.textContent = file;
+                if (index === 0) option.selected = true; // 최신 파일을 기본 선택
+                select.appendChild(option);
+            });
             select.value = files[0];
         }
 
