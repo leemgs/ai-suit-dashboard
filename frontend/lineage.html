@@ -607,7 +607,14 @@
                                         <ResponsiveContainer width="100%" height="100%">
                                             <BarChart data={stats.topDefendants} layout="vertical">
                                                 <XAxis type="number" hide />
-                                                <YAxis dataKey="name" type="category" width={60} fontSize={8} tick={{fill: '#94a3b8'}} />
+                                                <YAxis 
+                                                    dataKey="name" 
+                                                    type="category" 
+                                                    width={80} 
+                                                    fontSize={8} 
+                                                    tick={{fill: '#94a3b8'}} 
+                                                    interval={0}
+                                                />
                                                 <Tooltip contentStyle={{backgroundColor: '#1e293b', border: 'none', fontSize: '10px'}} />
                                                 <Bar dataKey="count" fill="#ef4444" radius={[0, 4, 4, 0]}>
                                                     {stats.topDefendants.map((entry, index) => (
