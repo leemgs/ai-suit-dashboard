@@ -45,7 +45,7 @@
         let RechartsLib = window.Recharts || window.recharts || (typeof Recharts !== 'undefined' ? Recharts : {});
         if (RechartsLib.default) RechartsLib = RechartsLib.default;
         
-        const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } = RechartsLib;
+        const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } = RechartsLib;
         
         console.log("Recharts Library Status:", !!BarChart ? "Loaded" : "Not Found", RechartsLib);
 
@@ -620,6 +620,7 @@
                                                     {stats.topDefendants.map((entry, index) => (
                                                         <Cell key={`cell-${index}`} fill={['#ef4444', '#f87171', '#fca5a5', '#fecaca', '#fee2e2'][index % 5]} />
                                                     ))}
+                                                    <LabelList dataKey="count" position="right" fill="#fff" fontSize={8} offset={5} />
                                                 </Bar>
                                             </BarChart>
                                         </ResponsiveContainer>
