@@ -471,9 +471,7 @@ async function initApp() {
     }
 
     // Attempt an initial visualize if values are set
-    if (document.getElementById('csv-select').value) {
-        await handleVisualize();
-    }
+
 }
 
 async function downloadReportAsDocx(content, title) {
