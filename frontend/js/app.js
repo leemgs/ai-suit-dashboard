@@ -396,30 +396,41 @@ async function initApp() {
         };
     }
 
-    // Help Modal Logic
+    // Documentation Modal Logic (User Guide & API Manual)
     const helpBtn = document.getElementById('help-btn');
+    const apiBtn = document.getElementById('api-guide-btn');
     const helpModal = document.getElementById('help-modal');
     const closeHelpBtn = document.getElementById('close-help-btn');
     const helpContentPlaceholder = document.getElementById('help-content-placeholder');
+    const modalTitle = helpModal ? helpModal.querySelector('h2') : null;
     
-    async function openHelpModal() {
+    async function openDocModal(type) {
         if (helpModal) helpModal.style.display = 'flex';
         if (helpContentPlaceholder) {
+            helpContentPlaceholder.innerHTML = '<p><span class="loader"></span> Loading documentation...</p>';
             try {
-                const response = await fetch('/doc/user_guide.md');
-                if (!response.ok) throw new Error("Documentation not found.");
-                const markdown = await response.text();
+                const filePath = type === 'api' ? '/doc/api_guide.md' : '/doc/user_guide.md';
+                if (modalTitle) modalTitle.innerText = type === 'api' ? 'API Manual & Examples' : 'User Guide';
+                
+                const response = await fetch(filePath);
+                if (!response.ok) throw new Error("Documentation file not found.");
+                let markdown = await response.text();
+                
+                // Add a link to Swagger if it's the API manual
+                if (type === 'api') {
+                    markdown = `> [!TIP]\n> **Interactive Swagger UI**: You can test all APIs directly at [${window.location.origin}/docs](${window.location.origin}/docs)\n\n` + markdown;
+                }
+                
                 helpContentPlaceholder.innerHTML = marked.parse(markdown);
             } catch (err) {
-                helpContentPlaceholder.innerHTML = `<p class="error-msg">Failed to load User Guide: ${err.message}</p>`;
+                helpContentPlaceholder.innerHTML = `<p class="error-msg">Failed to load document: ${err.message}</p>`;
             }
         }
     }
 
-    if (helpBtn && helpModal && closeHelpBtn) {
-        helpBtn.onclick = openHelpModal;
-        closeHelpBtn.onclick = () => helpModal.style.display = 'none';
-    }
+    if (helpBtn) helpBtn.onclick = () => openDocModal('user');
+    if (apiBtn) apiBtn.onclick = () => openDocModal('api');
+    if (closeHelpBtn) closeHelpBtn.onclick = () => helpModal.style.display = 'none';
 
     // Consolidated Modal Background Click Handler
     window.addEventListener('click', (e) => {
