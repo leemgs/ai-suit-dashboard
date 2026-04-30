@@ -243,9 +243,9 @@ async function initApp() {
     const savedTheme = localStorage.getItem('dashboard-theme') || 'blue';
     
     const applyTheme = (theme) => {
-        const themes = ['theme-blue', 'theme-black', 'theme-orange', 'theme-green', 'theme-purple'];
+        const themes = ['theme-professional', 'theme-pet', 'theme-illustration', 'theme-fashion', 'theme-ux', 'theme-model', 'theme-blue', 'theme-black', 'theme-orange', 'theme-green', 'theme-purple'];
         themes.forEach(t => document.body.classList.remove(t));
-        if (theme !== 'blue') {
+        if (theme !== 'none') {
             document.body.classList.add(`theme-${theme}`);
         }
         localStorage.setItem('dashboard-theme', theme);
