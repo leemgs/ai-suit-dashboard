@@ -983,21 +983,43 @@ function initWorldLabels() {
     const countryPaths = new Map();
 
     document.querySelectorAll('#world-paths .state-path').forEach(el => {
-        const id = el.id || el.parentElement.id;
+        const id = el.id || (el.parentElement && el.parentElement.id);
         if (!id || id.length > 3) return;
+
+        // For countries composed of multiple parts (groups), we prefer the "mainland" path for centering.
+        // If not a group, or no mainland class, we use the element itself.
+        let targetEl = el;
+        if (el.tagName === 'g') {
+            const mainland = el.querySelector('.mainland');
+            if (mainland) {
+                targetEl = mainland;
+            } else {
+                // Find the largest path as fallback
+                let maxArea = -1;
+                el.querySelectorAll('path').forEach(p => {
+                    const b = p.getBBox();
+                    const a = b.width * b.height;
+                    if (a > maxArea) {
+                        maxArea = a;
+                        targetEl = p;
+                    }
+                });
+            }
+        }
 
         let bbox;
         try {
-            bbox = el.getBBox();
+            bbox = targetEl.getBBox();
         } catch(e) {
-            bbox = { x: 0, y: 0, width: 0, height: 0 };
+            return;
         }
         
-        if (bbox.width === 0 && bbox.height === 0) return;
+        if (bbox.width === 0) return;
 
         const area = bbox.width * bbox.height;
+        // Map stores the most significant part for each country code
         if (!countryPaths.has(id) || area > countryPaths.get(id).area) {
-            countryPaths.set(id, { el, bbox, area });
+            countryPaths.set(id, { bbox, area });
         }
     });
 
