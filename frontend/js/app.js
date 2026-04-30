@@ -981,20 +981,31 @@ function initWorldLabels() {
     labelGroup.innerHTML = '';
 
     const countryPaths = new Map();
+    
+    // Systemic offsets for world map coordinates (x, y)
+    const WORLD_OFFSETS = {
+        'us': { dx: 15, dy: 10 },
+        'ca': { dx: 0, dy: 15 },
+        'fr': { dx: 0, dy: -5 },
+        'uk': { dx: -5, dy: -5 },
+        'de': { dx: 0, dy: -5 },
+        'it': { dx: 0, dy: 2 },
+        'ru': { dx: 0, dy: 10 },
+        'cn': { dx: 0, dy: 10 },
+        'au': { dx: 0, dy: 5 },
+        'br': { dx: 0, dy: 5 }
+    };
 
     document.querySelectorAll('#world-paths .state-path').forEach(el => {
         const id = el.id || (el.parentElement && el.parentElement.id);
         if (!id || id.length > 3) return;
 
-        // For countries composed of multiple parts (groups), we prefer the "mainland" path for centering.
-        // If not a group, or no mainland class, we use the element itself.
         let targetEl = el;
         if (el.tagName === 'g') {
             const mainland = el.querySelector('.mainland');
             if (mainland) {
                 targetEl = mainland;
             } else {
-                // Find the largest path as fallback
                 let maxArea = -1;
                 el.querySelectorAll('path').forEach(p => {
                     const b = p.getBBox();
@@ -1017,7 +1028,6 @@ function initWorldLabels() {
         if (bbox.width === 0) return;
 
         const area = bbox.width * bbox.height;
-        // Map stores the most significant part for each country code
         if (!countryPaths.has(id) || area > countryPaths.get(id).area) {
             countryPaths.set(id, { bbox, area });
         }
@@ -1025,9 +1035,14 @@ function initWorldLabels() {
 
     countryPaths.forEach((data, id) => {
         const { bbox } = data;
-        const x = bbox.x + bbox.width / 2;
-        const y = bbox.y + bbox.height / 2;
-        const displayCode = (COUNTRY_LABEL_OVERRIDE[id] || id).toUpperCase();
+        let x = bbox.x + bbox.width / 2;
+        let y = bbox.y + bbox.height / 2;
+
+        const offset = WORLD_OFFSETS[id.toLowerCase()];
+        if (offset) {
+            x += offset.dx;
+            y += offset.dy;
+        }
 
         createLabel(labelGroup, x, y, id, 'state-label world-label', '');
     });
@@ -1041,6 +1056,7 @@ function createLabel(group, x, y, id, className, textContent) {
     text.setAttribute('y', y);
     text.setAttribute('class', className);
     text.setAttribute('data-loc', id);
+    text.setAttribute('dominant-baseline', 'middle');
     text.textContent = textContent;
     group.appendChild(text);
     return text;
@@ -1094,12 +1110,10 @@ function renderMap(stats, countryType) {
                 labelElem.textContent = `${baseDisplayCode} (${cases.length})`;
                 labelElem.classList.add('active-label');
                 labelElem.setAttribute('visibility', 'visible');
-                labelElem.style.display = 'block';
             } else {
                 labelElem.textContent = '';
                 labelElem.classList.remove('active-label');
                 labelElem.setAttribute('visibility', 'hidden');
-                labelElem.style.display = 'none';
             }
         }
 
