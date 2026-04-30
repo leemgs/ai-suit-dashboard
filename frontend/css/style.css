@@ -48,7 +48,7 @@ body.theme-professional {
     --accent: #227495;
     --text-main: #153650;
     --text-dim: #227495;
-    --text-muted: #7c9ca5;
+    --text-muted: #4a6b75;
     --border: rgba(21, 54, 80, 0.15);
     --border-bright: rgba(21, 54, 80, 0.25);
     --map-base: #cdd8de;
@@ -167,7 +167,7 @@ body.theme-pet {
     --accent: #f97316;
     --text-main: #242520;
     --text-dim: #40482d;
-    --text-muted: #797c4d;
+    --text-muted: #4e512d;
     --border: rgba(64, 72, 45, 0.15);
     --map-base: #c2c3c5;
     --map-stroke: #ffffff;
@@ -188,7 +188,7 @@ body.theme-illustration {
     --accent: #c5b9a8;
     --text-main: #302920;
     --text-dim: #6e8654;
-    --text-muted: #c5b9a8;
+    --text-muted: #5a544a;
     --border: rgba(48, 41, 32, 0.15);
     --map-base: #c5b9a8;
     --map-stroke: #ffffff;
@@ -209,7 +209,7 @@ body.theme-fashion {
     --accent: #aaa49b;
     --text-main: #4a4a4a;
     --text-dim: #916a51;
-    --text-muted: #aaa49b;
+    --text-muted: #635e58;
     --border: rgba(145, 106, 81, 0.15);
     --map-base: #aaa49b;
     --map-stroke: #ffffff;
@@ -682,7 +682,7 @@ main {
 .sidebar h3 {
     font-size: 1.1rem;
     font-weight: 700;
-    color: white;
+    color: var(--text-main);
     margin-bottom: 20px;
     display: flex;
     align-items: center;
@@ -830,7 +830,7 @@ main {
 .case-title {
     font-weight: 700;
     font-size: 0.95rem;
-    color: white;
+    color: var(--text-main);
     margin-bottom: 6px;
     display: flex;
     align-items: center;
@@ -1215,7 +1215,7 @@ main {
     font-size: 1.6rem;
     font-weight: 800;
     margin-bottom: 24px;
-    color: white;
+    color: var(--text-main);
 }
 
 .modal-item {
@@ -1241,7 +1241,7 @@ main {
 .modal-item-title {
     font-size: 1.15rem;
     font-weight: 800;
-    color: white;
+    color: var(--text-main);
     line-height: 1.4;
     letter-spacing: -0.01em;
 }
@@ -1631,7 +1631,7 @@ main {
 .update-title {
     font-size: 1.15rem;
     font-weight: 800;
-    color: white;
+    color: var(--text-main);
     margin-bottom: 12px;
     line-height: 1.4;
     letter-spacing: -0.01em;
@@ -2595,4 +2595,13 @@ body.theme-professional #case-search {
 
 body.theme-professional #case-search::placeholder {
     color: #7c9ca5 !important;
+}
+
+body.theme-professional .control-group label,
+body.theme-pet .control-group label,
+body.theme-illustration .control-group label,
+body.theme-fashion .control-group label,
+body.theme-ux .control-group label {
+    color: var(--text-dim) !important;
+    font-weight: 800;
 }
