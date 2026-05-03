@@ -115,9 +115,18 @@ def get_version():
     Returns the current application version based on git tags and commit hash.
     """
     try:
-        # describe --tags --always gives the most recent tag + commits since tag + short hash
-        version = subprocess.check_output(["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT).decode("utf-8").strip()
-        commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+        # Avoid 'dubious ownership' error in Docker
+        subprocess.run(["git", "config", "--global", "--add", "safe.directory", "/app"], check=False)
+        
+        # Get the latest tag
+        try:
+            version = subprocess.check_output(["git", "tag", "--sort=-v:refname"], stderr=subprocess.STDOUT).decode("utf-8").split('\n')[0].strip()
+            if not version:
+                 version = subprocess.check_output(["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+        except:
+            version = subprocess.check_output(["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+            
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], stderr=subprocess.STDOUT).decode("utf-8").strip()
         return {"version": version, "commit": commit}
     except Exception as e:
         logger.error(f"Error getting git version: {str(e)}")
