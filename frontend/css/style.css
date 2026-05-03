@@ -403,7 +403,8 @@ header {
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start; /* Ensure everything starts from left */
+    gap: 30px; /* Space between logo and menu items */
     padding: 0 20px;
     position: relative;
     z-index: 2000;
@@ -444,6 +445,7 @@ header {
     display: flex;
     gap: 16px;
     align-items: center;
+    flex-grow: 1; /* Allow controls to fill the available space */
 }
 
 .theme-control {
@@ -597,6 +599,56 @@ select option {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+/* Dataset Load Modal Specific Styles */
+#open-dataset-modal-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    font-weight: 700;
+    padding: 8px 16px;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.dataset-modal {
+    max-width: 450px;
+    background: rgba(15, 17, 26, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dataset-settings .setting-item {
+    margin-bottom: 20px;
+}
+
+.dataset-settings label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-weight: 600;
+}
+
+.dataset-settings select {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    transition: all 0.2s;
+}
+
+.dataset-settings select:focus {
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+}
+
+.dataset-settings select option {
+    background: var(--bg-dark);
+    color: var(--text-main);
+}
 
 .help-btn {
     background: rgba(255, 255, 255, 0.05);
@@ -609,6 +661,24 @@ select option {
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
+}
+
+.dont-show-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    margin-right: auto; /* Push Close button to the right */
+}
+
+.dont-show-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
 }
 
 .help-btn:hover {
@@ -2075,6 +2145,70 @@ main {
     color: var(--text-dim);
 }
 
+/* --- User Tools Results Board (Table) --- */
+.user-tools-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.9rem;
+}
+
+.user-tools-table thead {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border);
+}
+
+.user-tools-table th {
+    text-align: left;
+    padding: 15px;
+    color: var(--text-dim);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.user-tools-table td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    color: var(--text-main);
+    vertical-align: middle;
+}
+
+.user-tools-table tbody tr {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.user-tools-table tbody tr:hover {
+    background: rgba(245, 158, 11, 0.08);
+    transform: translateX(4px);
+}
+
+.user-tools-table .case-name-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-tools-table .case-icon {
+    font-size: 1.2rem;
+}
+
+.user-tools-table .case-title {
+    font-weight: 600;
+    color: var(--primary-bright);
+}
+
+.user-tools-table .col-name { width: 35%; }
+.user-tools-table .col-defendant { width: 15%; }
+.user-tools-table .col-target { width: 20%; }
+.user-tools-table .col-date { width: 15%; }
+.user-tools-table .col-status { width: 15%; }
+
 /* --- Refined User Guide (Premium Markdown Styling) --- */
 .help-content, .markdown-body {
     color: var(--text-main);
@@ -3054,4 +3188,135 @@ body.theme-professional .search-input-group input {
     max-height: 50vh;
     overflow-y: auto;
     padding-right: 10px;
+}
+/* Trend Chart Styles */
+.trend-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 180px;
+    padding: 20px 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.trend-item {
+    flex: 1;
+    min-width: 45px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.trend-bar-wrapper {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.trend-bar {
+    width: 24px;
+    background: linear-gradient(to top, var(--primary), var(--primary-bright));
+    border-radius: 6px 6px 2px 2px;
+    position: relative;
+    transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 4px;
+}
+
+.trend-bar:hover {
+    background: var(--primary-bright);
+    filter: brightness(1.2);
+}
+
+.trend-val {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary-bright);
+}
+
+.trend-label {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.trend-label small {
+    opacity: 0.6;
+}
+/* User Tools Modal Styles */
+.search-tools-modal-content {
+    max-width: 700px;
+    background: rgba(15, 17, 26, 0.98);
+}
+.user-tools-settings .tool-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end; /* Align button to bottom of content */
+    background: rgba(255, 255, 255, 0.03);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 20px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.user-tools-settings .tool-card:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--primary-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.user-tools-settings .tool-content {
+    flex-grow: 1;
+    margin-right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.user-tools-settings .tool-card label {
+    margin-bottom: 0;
+    color: white;
+    font-size: 0.95rem;
+}
+
+.user-tools-settings .tool-card select {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.status-dropdown-modal label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.75rem; /* Compact for grid */
+    color: var(--text-dim);
+    transition: all 0.2s;
+}
+
+.status-dropdown-modal label:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.status-dropdown-modal input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
 }

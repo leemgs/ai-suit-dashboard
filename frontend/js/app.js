@@ -26,8 +26,11 @@ const STATE_ABBR = {
 
 const TRANSLATIONS = {
     ko: {
+        nav_menu_label: "메뉴",
         nav_dataset_label: "데이터셋",
-        select_dataset: "데이터셋 선택...",
+        btn_load_dataset: "📁 데이터셋 불러오기",
+        nav_user_tools_label: "사용자 도구",
+        btn_user_tools: "🔍 사용자 도구",
         nav_region_label: "지역",
         region_us: "국가: US (미국)",
         region_world: "국가: 전세계 (Global)",
@@ -58,7 +61,7 @@ const TRANSLATIONS = {
         total_cases_label: "총 사건 수",
         btn_regional_summary: "미국 주별 소송 현황",
         btn_regional_summary_world: "전세계 국가별 소송 현황",
-        search_placeholder: "사건 검색 (소송명, 원고, 피고...)",
+        search_placeholder: "사건 검색 (소송명, 소송번호, 원고, 피고...)",
         summary_title_us: "미국 주별 소송 현황 상세",
         summary_title_world: "전세계 국가별 소송 현황 상세",
         col_loc_us: "주 (State)",
@@ -68,11 +71,78 @@ const TRANSLATIONS = {
         summary_text_world: "현재 전세계 총 <b>{total}건</b>의 소송이 집계되었습니다. 주요 소송 발생 국가는 <b>{top3}</b> 순입니다.",
         summary_text_us: "현재 미국 내 총 <b>{total}건</b>의 소송이 집계되었습니다. 가장 많은 소송이 진행 중인 지역은 <b>{top3}</b> 등입니다.",
         close: "닫기 (Close)",
-        share_info_label: "미국건수/전세계건수 (점유율)"
+        share_info_label: "미국건수/전세계건수 (점유율)",
+        user_tools_title: "🔍 사용자 도구 (User Tools)",
+        search_defendant_label: "1. 피고별 소송 조회",
+        search_target_label: "2. 대상 데이터별 소송 조회",
+        search_status_label: "3. 소송 상태별 조회",
+        search_dataset_label: "4. 데이터셋별 소송 검색",
+        search_dataset_desc: "Books3, Common Crawl 등 특정 데이터셋 이름이 포함된 소송을 검색합니다.",
+        btn_view: "조회 (View)",
+        btn_back_to_tools: "← 다시 검색",
+        apply_to_map_label: "위의 설정값들을 지도 히트맵에 한꺼번에 반영하려면 아래 버튼을 누르세요.",
+        btn_apply_to_map: "✅ 지도 필터 적용",
+        results_title: "조회 결과",
+        no_results: "조회 결과가 없습니다.",
+        defendant_all: "피고: 전체",
+        target_all: "대상: 전체",
+        col_name: "사건명",
+        col_defendant: "피고",
+        col_target_data: "대상 데이터",
+        col_filed_date: "제기일",
+        col_status: "진행상태",
+        page_size_label: "출력 개수:",
+        dataset_search_placeholder: "조회할 데이터셋 이름을 입력하세요 (예: Books3, Common Crawl)...",
+        load_dataset_title: "📁 데이터셋 불러오기 (Load Dataset)",
+        select_dataset_label: "1. 데이터셋 선택 (Select Dataset)",
+        select_region_label: "2. 지역 선택 (Select Region)",
+        btn_reflect_data: "🚀 데이터 반영 및 지도 업데이트",
+        logo_ai: "AI",
+        logo_dashboard: "대시보드",
+        theme_label: "스타일:",
+        case_details_title: "사건 상세",
+        stats_dashboard_title: "📊 AI 소송 데이터 종합 통계",
+        stats_claim: "1. 청구 내용별 (By Claim)",
+        stats_defendant: "2. 피고별 (By Defendant)",
+        stats_country: "3. 국가별 (By Country)",
+        stats_decision: "4. 판결 결과별 (By Decision)",
+        stats_target_data: "5. 학습 데이터별 (By Target Data)",
+        stats_trend: "6. 시기별 추이 (Litigation Trend)",
+        stats_title: "AI 소송 통계",
+        btn_reset_sidebar: "초기화",
+        empty_msg_no_search: "선택한 필터에 해당하는 사건이 없습니다.",
+        empty_msg_no_query: "\"{query}\"에 대한 검색 결과가 없습니다.",
+        col_system_id: "시스템 ID",
+        col_plaintiff: "원고",
+        col_lawyer: "변호인",
+        reason_label: "소송 이유 (Litigation Reason)",
+        summary_label: "전체 사건 요약 (Full Summary)",
+        count_unit: "건",
+        category_count: "카테고리 개수",
+        count_suffix: "개",
+        item: "항목",
+        count: "건수",
+        status_none_selected: "소송 상태: 선택 없음",
+        status_selected_label: "소송 상태: {first} 외 {count}건",
+        alert_select_status: "적어도 하나의 진행상태를 선택해주세요.",
+        updating: "갱신 중...",
+        error_fetch_data: "데이터 로드 실패",
+        unknown_court: "알 수 없는 법원",
+        status_na: "상태 정보 없음",
+        title_claim: "1. 청구 내용별",
+        title_defendant: "2. 피고별",
+        title_country: "3. 국가별",
+        title_decision: "4. 판결 결과별",
+        title_target_data: "5. 학습 데이터별",
+        title_trend: "6. 시기별 추이",
+        select_dataset: "데이터셋 선택..."
     },
     en: {
+        nav_menu_label: "MENU",
         nav_dataset_label: "DATASET",
-        select_dataset: "Select Dataset...",
+        btn_load_dataset: "📁 Load Dataset",
+        nav_user_tools_label: "USER TOOLS",
+        btn_user_tools: "🔍 User Tools",
         nav_region_label: "REGION",
         region_us: "Country: US (USA)",
         region_world: "Country: Global",
@@ -103,7 +173,7 @@ const TRANSLATIONS = {
         total_cases_label: "Total Cases",
         btn_regional_summary: "US Regional Status",
         btn_regional_summary_world: "Global Country Status",
-        search_placeholder: "Search cases (Title, Plaintiff, Defendant...)",
+        search_placeholder: "Search cases (Title, Case No, Plaintiff, Defendant...)",
         summary_title_us: "US Regional Litigation Status",
         summary_title_world: "Global Litigation Status",
         col_loc_us: "State",
@@ -113,7 +183,71 @@ const TRANSLATIONS = {
         summary_text_world: "Currently, a total of <b>{total}</b> litigation cases have been aggregated globally. The top countries are <b>{top3}</b>.",
         summary_text_us: "Currently, a total of <b>{total}</b> litigation cases have been aggregated in the US. The top regions are <b>{top3}</b>.",
         close: "Close",
-        share_info_label: "US Cases / Global Total (Share)"
+        share_info_label: "US Cases / Global Total (Share)",
+        user_tools_title: "🔍 User Tools",
+        search_defendant_label: "1. Search by Defendant",
+        search_target_label: "2. Search by Target Data",
+        search_status_label: "3. Search by Status",
+        search_dataset_label: "4. Search by Dataset",
+        search_dataset_desc: "Search for lawsuits involving specific datasets like Books3, Common Crawl, etc.",
+        btn_view: "View",
+        btn_back_to_tools: "← Back to Tools",
+        apply_to_map_label: "Click below to apply all current filters to the global heatmap.",
+        btn_apply_to_map: "✅ Apply to Map",
+        results_title: "Results",
+        no_results: "No results found.",
+        defendant_all: "Defendant: All",
+        target_all: "Target: All",
+        col_name: "Case Name",
+        col_defendant: "Defendant",
+        col_target_data: "Target Data",
+        col_filed_date: "Filed Date",
+        col_status: "Status",
+        page_size_label: "Page Size:",
+        dataset_search_placeholder: "Enter dataset name (e.g., Books3, Common Crawl)...",
+        load_dataset_title: "📁 Load Dataset",
+        select_dataset_label: "1. Select Dataset",
+        select_region_label: "2. Select Region",
+        btn_reflect_data: "🚀 Load & Update Map",
+        logo_ai: "AI",
+        logo_dashboard: "Dashboard",
+        theme_label: "Style:",
+        case_details_title: "Case Details",
+        stats_dashboard_title: "📊 AI Litigation Statistics Dashboard",
+        stats_claim: "1. By Claim",
+        stats_defendant: "2. By Defendant",
+        stats_country: "3. By Country",
+        stats_decision: "4. By Decision",
+        stats_target_data: "5. By Target Data",
+        stats_trend: "6. Litigation Trend",
+        stats_title: "AI Litigation Statistics",
+        btn_reset_sidebar: "Reset",
+        empty_msg_no_search: "No cases match the selected filters.",
+        empty_msg_no_query: "No cases found for \"{query}\".",
+        col_system_id: "System ID",
+        col_plaintiff: "Plaintiff",
+        col_lawyer: "Lawyer",
+        reason_label: "Litigation Reason",
+        summary_label: "Full Case Summary",
+        count_unit: " cases",
+        category_count: "Categories",
+        count_suffix: "",
+        item: "Item",
+        count: "Count",
+        status_none_selected: "Status: None selected",
+        status_selected_label: "Status: {first} & {count} more",
+        alert_select_status: "Please select at least one status.",
+        updating: "Updating...",
+        error_fetch_data: "Failed to load data",
+        unknown_court: "Unknown Court",
+        status_na: "Status N/A",
+        title_claim: "1. By Claim",
+        title_defendant: "2. By Defendant",
+        title_country: "3. By Country",
+        title_decision: "4. By Decision",
+        title_target_data: "5. By Target Data",
+        title_trend: "6. Litigation Trend",
+        select_dataset: "Select Dataset..."
     }
 };
 
@@ -237,9 +371,328 @@ let currentFilteredCases = [];
 let currentVisibleCases = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Core UI Setup (Priority)
+    // 1. Core UI Setup & Event Listeners (Priority - Must be attached BEFORE async work)
     initMobileMenu();
     initMapControls();
+    
+    // Attach header button listeners immediately
+    const openDatasetModalBtn = document.getElementById('open-dataset-modal-btn');
+    const datasetLoadModal = document.getElementById('dataset-load-modal');
+    if (openDatasetModalBtn && datasetLoadModal) {
+        openDatasetModalBtn.onclick = () => { datasetLoadModal.style.display = 'flex'; };
+    }
+
+    const openSearchToolsBtn = document.getElementById('open-search-tools-btn');
+    if (openSearchToolsBtn) {
+        openSearchToolsBtn.onclick = () => {
+            document.getElementById('map-viewport').style.display = 'none';
+            document.querySelector('.sidebar').style.display = 'none';
+            document.getElementById('status-display').style.display = 'none';
+            document.getElementById('stats-container').style.display = 'none';
+            document.getElementById('user-tools-view').style.display = 'block';
+            document.getElementById('user-tools-settings-area').style.display = 'block';
+            document.getElementById('user-tools-results-area').style.display = 'none';
+        };
+    }
+
+    const userToolsCloseBtn = document.getElementById('user-tools-close-btn');
+    if (userToolsCloseBtn) {
+        userToolsCloseBtn.onclick = () => {
+            ensureMapView();
+            refreshVisualization();
+        };
+    }
+
+    const detailBackBtn = document.getElementById('detail-back-btn');
+    if (detailBackBtn) {
+        detailBackBtn.onclick = () => {
+            ensureMapView();
+            refreshVisualization();
+            // Clear selection highlight in sidebar
+            document.querySelectorAll('.case-item').forEach(el => el.classList.remove('selected'));
+        };
+    }
+
+    const reportMenuBtn = document.getElementById('report-menu-btn');
+    const reportModal = document.getElementById('report-modal');
+    const generateReportBtn = document.getElementById('generate-report-btn');
+    const closeReportBtn = document.getElementById('close-report-btn');
+
+    if (reportMenuBtn && reportModal) {
+        reportMenuBtn.onclick = () => {
+            const pw = prompt("이 메뉴는 접근이 제한되어 있습니다. 암호를 입력해주세요.");
+            if (pw !== "2848") {
+                if (pw !== null) alert("암호가 일치하지 않습니다.");
+                return;
+            }
+            reportModal.style.display = 'flex';
+            const res = document.getElementById('report-result-container');
+            const dnx = document.getElementById('download-docx-btn');
+            if (res) res.style.display = 'none';
+            if (dnx) dnx.style.display = 'none';
+        };
+    }
+
+    if (reportModal && closeReportBtn && generateReportBtn) {
+        closeReportBtn.onclick = () => reportModal.style.display = 'none';
+        
+        generateReportBtn.onclick = async () => {
+            const typeSelect = document.getElementById('report-type-select');
+            const monthInput = document.getElementById('report-month-input');
+            const csvSelect = document.getElementById('csv-select');
+            const reportResultContainer = document.getElementById('report-result-container');
+            const downloadDocxBtn = document.getElementById('download-docx-btn');
+
+            if (!typeSelect || !monthInput || !csvSelect) {
+                console.error("Required report fields missing");
+                return;
+            }
+
+            const type = typeSelect.value;
+            const month = monthInput.value;
+            const fileName = csvSelect.value;
+
+            if (!month) {
+                alert("대상 월을 선택해 주세요.");
+                return;
+            }
+            
+            generateReportBtn.innerHTML = '<span class="loader"></span> AI 분석 중...';
+            generateReportBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/report/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, month, file_name: fileName })
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    const errorMsg = result.detail || "보고서 생성 실패";
+                    throw new Error(errorMsg);
+                }
+                
+                if (reportResultContainer) {
+                    reportResultContainer.innerHTML = marked.parse(result.report);
+                    reportResultContainer.style.display = 'block';
+                }
+                if (downloadDocxBtn) {
+                    downloadDocxBtn.style.display = 'block';
+                    downloadDocxBtn.onclick = () => downloadReportAsDocx(result.report, `${month}_Litigation_Report`);
+                }
+                
+            } catch (err) {
+                console.error("Report Generation Error:", err);
+                alert(`⚠️ 오류 발생: ${err.message}\n\n도움말: 만약 API Key 관련 오류라면, README.md의 'Gemini AI 설정' 가이드를 참고하여 환경변수를 등록해 주세요.`);
+                if (reportResultContainer) {
+                    reportResultContainer.innerHTML = `<div class="error-box"><h3>Report Generation Error</h3><p>${err.message}</p><p>도움말: 서버 실행 시 <code>GEMINI_API_KEY</code> 환경변수가 올바르게 설정되었는지 확인해 주세요.</p></div>`;
+                    reportResultContainer.style.display = 'block';
+                }
+            } finally {
+                generateReportBtn.innerHTML = '🚀 보고서 생성 시작';
+                generateReportBtn.disabled = false;
+            }
+        };
+    }
+
+    const helpBtn = document.getElementById('help-btn');
+    const apiBtn = document.getElementById('api-guide-btn');
+    if (helpBtn) {
+        helpBtn.onclick = () => openDocModal('user');
+    }
+    if (apiBtn) {
+        apiBtn.onclick = () => openDocModal('api');
+    }
+
+    const themeSelect = document.getElementById('theme-select');
+    if (themeSelect) {
+        themeSelect.onchange = (e) => {
+            const themes = ['theme-professional', 'theme-pet', 'theme-illustration', 'theme-fashion', 'theme-ux', 'theme-model', 'theme-blue', 'theme-black', 'theme-orange', 'theme-green', 'theme-purple'];
+            themes.forEach(t => document.body.classList.remove(t));
+            if (e.target.value !== 'none') {
+                document.body.classList.add(`theme-${e.target.value}`);
+            }
+            localStorage.setItem('dashboard-theme', e.target.value);
+        };
+        const savedTheme = localStorage.getItem('dashboard-theme') || 'illustration';
+        themeSelect.value = savedTheme;
+        if (savedTheme !== 'none') document.body.classList.add(`theme-${savedTheme}`);
+    }
+
+    const statsMenuBtn = document.getElementById('stats-menu-btn');
+    if (statsMenuBtn) {
+        statsMenuBtn.onclick = async () => {
+            document.getElementById('map-viewport').style.display = 'none';
+            document.querySelector('.sidebar').style.display = 'none';
+            document.getElementById('status-display').style.display = 'none';
+            if (document.querySelector('.world-summary-container')) {
+                document.querySelector('.world-summary-container').style.display = 'none';
+            }
+            document.getElementById('stats-container').style.display = 'block';
+            await loadStatistics();
+        };
+    }
+    const statsCloseBtn = document.getElementById('stats-close-btn');
+    if (statsCloseBtn) {
+        statsCloseBtn.onclick = () => {
+            ensureMapView();
+            refreshVisualization();
+        };
+    }
+
+    // Global Modal Overlay Click Handler (Close on outside click)
+    window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-overlay')) {
+            e.target.style.display = 'none';
+        }
+    });
+
+    // Dataset Search Logic
+    // Dataset Search Logic
+    const datasetSearchBtn = document.getElementById("header-dataset-search-btn") || document.getElementById("dataset-search-btn");
+    const datasetSearchModal = document.getElementById("dataset-search-modal");
+    const executeDatasetSearchBtn = document.getElementById("execute-dataset-search");
+    const datasetQueryInput = document.getElementById("dataset-query-input");
+    const datasetSearchResults = document.getElementById("dataset-search-results");
+    const datasetSearchPageSizeSelect = document.getElementById("dataset-search-page-size");
+
+    // Pagination State for Dataset Search
+    let datasetSearchCurrentData = [];
+    let datasetSearchCurrentPage = 1;
+    let datasetSearchPageSize = 15;
+
+    function renderDatasetSearchResults() {
+        if (!datasetSearchResults) return;
+        datasetSearchResults.innerHTML = "";
+        const paginationContainer = document.getElementById('dataset-search-pagination');
+        if (paginationContainer) paginationContainer.innerHTML = "";
+        const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
+        if (datasetSearchCurrentData.length === 0) {
+            datasetSearchResults.innerHTML = `<p class="empty-msg">${lang === 'ko' ? '결과가 없습니다.' : 'No results found.'}</p>`;
+            return;
+        }
+
+        const totalPages = Math.ceil(datasetSearchCurrentData.length / datasetSearchPageSize);
+        if (datasetSearchCurrentPage > totalPages) datasetSearchCurrentPage = totalPages;
+        if (datasetSearchCurrentPage < 1) datasetSearchCurrentPage = 1;
+
+        const start = (datasetSearchCurrentPage - 1) * datasetSearchPageSize;
+        const end = start + datasetSearchPageSize;
+        const paginatedCases = datasetSearchCurrentData.slice(start, end);
+
+        const table = document.createElement('table');
+        table.className = 'user-tools-table';
+        
+        const thead = document.createElement('thead');
+        thead.innerHTML = `
+            <tr>
+                <th>${lang === 'ko' ? '사건명' : 'Case Name'}</th>
+                <th>${lang === 'ko' ? '피고' : 'Defendant'}</th>
+                <th>${lang === 'ko' ? '대상 데이터' : 'Target Data'}</th>
+                <th>${lang === 'ko' ? '제기일' : 'Filed Date'}</th>
+                <th>${lang === 'ko' ? '진행상태' : 'Status'}</th>
+            </tr>
+        `;
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        paginatedCases.forEach(c => {
+            const tr = document.createElement('tr');
+            tr.onclick = () => {
+                datasetSearchModal.style.display = "none";
+                showCaseDetail(c);
+            };
+            const icon = typeof getCaseIcon === 'function' ? getCaseIcon(c) : '📄';
+            tr.innerHTML = `
+                <td class="col-name">
+                    <div class="case-name-wrapper">
+                        <span class="case-icon">${icon}</span>
+                        <span class="case-title">${c.case_name || 'N/A'}</span>
+                    </div>
+                </td>
+                <td class="col-defendant">${c.defendant || 'N/A'}</td>
+                <td class="col-target">${c.target_data || 'N/A'}</td>
+                <td class="col-date">${c.file_date || 'N/A'}</td>
+                <td class="col-status"><span class="status-badge small">${c.status || 'N/A'}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        datasetSearchResults.appendChild(table);
+
+        if (totalPages > 1 && paginationContainer) {
+            const createBtn = (text, page, isActive = false) => {
+                const btn = document.createElement('button');
+                btn.className = isActive ? 'btn-primary' : 'btn-secondary';
+                btn.textContent = text;
+                btn.style.minWidth = '35px';
+                btn.onclick = () => {
+                    datasetSearchCurrentPage = page;
+                    renderDatasetSearchResults();
+                    datasetSearchResults.scrollTop = 0;
+                };
+                return btn;
+            };
+            if (datasetSearchCurrentPage > 1) paginationContainer.appendChild(createBtn('←', datasetSearchCurrentPage - 1));
+            let startPage = Math.max(1, datasetSearchCurrentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
+            for (let i = startPage; i <= endPage; i++) {
+                paginationContainer.appendChild(createBtn(i, i, i === datasetSearchCurrentPage));
+            }
+            if (datasetSearchCurrentPage < totalPages) paginationContainer.appendChild(createBtn('→', datasetSearchCurrentPage + 1));
+        }
+    }
+
+    if (datasetSearchBtn && datasetSearchModal) {
+        datasetSearchBtn.onclick = () => {
+            datasetSearchModal.style.display = "flex";
+            if (datasetQueryInput) {
+                datasetQueryInput.value = "";
+                datasetQueryInput.focus();
+            }
+            datasetSearchCurrentData = [];
+            datasetSearchCurrentPage = 1;
+            renderDatasetSearchResults();
+            if (datasetSearchResults) {
+                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터셋 이름을 입력하고 조회 버튼을 눌러주세요.</p>";
+            }
+        };
+        
+        if (datasetSearchPageSizeSelect) {
+            datasetSearchPageSizeSelect.onchange = (e) => {
+                datasetSearchPageSize = parseInt(e.target.value);
+                datasetSearchCurrentPage = 1;
+                renderDatasetSearchResults();
+            };
+        }
+
+        const performSearch = () => {
+            const query = datasetQueryInput.value.trim().toLowerCase();
+            if (!query) {
+                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터셋 이름을 입력해주세요.</p>";
+                return;
+            }
+            
+            if (!allCases || allCases.length === 0) {
+                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.</p>";
+                return;
+            }
+            
+            datasetSearchCurrentData = allCases.filter(c => {
+                const targetData = (c.target_data || "").toLowerCase();
+                return targetData.includes(query);
+            });
+            datasetSearchCurrentPage = 1;
+            renderDatasetSearchResults();
+        };
+
+        if (executeDatasetSearchBtn) executeDatasetSearchBtn.onclick = performSearch;
+        if (datasetQueryInput) datasetQueryInput.onkeypress = (e) => { if (e.key === "Enter") performSearch(); };
+    }
 
     // 2. World Map (External SVG)
     try {
@@ -327,6 +780,14 @@ async function initApp() {
     // Auto-visualize on initial load
     await handleVisualize();
 
+    // Dataset Visualization Trigger
+    const visualizeBtn = document.getElementById('visualize-btn');
+    if (visualizeBtn) {
+        visualizeBtn.onclick = () => {
+            handleVisualize();
+        };
+    }
+
     
     // Search Functionality
     const searchInput = document.getElementById('case-search');
@@ -336,28 +797,61 @@ async function initApp() {
         });
     }
 
+    const applyFiltersBtn = document.getElementById('apply-filters-btn');
+    if (applyFiltersBtn) {
+        applyFiltersBtn.onclick = () => {
+            ensureMapView();
+            refreshVisualization();
+        };
+    }
 
-    const toggleBtn = document.getElementById('status-toggle-btn');
-    const dropdown = document.getElementById('status-dropdown');
-    
-    toggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('show');
-    });
+    // Individual Tool Handlers (Independent search, now inline results)
+    const viewDefendantBtn = document.getElementById('view-defendant-list');
+    if (viewDefendantBtn) {
+        viewDefendantBtn.onclick = () => {
+            const def = document.getElementById('defendant-select').value;
+            userToolsCurrentPage = 1; // Reset to page 1
+            if (def === 'all') {
+                renderUserToolsResults(allCases, "전체 소송 (All Cases)");
+            } else {
+                const filtered = allCases.filter(c => c.defendant && c.defendant.includes(def));
+                renderUserToolsResults(filtered, `피고: ${def}`);
+            }
+        };
+    }
 
-    document.addEventListener('click', (e) => {
-        if (!dropdown.contains(e.target) && e.target !== toggleBtn) {
-            dropdown.classList.remove('show');
-        }
-    });
+    const viewTargetBtn = document.getElementById('view-target-list');
+    if (viewTargetBtn) {
+        viewTargetBtn.onclick = () => {
+            const target = document.getElementById('target-data-select').value;
+            userToolsCurrentPage = 1; // Reset to page 1
+            if (target === 'all') {
+                renderUserToolsResults(allCases, "전체 소송 (All Cases)");
+            } else {
+                const filtered = allCases.filter(c => {
+                    const keywords = CATEGORY_KEYWORDS.target_data[target] || [];
+                    const content = ((c.target_data || '') + ' ' + (c.summary || '') + ' ' + (c.case_name || '')).toLowerCase();
+                    return keywords.some(k => content.includes(k.toLowerCase()));
+                });
+                renderUserToolsResults(filtered, `대상: ${target}`);
+            }
+        };
+    }
 
-    const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]');
-    checkboxes.forEach(cb => {
-        cb.addEventListener('change', updateToggleBtnText);
-    });
-
-    document.getElementById('visualize-btn').addEventListener('click', handleVisualize);
-    document.getElementById('country-select').addEventListener('change', handleVisualize);
+    const viewStatusBtn = document.getElementById('view-status-list');
+    if (viewStatusBtn) {
+        viewStatusBtn.onclick = () => {
+            userToolsCurrentPage = 1; // Reset to page 1
+            // Use checkboxes from User Tools
+            const selectedStatuses = Array.from(document.querySelectorAll('#user-tools-view #status-dropdown input[type="checkbox"]:checked')).map(cb => cb.value);
+            const filtered = allCases.filter(c => {
+                const s = (c.status || '').toLowerCase();
+                const key = getStatusKey(s);
+                return selectedStatuses.includes(key);
+            });
+            renderUserToolsResults(filtered, "선택된 소송 상태 결과");
+        };
+    }
 
     // Language Selection Logic
     let currentLang = localStorage.getItem('dashboard-lang') || 'ko';
@@ -371,31 +865,26 @@ async function initApp() {
         // Update static elements with data-i18n
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
-            if (TRANSLATIONS[lang][key]) {
+            if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
                 el.textContent = TRANSLATIONS[lang][key];
-            }
-        });
-
-        // Update elements with data-i18n-before
-        document.querySelectorAll('[data-i18n-before]').forEach(el => {
-            const key = el.getAttribute('data-i18n-before');
-            if (TRANSLATIONS[lang][key]) {
-                // Preserving child elements like counts, but updating the pseudo-label
-                // Actually easier to handle in CSS or with specific spans
-                // For total-count, it's a specific case
             }
         });
 
         // Update placeholders
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
             const key = el.getAttribute('data-i18n-placeholder');
-            if (TRANSLATIONS[lang][key]) {
+            if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
                 el.placeholder = TRANSLATIONS[lang][key];
             }
         });
 
         // Refresh UI components that use currentLang
         updateToggleBtnText();
+        if (allCases && allCases.length > 0) {
+            populateSecondaryFilters(allCases);
+            updateStatusFilters(allCases);
+        }
+        
         refreshVisualization();
     };
 
@@ -403,209 +892,43 @@ async function initApp() {
         langSelect.addEventListener('change', (e) => setLanguage(e.target.value));
     }
     setLanguage(currentLang);
+    loadAppVersion();
 
-    // Theme Selection Logic
-    const themeSelect = document.getElementById('theme-select');
-    const savedTheme = localStorage.getItem('dashboard-theme') || 'illustration';
-    
-    const applyTheme = (theme) => {
-        const themes = ['theme-professional', 'theme-pet', 'theme-illustration', 'theme-fashion', 'theme-ux', 'theme-model', 'theme-blue', 'theme-black', 'theme-orange', 'theme-green', 'theme-purple'];
-        themes.forEach(t => document.body.classList.remove(t));
-        if (theme !== 'none') {
-            document.body.classList.add(`theme-${theme}`);
-        }
-        localStorage.setItem('dashboard-theme', theme);
-        if (themeSelect) themeSelect.value = theme;
-    };
-
-    if (themeSelect) {
-        themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
-        applyTheme(savedTheme);
-    }
     
     
 
-    // Dataset Search Logic
-    const datasetSearchBtn = document.getElementById("dataset-search-btn");
-    const datasetSearchModal = document.getElementById("dataset-search-modal");
-    const executeDatasetSearchBtn = document.getElementById("execute-dataset-search");
-    const datasetQueryInput = document.getElementById("dataset-query-input");
-    const datasetSearchResults = document.getElementById("dataset-search-results");
-
-    if (datasetSearchBtn && datasetSearchModal) {
-        datasetSearchBtn.onclick = () => {
-            datasetSearchModal.style.display = "flex";
-            datasetQueryInput.focus();
-        };
-        
-        const performSearch = () => {
-            const query = datasetQueryInput.value.trim().toLowerCase();
-            if (!query) {
-                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터셋 이름을 입력해주세요.</p>";
-                return;
-            }
-            
-            if (!allCases || allCases.length === 0) {
-                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.</p>";
-                return;
-            }
-            
-            const filtered = allCases.filter(c => {
-                const targetData = (c.target_data || "").toLowerCase();
-                return targetData.includes(query);
-            });
-            
-            if (filtered.length === 0) {
-                datasetSearchResults.innerHTML = `<p class="empty-msg">"${query}"와(과) 관련된 소송 건을 찾을 수 없습니다.</p>`;
-                return;
-            }
-            
-            datasetSearchResults.innerHTML = "";
-            filtered.forEach(c => {
-                const item = document.createElement("div");
-                item.className = "modal-case-item";
-                item.innerHTML = `
-                    <h4>${c.case_name || "Untitled Case"}</h4>
-                    <div class="modal-case-meta">
-                        <span>📅 ${c.file_date || "Unknown"}</span>
-                        <span>📍 ${c.court || "Unknown"}</span>
-                        <span>📦 대상: ${c.target_data || "Unknown"}</span>
-                    </div>
-                `;
-                item.onclick = () => {
-                    datasetSearchModal.style.display = "none";
-                    showCaseDetail(c);
-                };
-                datasetSearchResults.appendChild(item);
-            });
-        };
-
-        executeDatasetSearchBtn.onclick = performSearch;
-        datasetQueryInput.onkeypress = (e) => { if (e.key === "Enter") performSearch(); };
-    }
 
     // Initial UI state
     updateToggleBtnText();
 
-    // Report Modal Logic
-    const reportMenuBtn = document.getElementById('report-menu-btn');
-    const reportModal = document.getElementById('report-modal');
-    const closeReportBtn = document.getElementById('close-report-btn');
-    const generateReportBtn = document.getElementById('generate-report-btn');
-    const downloadDocxBtn = document.getElementById('download-docx-btn');
-    const reportResultContainer = document.getElementById('report-result-container');
-
-    // Set default month to current
-    const monthInput = document.getElementById('report-month-input');
-    if (monthInput) {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        monthInput.value = `${year}-${month}`;
-    }
-
-    if (reportMenuBtn && reportModal && closeReportBtn) {
-        reportMenuBtn.onclick = () => {
-            const pw = prompt("이 메뉴는 접근이 제한되어 있습니다. 암호를 입력해주세요.");
-            if (pw !== "2848") {
-                if (pw !== null) alert("암호가 일치하지 않습니다.");
-                return;
-            }
-            reportModal.style.display = 'flex';
-            reportResultContainer.style.display = 'none';
-            downloadDocxBtn.style.display = 'none';
-        };
-        closeReportBtn.onclick = () => reportModal.style.display = 'none';
-        
-        generateReportBtn.onclick = async () => {
-            const type = document.getElementById('report-type-select').value;
-            const month = document.getElementById('report-month-input').value;
-            const fileName = document.getElementById('csv-select').value;
-            
-            generateReportBtn.innerHTML = '<span class="loader"></span> AI 분석 중...';
-            generateReportBtn.disabled = true;
-            
-            try {
-                const response = await fetch('/api/report/generate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ type, month, file_name: fileName })
-                });
-                
-                const result = await response.json();
-                
-                if (!response.ok) {
-                    const errorMsg = result.detail || "보고서 생성 실패";
-                    throw new Error(errorMsg);
-                }
-                
-                reportResultContainer.innerHTML = marked.parse(result.report);
-                reportResultContainer.style.display = 'block';
-                downloadDocxBtn.style.display = 'block';
-                
-                // Store report content for download
-                downloadDocxBtn.onclick = () => downloadReportAsDocx(result.report, `${month}_Litigation_Report`);
-                
-            } catch (err) {
-                console.error("Report Generation Error:", err);
-                alert(`⚠️ 오류 발생: ${err.message}\n\n도움말: 만약 API Key 관련 오류라면, README.md의 'Gemini AI 설정' 가이드를 참고하여 환경변수를 등록해 주세요.`);
-                reportResultContainer.innerHTML = `<div class="error-box"><h3>Report Generation Error</h3><p>${err.message}</p><p>도움말: 서버 실행 시 <code>GEMINI_API_KEY</code> 환경변수가 올바르게 설정되었는지 확인해 주세요.</p></div>`;
-                reportResultContainer.style.display = 'block';
-            } finally {
-                generateReportBtn.innerHTML = '🚀 보고서 생성 시작';
-                generateReportBtn.disabled = false;
-            }
-        };
-    }
-
-    // Documentation Modal Logic (User Guide & API Manual)
-    const helpBtn = document.getElementById('help-btn');
-    const apiBtn = document.getElementById('api-guide-btn');
+    // Report modal handlers already attached in DOMContentLoaded
+    
     const helpModal = document.getElementById('help-modal');
     const closeHelpBtn = document.getElementById('close-help-btn');
-    const helpContentPlaceholder = document.getElementById('help-content-placeholder');
-    const modalTitle = helpModal ? helpModal.querySelector('h2') : null;
-    
-    async function openDocModal(type) {
-        const lang = localStorage.getItem('dashboard-lang') || 'ko';
-        if (helpModal) helpModal.style.display = 'flex';
-        if (helpContentPlaceholder) {
-            helpContentPlaceholder.innerHTML = '<p><span class="loader"></span> Loading documentation...</p>';
-            try {
-                let filePath = type === 'api' ? '/doc/api_guide.md' : '/doc/user_guide.md';
-                if (lang === 'en') {
-                    filePath = filePath.replace('.md', '_en.md');
-                }
 
-                if (modalTitle) {
-                    if (type === 'api') {
-                        modalTitle.innerText = TRANSLATIONS[lang].btn_api_manual;
-                    } else {
-                        modalTitle.innerText = TRANSLATIONS[lang].btn_user_guide;
-                    }
+    if (helpModal && closeHelpBtn) {
+        closeHelpBtn.onclick = () => {
+            const dontShowCheckbox = document.getElementById('dont-show-guide');
+            if (dontShowCheckbox) {
+                if (dontShowCheckbox.checked) {
+                    localStorage.setItem('hide-user-guide', 'true');
+                } else {
+                    localStorage.removeItem('hide-user-guide');
                 }
-                
-                const response = await fetch(filePath);
-                if (!response.ok) throw new Error("Documentation file not found.");
-                let markdown = await response.text();
-                
-                // Add a link to Swagger if it's the API manual
-                if (type === 'api') {
-                    const tipTitle = lang === 'ko' ? '대화형 Swagger UI' : 'Interactive Swagger UI';
-                    const tipText = lang === 'ko' ? '모든 API를 직접 테스트해 볼 수 있습니다' : 'You can test all APIs directly';
-                    markdown = `> [!TIP]\n> **${tipTitle}**: ${tipText} [${window.location.origin}/docs](${window.location.origin}/docs)\n\n` + markdown;
-                }
-                
-                helpContentPlaceholder.innerHTML = marked.parse(markdown);
-            } catch (err) {
-                helpContentPlaceholder.innerHTML = `<p class="error-msg">Failed to load document: ${err.message}</p>`;
             }
-        }
+            helpModal.style.display = 'none';
+        };
     }
 
-    if (helpBtn) helpBtn.onclick = () => openDocModal('user');
-    if (apiBtn) apiBtn.onclick = () => openDocModal('api');
-    if (closeHelpBtn) closeHelpBtn.onclick = () => helpModal.style.display = 'none';
+    // Auto-show User Guide on first visit
+    function initUserGuideAutoShow() {
+        const hideGuide = localStorage.getItem('hide-user-guide');
+        if (!hideGuide) {
+            // Small delay to ensure everything is ready
+            setTimeout(() => openDocModal('user'), 1000);
+        }
+    }
+    initUserGuideAutoShow();
 
     // Consolidated Modal Background Click Handler
     window.addEventListener('click', (e) => {
@@ -614,54 +937,69 @@ async function initApp() {
         }
     });
 
-    // Statistics Page Logic
-    const statsMenuBtn = document.getElementById('stats-menu-btn');
-    const statsContainer = document.getElementById('stats-container');
-    const statsCloseBtn = document.getElementById('stats-close-btn');
-    const mapViewport = document.getElementById('map-viewport');
-    const sidebar = document.querySelector('.sidebar');
-    const statusDisplay = document.getElementById('status-display');
+// Case Detail View Back Button - Moved to top of DOMContentLoaded
+}
 
-    if (statsMenuBtn && statsContainer && statsCloseBtn) {
-        statsMenuBtn.onclick = async () => {
-            // Hide Map & Sidebar, Show Stats
-            mapViewport.style.display = 'none';
-            sidebar.style.display = 'none';
-            statusDisplay.style.display = 'none';
-            if (document.querySelector('.world-summary-container')) {
-                document.querySelector('.world-summary-container').style.display = 'none';
+async function loadAppVersion() {
+    const logoLink = document.getElementById('logo-link');
+    if (!logoLink) return;
+
+    try {
+        const response = await fetch('/api/version');
+        if (!response.ok) throw new Error("Version fetch failed");
+        const data = await response.json();
+        logoLink.title = `Version: ${data.version}\nCommit: ${data.commit}`;
+    } catch (err) {
+        console.warn("Could not load app version:", err);
+    }
+}
+
+async function openDocModal(type) {
+    const helpModal = document.getElementById('help-modal');
+    const helpContentPlaceholder = document.getElementById('help-content-placeholder');
+    const modalTitle = helpModal ? helpModal.querySelector('h2') : null;
+    const dontShowCheckbox = document.getElementById('dont-show-guide');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
+    if (helpModal) helpModal.style.display = 'flex';
+    
+    // Sync checkbox with localStorage
+    if (dontShowCheckbox) {
+        dontShowCheckbox.checked = localStorage.getItem('hide-user-guide') === 'true';
+    }
+
+    if (helpContentPlaceholder) {
+        helpContentPlaceholder.innerHTML = '<p><span class="loader"></span> Loading documentation...</p>';
+        try {
+            let filePath = type === 'api' ? '/doc/api_guide.md' : '/doc/user_guide.md';
+            if (lang === 'en') {
+                filePath = filePath.replace('.md', '_en.md');
             }
-            statsContainer.style.display = 'block';
+
+            if (modalTitle) {
+                if (type === 'api') {
+                    modalTitle.innerText = TRANSLATIONS[lang].btn_api_manual;
+                } else {
+                    modalTitle.innerText = TRANSLATIONS[lang].btn_user_guide;
+                }
+            }
             
-            await loadStatistics();
-        };
-        
-        statsCloseBtn.onclick = () => {
-            ensureMapView();
-            refreshVisualization();
-        };
-    }
-
-    // Case Detail View Back Button
-    const detailBackBtn = document.getElementById('detail-back-btn');
-    const caseDetailView = document.getElementById('case-detail-view');
-    const summaryContainer = document.getElementById('map-summary-container');
-
-    if (detailBackBtn && caseDetailView && mapViewport) {
-        detailBackBtn.onclick = () => {
-            caseDetailView.style.display = 'none';
-            mapViewport.style.display = 'block';
-            statusDisplay.style.display = 'block';
-            if (summaryContainer && summaryContainer.getAttribute('data-visible') === 'true') {
-                summaryContainer.style.display = 'block';
+            const response = await fetch(filePath);
+            if (!response.ok) throw new Error("Documentation file not found.");
+            let markdown = await response.text();
+            
+            // Add a link to Swagger if it's the API manual
+            if (type === 'api') {
+                const tipTitle = lang === 'ko' ? '대화형 Swagger UI' : 'Interactive Swagger UI';
+                const tipText = lang === 'ko' ? '모든 API를 직접 테스트해 볼 수 있습니다' : 'You can test all APIs directly';
+                markdown = `> [!TIP]\n> **${tipTitle}**: ${tipText} [${window.location.origin}/docs](${window.location.origin}/docs)\n\n` + markdown;
             }
-            // Clear selection highlight in sidebar
-            document.querySelectorAll('.case-item').forEach(el => el.classList.remove('selected'));
-        };
+            
+            helpContentPlaceholder.innerHTML = marked.parse(markdown);
+        } catch (err) {
+            helpContentPlaceholder.innerHTML = `<p class="error-msg">Failed to load document: ${err.message}</p>`;
+        }
     }
-
-    // Attempt an initial visualize if values are set
-
 }
 
 async function downloadReportAsDocx(content, title) {
@@ -702,6 +1040,9 @@ async function loadStatistics() {
         renderStatsCard('stats-by-decision', stats.decision);
         renderStatsCard('stats-by-data', stats.target_data);
         
+        // Use the globally available allCases for trend calculation
+        renderTrendStats(allCases);
+        
     } catch (err) {
         console.error(err);
     }
@@ -713,6 +1054,8 @@ function renderStatsCard(containerId, statsObj) {
     const container = card.querySelector('.stats-content');
     const header = card.querySelector('h3');
     if (!container || !header) return;
+    
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
     
     const data = statsObj.data || {};
     const total = statsObj.total || 0;
@@ -728,22 +1071,20 @@ function renderStatsCard(containerId, statsObj) {
     };
     const type = typeMap[containerId];
 
-    // Update Header with counts (e.g., 1. By Claim (청구 내용): 137건 (카테고리 개수: 8개))
-    const currentTitle = header.textContent;
-    const baseTitle = currentTitle.includes(':') ? currentTitle.split(':')[0] : currentTitle;
-    header.textContent = `${baseTitle}: ${total}건 (카테고리 개수: ${categoryCount}개)`;
+    // Update Header with counts
+    const baseTitle = TRANSLATIONS[lang][`title_${type}`] || containerId;
+    header.textContent = `${baseTitle}: ${total}${TRANSLATIONS[lang].count_unit} (${TRANSLATIONS[lang].category_count}: ${categoryCount}${TRANSLATIONS[lang].count_suffix})`;
     
     if (!data || categoryCount === 0) {
-        container.innerHTML = '<p class="empty-msg">No data available</p>';
+        container.innerHTML = `<p class="empty-msg">${TRANSLATIONS[lang].no_results}</p>`;
         return;
     }
     
     const max = Math.max(...Object.values(data));
-    let html = '<table class="stats-table"><thead><tr><th>Item</th><th>Count</th></tr></thead><tbody>';
+    let html = `<table class="stats-table"><thead><tr><th>${TRANSLATIONS[lang].item}</th><th>${TRANSLATIONS[lang].count}</th></tr></thead><tbody>`;
     
     for (const [key, val] of Object.entries(data)) {
         const percentage = (val / max) * 100;
-        // Escape the key string for use in onclick
         const escapedKey = key.replace(/'/g, "\\'");
         html += `
             <tr>
@@ -801,9 +1142,7 @@ function showCategoryCases(type, itemName) {
 
         if (type === 'defendant') {
             const val = (c.defendant || "").toLowerCase();
-            if (itemName === '기타') return false; // Hard to filter '기타' without the full top list
-            // Simple check: does the defendant column contain the item name?
-            // (Handling "et al" removal is implicit if the item name is clean)
+            if (itemName === '기타') return false; 
             return val.includes(itemName.toLowerCase());
         }
 
@@ -859,22 +1198,26 @@ function showCategoryCases(type, itemName) {
 function updateToggleBtnText() {
     const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
     const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => {
-        const text = cb.nextElementSibling.textContent;
+        const span = cb.nextElementSibling;
+        const text = span ? span.textContent : "";
         return text.split('(')[0].trim();
     });
 
     const btn = document.getElementById('status-toggle-btn');
+    const modalBtn = document.getElementById('status-toggle-btn-modal');
     const lang = localStorage.getItem('dashboard-lang') || 'ko';
     
+    let textContent = "";
     if (selected.length === 0) {
-        btn.textContent = lang === 'ko' ? "진행상태: 선택 없음" : "Status: None selected";
+        textContent = TRANSLATIONS[lang].status_none_selected;
     } else if (selected.length === checkboxes.length) {
-        btn.textContent = TRANSLATIONS[lang].status_all;
+        textContent = TRANSLATIONS[lang].status_all;
     } else {
-        const text = lang === 'ko' ? `진행상태: ${selected[0]}${selected.length > 1 ? ' 외 ' + (selected.length - 1) : ''}` 
-                                  : `Status: ${selected[0]}${selected.length > 1 ? ' & ' + (selected.length - 1) + ' more' : ''}`;
-        btn.textContent = text;
+        textContent = TRANSLATIONS[lang].status_selected_label.replace('{count}', selected.length).replace('{first}', selected[0]);
     }
+
+    if (btn) btn.textContent = textContent;
+    if (modalBtn) modalBtn.textContent = textContent;
 }
 
 async function populateFileList() {
@@ -885,16 +1228,20 @@ async function populateFileList() {
         const select = document.getElementById('csv-select');
         
         if (files.length > 0) {
-            select.innerHTML = ""; // 기존의 "Select Dataset..." 안내 문구 제거
+            // Sort files descending just in case the API didn't
+            files.sort((a, b) => b.localeCompare(a));
+
+            select.innerHTML = ""; 
             files.forEach((file, index) => {
                 const option = document.createElement('option');
                 option.value = file;
                 option.textContent = file;
-                if (index === 0) option.selected = true; // 최신 파일을 기본 선택
+                if (index === 0) option.selected = true; 
                 select.appendChild(option);
             });
-            // Ensure the value is set to the first file
+            // Force the select value to the first file
             select.value = files[0];
+            console.log("Default dataset selected:", files[0]);
         } else {
             console.warn("No CSV files found in /api/files");
         }
@@ -909,8 +1256,9 @@ async function handleVisualize() {
     const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
     const selectedStatuses = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
     
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
     if (selectedStatuses.length === 0) {
-        alert("적어도 하나의 진행상태를 선택해주세요.");
+        alert(TRANSLATIONS[lang].alert_select_status);
         return;
     }
 
@@ -918,8 +1266,7 @@ async function handleVisualize() {
     
     const btn = document.getElementById('visualize-btn');
     const originalText = btn.textContent;
-    const lang = localStorage.getItem('dashboard-lang') || 'ko';
-    btn.innerHTML = `<span class="loader"></span> ${lang === 'ko' ? '갱신 중...' : 'Updating...'}`;
+    btn.innerHTML = `<span class="loader"></span> ${TRANSLATIONS[lang].updating}`;
     btn.disabled = true;
 
     try {
@@ -932,10 +1279,17 @@ async function handleVisualize() {
         const result = await response.json();
         allCases = result.data || [];
         
+        // POPULATE DYNAMIC FILTERS (Defendant, Target Data)
+        populateSecondaryFilters(allCases);
+
         updateVisualization(allCases, selectedStatuses);
+
+        // Close the modal if it was opened from the Load Dataset popup
+        const datasetLoadModal = document.getElementById('dataset-load-modal');
+        if (datasetLoadModal) datasetLoadModal.style.display = 'none';
     } catch (err) {
         console.error("Error fetching case data:", err);
-        alert("Failed to load data: " + err.message);
+        alert(TRANSLATIONS[lang].error_fetch_data + ": " + err.message);
     } finally {
         btn.textContent = originalText;
         btn.disabled = false;
@@ -956,11 +1310,37 @@ function updateVisualization(cases, selectedStatuses) {
     // Update the dropdown counts based on the current region view
     updateStatusFilterCounts(cases, countryType);
 
-    const filtered = cases.filter(c => {
+    const defSelect = document.getElementById('defendant-select');
+    const targetSelect = document.getElementById('target-data-select');
+    const chipContainer = document.getElementById('user-tools-status-chips');
+    
+    const selectedDef = defSelect ? defSelect.value : 'all';
+    const selectedTarget = targetSelect ? targetSelect.value : 'all';
+    const selectedChips = chipContainer ? Array.from(chipContainer.querySelectorAll('.status-chip.active')).map(c => c.getAttribute('data-value')) : ['all'];
 
+    const filtered = cases.filter(c => {
         if (!c.status) return false;
         const key = getStatusKey(c.status);
-        return selectedStatuses.includes(key);
+        
+        // 1. Status Filter (Combined: Header checkboxes OR User Tools chips)
+        // If 'all' is selected in chips, we rely on header checkboxes. 
+        // If specific chips are selected, they must match.
+        const statusMatch = selectedChips.includes('all') ? selectedStatuses.includes(key) : selectedChips.includes(key);
+        if (!statusMatch) return false;
+
+        // 2. Defendant Filter
+        if (selectedDef !== 'all') {
+            if (!c.defendant || !c.defendant.includes(selectedDef)) return false;
+        }
+
+        // 3. Target Data Filter
+        if (selectedTarget !== 'all') {
+            const keywords = CATEGORY_KEYWORDS.target_data[selectedTarget] || [];
+            const txt = (c.target_data || "").toLowerCase();
+            if (!keywords.some(kw => txt.includes(kw))) return false;
+        }
+
+        return true;
     });
 
 
@@ -988,10 +1368,20 @@ function updateVisualization(cases, selectedStatuses) {
     if (query) {
         displaySet = displaySet.filter(c => {
             const name = (c.case_name || '').toLowerCase();
+            const caseNo = (c.case_no || '').toLowerCase();
             const court = (c.court || '').toLowerCase();
             const status = (c.status || '').toLowerCase();
             const country = (c.country || '').toLowerCase();
-            return name.includes(query) || court.includes(query) || status.includes(query) || country.includes(query);
+            const plaintiff = (c.plaintiff || '').toLowerCase();
+            const defendant = (c.defendant || '').toLowerCase();
+            
+            return name.includes(query) || 
+                   caseNo.includes(query) || 
+                   court.includes(query) || 
+                   status.includes(query) || 
+                   country.includes(query) ||
+                   plaintiff.includes(query) ||
+                   defendant.includes(query);
         });
     }
 
@@ -1019,6 +1409,7 @@ function renderSidebar(cases, customTitle) {
     const title = document.getElementById('list-title');
     const searchInput = document.getElementById('case-search');
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
     
     if (!list) return;
     
@@ -1030,13 +1421,16 @@ function renderSidebar(cases, customTitle) {
         if (customTitle) {
             title.innerHTML = customTitle;
         } else if (!title.innerHTML.includes('btn-reset-sidebar')) {
-            // Only update with generic count if not currently filtered by location/status
-            title.textContent = `Case Details (${displayCases.length})`;
+            const baseTitle = TRANSLATIONS[lang].case_details_title || 'Case Details';
+            title.textContent = `${baseTitle} (${displayCases.length})`;
         }
     }
 
     if (displayCases.length === 0) {
-        list.innerHTML = `<p class="empty-msg">${query ? 'No cases found for "' + query + '"' : 'No cases match the selected filters.'}</p>`;
+        let msg = query 
+            ? (TRANSLATIONS[lang].empty_msg_no_query || 'No cases found for "{query}".').replace('{query}', query)
+            : (TRANSLATIONS[lang].empty_msg_no_search || 'No cases match the selected filters.');
+        list.innerHTML = `<p class="empty-msg">${msg}</p>`;
         return;
     }
 
@@ -1051,9 +1445,9 @@ function renderSidebar(cases, customTitle) {
         item.innerHTML = `
             <div class="case-title">${icon} ${c.case_name || 'Untitled Case'}</div>
             <div class="case-meta">
-                <span class="meta-icon">📍</span> ${c.court || 'Unknown Court'}
+                <span class="meta-icon">📍</span> ${c.court || TRANSLATIONS[lang].unknown_court}
                 <span class="meta-sep">|</span>
-                <span class="meta-status">${c.status || 'Status N/A'}</span>
+                <span class="meta-status">${c.status || TRANSLATIONS[lang].status_na}</span>
             </div>
         `;
         item.onclick = () => showCaseDetail(c);
@@ -1117,31 +1511,32 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
     // Render Status-wise Badges in Sidebar
     if (badgeContainer && currentCases) {
         badgeContainer.innerHTML = '';
+        const lang = localStorage.getItem('dashboard-lang') || 'ko';
         
         // Count specific statuses found in the data
         const counts = {};
         currentCases.forEach(c => {
             const s = c.status || 'Unknown';
             let group = '기타';
-            if (s.includes('준비')) group = '준비 중';
-            else if (s.includes('항소')) group = '항소 제기됨';
-            else if (s.includes('제기') || s.includes('시작')) group = '소 제기됨';
-            else if (s.includes('1심')) group = '1심 진행중';
-            else if (s.includes('2심')) group = '2심 진행중';
-            else if (s.includes('판결')) group = '판결 선고';
-            else if (s.includes('종')) group = '사건 종결';
+            if (s.includes('준비')) group = 'st_ready';
+            else if (s.includes('항소')) group = 'st_appeal';
+            else if (s.includes('제기') || s.includes('시작')) group = 'st_started';
+            else if (s.includes('1심')) group = 'st_first';
+            else if (s.includes('2심')) group = 'st_second';
+            else if (s.includes('판결')) group = 'st_judgment';
+            else if (s.includes('종')) group = 'st_closed';
             
             counts[group] = (counts[group] || 0) + 1;
         });
 
         const labelToKey = {
-            '준비 중': 'ready',
-            '소 제기됨': 'started',
-            '1심 진행중': 'first',
-            '2심 진행중': 'second',
-            '판결 선고': 'judgment',
-            '항소 제기됨': 'appeal',
-            '사건 종결': 'closed'
+            'st_ready': 'ready',
+            'st_started': 'started',
+            'st_first': 'first',
+            'st_second': 'second',
+            'st_judgment': 'judgment',
+            'st_appeal': 'appeal',
+            'st_closed': 'closed'
         };
 
         const displayOrder = ['준비 중', '소 제기됨', '1심 진행중', '2심 진행중', '판결 선고', '항소 제기됨', '사건 종결'];
@@ -1471,7 +1866,10 @@ function ensureMapView() {
     const caseDetailView = document.getElementById('case-detail-view');
     const summaryContainer = document.getElementById('map-summary-container');
 
+    const userToolsView = document.getElementById('user-tools-view');
+
     if (statsContainer) statsContainer.style.display = 'none';
+    if (userToolsView) userToolsView.style.display = 'none';
     if (mapViewport) mapViewport.style.display = 'block';
     if (sidebar) sidebar.style.display = 'flex';
     if (statusDisplay) statusDisplay.style.display = 'block';
@@ -2167,14 +2565,278 @@ function updateStatusFilterCounts(cases, countryType) {
         { key: 'closed', label: '사건 종결', meta: 'Closed' }
     ];
 
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
     items.forEach(item => {
         const checkbox = dropdown.querySelector(`input[value="${item.key}"]`);
         if (checkbox) {
             const span = checkbox.nextElementSibling;
             if (span) {
                 const count = counts[item.key] || 0;
-                span.textContent = `${item.label} (${count}) (${item.meta})`;
+                const localizedLabel = TRANSLATIONS[lang][`st_${item.key}`] || item.label;
+                span.textContent = `${localizedLabel} (${count})`;
             }
         }
     });
+
+    // Update User Tools Status Chips
+    const statusChipsContainer = document.getElementById('user-tools-status-chips');
+    if (statusChipsContainer) {
+        statusChipsContainer.innerHTML = "";
+        
+        // Add "All" chip
+        const allChip = document.createElement('div');
+        allChip.className = 'status-chip active';
+        allChip.setAttribute('data-value', 'all');
+        allChip.textContent = `${TRANSLATIONS[lang].status_all || '전체'}`;
+        allChip.onclick = () => {
+            statusChipsContainer.querySelectorAll('.status-chip').forEach(c => c.classList.remove('active'));
+            allChip.classList.add('active');
+        };
+        statusChipsContainer.appendChild(allChip);
+
+        items.forEach(item => {
+            const count = counts[item.key] || 0;
+            const localizedLabel = TRANSLATIONS[lang][`st_${item.key}`] || item.label;
+            const chip = document.createElement('div');
+            chip.className = 'status-chip';
+            chip.setAttribute('data-value', item.key);
+            chip.textContent = `${localizedLabel} (${count})`;
+            chip.onclick = () => {
+                allChip.classList.remove('active');
+                chip.classList.toggle('active');
+                // If no chips active, select All
+                if (statusChipsContainer.querySelectorAll('.status-chip.active').length === 0) {
+                    allChip.classList.add('active');
+                }
+            };
+            statusChipsContainer.appendChild(chip);
+        });
+    }
+}
+
+
+/**
+ * Populates Defendant and Target Data filter dropdowns based on current dataset.
+ */
+function populateSecondaryFilters(cases) {
+    const defSelect = document.getElementById('defendant-select');
+    const targetSelect = document.getElementById('target-data-select');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+    
+    if (defSelect) {
+        const defs = {};
+        cases.forEach(c => {
+            if (c.defendant) {
+                const d = c.defendant.split(/[;,]/)[0].trim(); 
+                defs[d] = (defs[d] || 0) + 1;
+            }
+        });
+        
+        const sortedDefs = Object.entries(defs).sort((a,b) => b[1] - a[1]).slice(0, 30);
+        
+        const currentVal = defSelect.value;
+        defSelect.innerHTML = `<option value="all">${TRANSLATIONS[lang].defendant_all}</option>`;
+        sortedDefs.forEach(([name, count]) => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = `${name} (${count})`;
+            defSelect.appendChild(opt);
+        });
+        if (Array.from(defSelect.options).some(o => o.value === currentVal)) {
+            defSelect.value = currentVal;
+        }
+    }
+    
+    if (targetSelect) {
+        const currentVal = targetSelect.value;
+        targetSelect.innerHTML = `<option value="all">${TRANSLATIONS[lang].target_all}</option>`;
+        Object.keys(CATEGORY_KEYWORDS.target_data).forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            targetSelect.appendChild(opt);
+        });
+        if (Array.from(targetSelect.options).some(o => o.value === currentVal)) {
+            targetSelect.value = currentVal;
+        }
+    }
+}
+
+/**
+ * Renders chronological litigation trend in statistics view.
+ */
+function renderTrendStats(cases) {
+    const card = document.getElementById('stats-by-trend');
+    if (!card) return;
+    const container = card.querySelector('.stats-content');
+    if (!container) return;
+    
+    const trend = {};
+    cases.forEach(c => {
+        const dateStr = c.filing_date || c.date_filed || '';
+        const match = dateStr.match(/^(\d{4})-(\d{2})/);
+        if (match) {
+            const key = `${match[1]}-${match[2]}`;
+            trend[key] = (trend[key] || 0) + 1;
+        }
+    });
+    
+    const sortedKeys = Object.keys(trend).sort();
+    if (sortedKeys.length === 0) {
+        container.innerHTML = '<p class="empty-msg">날짜 데이터가 부족하여 추이를 표시할 수 없습니다.</p>';
+        return;
+    }
+    
+    const max = Math.max(...Object.values(trend));
+    
+    let html = '<div class="trend-chart">';
+    sortedKeys.forEach(key => {
+        const count = trend[key];
+        const pct = Math.max((count / max) * 100, 5); 
+        html += `
+            <div class="trend-item">
+                <div class="trend-bar-wrapper">
+                    <div class="trend-bar" style="height: ${pct}%" title="${key}: ${count} cases">
+                        <span class="trend-val">${count}</span>
+                    </div>
+                </div>
+                <div class="trend-label">${key.split('-')[1]}<br><small>${key.split('-')[0]}</small></div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+/**
+ * Renders case list results within the User Tools view instead of a modal.
+ */
+// Pagination State for User Tools
+let userToolsCurrentData = [];
+let userToolsCurrentPage = 1;
+let userToolsPageSize = 15;
+let userToolsCurrentTitle = "";
+
+document.addEventListener('DOMContentLoaded', () => {
+    const pageSizeSelect = document.getElementById('user-tools-page-size');
+    if (pageSizeSelect) {
+        pageSizeSelect.addEventListener('change', (e) => {
+            userToolsPageSize = parseInt(e.target.value);
+            userToolsCurrentPage = 1;
+            renderUserToolsResults(userToolsCurrentData, userToolsCurrentTitle);
+        });
+    }
+});
+
+function renderUserToolsResults(cases, title) {
+    const resultsArea = document.getElementById('user-tools-results-area');
+    const settingsArea = document.getElementById('user-tools-settings-area');
+    const listContainer = document.getElementById('user-tools-results-list');
+    const titleEl = document.getElementById('user-tools-results-title');
+    const paginationContainer = document.getElementById('user-tools-pagination');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
+    if (!resultsArea || !settingsArea || !listContainer) return;
+
+    // Save state for pagination
+    userToolsCurrentData = cases;
+    userToolsCurrentTitle = title;
+
+    const resultsLabel = TRANSLATIONS[lang].results_title || "Results";
+    titleEl.textContent = `${title} - ${resultsLabel} (${cases.length})`;
+    listContainer.innerHTML = "";
+    if (paginationContainer) paginationContainer.innerHTML = "";
+    
+    settingsArea.style.display = 'none';
+    resultsArea.style.display = 'block';
+
+    if (cases.length === 0) {
+        const noRes = TRANSLATIONS[lang].no_results || "No results found.";
+        listContainer.innerHTML = `<p class="empty-msg">${noRes}</p>`;
+        return;
+    }
+
+    // Pagination Logic
+    const totalPages = Math.ceil(cases.length / userToolsPageSize);
+    if (userToolsCurrentPage > totalPages) userToolsCurrentPage = totalPages;
+    if (userToolsCurrentPage < 1) userToolsCurrentPage = 1;
+
+    const start = (userToolsCurrentPage - 1) * userToolsPageSize;
+    const end = start + userToolsPageSize;
+    const paginatedCases = cases.slice(start, end);
+
+    const table = document.createElement('table');
+    table.className = 'user-tools-table';
+    
+    // Header
+    const thead = document.createElement('thead');
+    thead.innerHTML = `
+        <tr>
+            <th>${lang === 'ko' ? '사건명' : 'Case Name'}</th>
+            <th>${lang === 'ko' ? '피고' : 'Defendant'}</th>
+            <th>${lang === 'ko' ? '대상 데이터' : 'Target Data'}</th>
+            <th>${lang === 'ko' ? '제기일' : 'Filed Date'}</th>
+            <th>${lang === 'ko' ? '진행상태' : 'Status'}</th>
+        </tr>
+    `;
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    paginatedCases.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.onclick = () => showCaseDetail(c);
+        
+        const icon = typeof getCaseIcon === 'function' ? getCaseIcon(c) : '📄';
+        
+        tr.innerHTML = `
+            <td class="col-name">
+                <div class="case-name-wrapper">
+                    <span class="case-icon">${icon}</span>
+                    <span class="case-title">${c.case_name || 'N/A'}</span>
+                </div>
+            </td>
+            <td class="col-defendant">${c.defendant || 'N/A'}</td>
+            <td class="col-target">${c.target_data || 'N/A'}</td>
+            <td class="col-date">${c.file_date || 'N/A'}</td>
+            <td class="col-status"><span class="status-badge small">${c.status || 'N/A'}</span></td>
+        `;
+        tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    listContainer.appendChild(table);
+
+    // Render Pagination Controls
+    if (totalPages > 1 && paginationContainer) {
+        const createBtn = (text, page, isActive = false) => {
+            const btn = document.createElement('button');
+            btn.className = isActive ? 'btn-primary' : 'btn-secondary';
+            btn.textContent = text;
+            btn.style.minWidth = '40px';
+            btn.onclick = () => {
+                userToolsCurrentPage = page;
+                renderUserToolsResults(cases, title);
+                resultsArea.scrollIntoView({ behavior: 'smooth' });
+            };
+            return btn;
+        };
+
+        // Prev
+        if (userToolsCurrentPage > 1) {
+            paginationContainer.appendChild(createBtn('←', userToolsCurrentPage - 1));
+        }
+
+        // Page Numbers (Show max 5)
+        let startPage = Math.max(1, userToolsCurrentPage - 2);
+        let endPage = Math.min(totalPages, startPage + 4);
+        if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
+
+        for (let i = startPage; i <= endPage; i++) {
+            paginationContainer.appendChild(createBtn(i, i, i === userToolsCurrentPage));
+        }
+
+        // Next
+        if (userToolsCurrentPage < totalPages) {
+            paginationContainer.appendChild(createBtn('→', userToolsCurrentPage + 1));
+        }
+    }
 }

@@ -14,6 +14,7 @@ from io import BytesIO
 from fastapi.responses import StreamingResponse
 import json
 import datetime
+import subprocess
 
 # 로깅 설정: 시간 정보를 포함하도록 포맷 지정
 LOG_FORMAT = '%(asctime)s %(levelname)s: %(message)s'
@@ -98,6 +99,20 @@ def get_cases(file_name: Optional[str] = Query(None, description="Name of the CS
                 return {"source": "csv", "file": file_name, "count": len(data), "data": data}
             except Exception as e:
                 raise HTTPException(status_code=500, detail=f"Error processing CSV: {str(e)}")
+
+@app.get("/api/version")
+def get_version():
+    """
+    Returns the current application version based on git tags and commit hash.
+    """
+    try:
+        # describe --tags --always gives the most recent tag + commits since tag + short hash
+        version = subprocess.check_output(["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+        commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+        return {"version": version, "commit": commit}
+    except Exception as e:
+        logger.error(f"Error getting git version: {str(e)}")
+        return {"version": "v1.0.0", "commit": "unknown"}
         else:
             raise HTTPException(status_code=404, detail=f"File {file_name} not found in ./data/")
     

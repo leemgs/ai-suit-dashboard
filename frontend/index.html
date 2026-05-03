@@ -18,7 +18,7 @@
                 <option value="en">EN</option>
             </select>
         </div>
-        <div class="logo"><a href="/">AI-Litigation <span>Dashboard</span></a></div>
+        <div class="logo"><a href="/" id="logo-link"><span data-i18n="logo_ai">AI</span>-Litigation <span data-i18n="logo_dashboard">Dashboard</span></a></div>
         <button id="mobile-menu-toggle" class="mobile-menu-toggle">
             <span class="menu-icon">☰</span>
             <span data-i18n="nav_menu_label">MENU</span>
@@ -26,53 +26,35 @@
         <div class="header-right-meta">
         </div>
         <div class="controls">
+            <!-- Left Controls: Core Analysis -->
             <div class="control-group">
-                <label for="csv-select" data-i18n="nav_dataset_label">DATASET</label>
-                <select id="csv-select">
-                    <option value="" data-i18n="select_dataset">Select Dataset...</option>
-                </select>
+                <label data-i18n="nav_dataset_label">LOAD DATA</label>
+                <button id="open-dataset-modal-btn" class="visualize-btn" data-i18n="btn_load_dataset">📁 데이터셋 불러오기</button>
             </div>
             <div class="control-group">
-                <label for="country-select" data-i18n="nav_region_label">REGION</label>
-                <select id="country-select">
-                    <option value="US" selected data-i18n="region_us">국가: US (미국)</option>
-                    <option value="WORLD" data-i18n="region_world">국가: 전세계 (Global)</option>
-                </select>
-            </div>
-            <div class="control-group status-filter-container">
-                <label data-i18n="nav_status_label">STATUS</label>
-                <button type="button" id="status-toggle-btn" class="status-toggle-btn" data-i18n="status_all">진행상태: 전체</button>
-                <div id="status-dropdown" class="status-dropdown">
-                    <label><input type="checkbox" value="ready" checked> <span data-i18n="st_ready">준비 중 (Ready)</span></label>
-                    <label><input type="checkbox" value="started" checked> <span data-i18n="st_started">소 제기됨 (Started)</span></label>
-                    <label><input type="checkbox" value="first" checked> <span data-i18n="st_first">1심 진행중 (1st Instance)</span></label>
-                    <label><input type="checkbox" value="second" checked> <span data-i18n="st_second">2심 진행중 (2nd Instance)</span></label>
-                    <label><input type="checkbox" value="judgment" checked> <span data-i18n="st_judgment">판결 선고 (Decision)</span></label>
-                    <label><input type="checkbox" value="appeal" checked> <span data-i18n="st_appeal">항소 제기됨 (Appeal)</span></label>
-                    <label><input type="checkbox" value="closed" checked> <span data-i18n="st_closed">사건 종결 (Closed)</span></label>
-                </div>
-
-
+                <label data-i18n="nav_user_tools_label">USER TOOLS</label>
+                <button id="open-search-tools-btn" class="visualize-btn" style="background: #2563eb; color: white; border: none; font-weight: bold;" data-i18n="btn_user_tools">🔍 사용자 도구</button>
             </div>
             <div class="control-group">
-                <label data-i18n="nav_update_label">UPDATE</label>
-                <button id="visualize-btn" class="visualize-btn" data-i18n="btn_update_map">Update Map</button>
-            </div>
-            <div class="control-group">
-                <label data-i18n="nav_report_label">REPORT</label>
-                <button id="report-menu-btn" class="help-btn" data-i18n="btn_monthly_report">월간 보고서 생성</button>
+                <label data-i18n="nav_dataset_search_label">DATASET SEARCH</label>
+                <button id="header-dataset-search-btn" class="visualize-btn" style="background: #2563eb;" data-i18n="btn_dataset_search">데이터셋 소송 조회</button>
             </div>
             <div class="control-group">
                 <label data-i18n="nav_stats_label">STATISTICS</label>
                 <button id="stats-menu-btn" class="visualize-btn" data-i18n="btn_stats">통계</button>
             </div>
             <div class="control-group">
-                <label data-i18n="nav_dataset_search_label">DATASET</label>
-                <button id="dataset-search-btn" class="visualize-btn" data-i18n="btn_dataset_search">데이터셋 소송 조회</button>
-            </div>
-            <div class="control-group">
                 <label data-i18n="nav_relation_label">RELATION</label>
                 <button id="lineage-btn" class="visualize-btn" onclick="window.open('lineage.html', '_blank')" data-i18n="btn_lineage">Lineage</button>
+            </div>
+
+            <!-- Spacer to push next items to the right -->
+            <div class="header-spacer" style="flex-grow: 1;"></div>
+
+            <!-- Right Controls: Support & Settings -->
+            <div class="control-group">
+                <label data-i18n="nav_report_label">REPORT</label>
+                <button id="report-menu-btn" class="help-btn" data-i18n="btn_monthly_report">월간 보고서 생성</button>
             </div>
             <div class="control-group">
                 <label data-i18n="nav_api_label">API</label>
@@ -83,7 +65,7 @@
                 <button id="help-btn" class="help-btn" data-i18n="btn_user_guide">User Guide</button>
             </div>
             <div class="control-group theme-control">
-                <label for="theme-select">THEME</label>
+                <label for="theme-select" data-i18n="theme_label">Style:</label>
                 <select id="theme-select">
                     <option value="professional">Professional (Navy & Ivory)</option>
                     <option value="pet">Pet (Colorful Block)</option>
@@ -104,13 +86,13 @@
     <main>
         <aside class="sidebar">
             <header class="sidebar-header">
-                <h2 id="list-title">Case Details</h2>
+                <h2 id="list-title" data-i18n="case_details_title">Case Details</h2>
             </header>
             
             <!-- Global Search Box -->
             <div class="search-box">
                 <span class="search-icon">🔍</span>
-                <input type="text" id="case-search" placeholder="Search cases by name, court, status...">
+                <input type="text" id="case-search" data-i18n-placeholder="search_placeholder" placeholder="Search cases by name, court, status...">
             </div>
 
             <div id="litigation-list" class="case-list-sidebar">
@@ -266,7 +248,7 @@
                     <button class="modal-close-top" onclick="document.getElementById('map-summary-modal').style.display='none'">&times;</button>
                     <div id="map-summary-container" class="world-summary-container">
                         <div class="summary-header">
-                            <h3 id="summary-title">국가별 소송 현황 상세</h3>
+                            <h2 id="summary-title" data-i18n="summary_title_us">US Regional Litigation Status</h2>
                             <div class="summary-actions">
                                 <button id="export-csv-btn" class="btn-export">Export CSV</button>
                             </div>
@@ -284,7 +266,7 @@
             <!-- Case Detail View Container -->
             <div id="case-detail-view" class="case-detail-view" style="display: none;">
                 <div class="detail-header-main">
-                    <button id="detail-back-btn" class="btn-secondary">← Back to Map</button>
+                    <button id="detail-back-btn" class="btn-secondary">&larr; Back to Map</button>
                     <div id="main-detail-content"></div>
                 </div>
             </div>
@@ -292,29 +274,113 @@
             <!-- Statistics View Container -->
             <div id="stats-container" class="stats-container" style="display: none;">
                 <div class="stats-header">
-                    <h2>📊 AI 소송 데이터 종합 통계</h2>
+                    <h2 data-i18n="stats_dashboard_title">📊 AI 소송 데이터 종합 통계</h2>
                     <button id="stats-close-btn" class="btn-secondary">닫기 (Close)</button>
                 </div>
                 <div class="stats-grid">
                     <div id="stats-by-claim" class="stats-card">
-                        <h3>1. By Claim (청구 내용)</h3>
+                        <h3 data-i18n="stats_claim">1. By Claim (청구 내용)</h3>
                         <div class="stats-content"></div>
                     </div>
                     <div id="stats-by-defendant" class="stats-card">
-                        <h3>2. By Defendant (피고)</h3>
+                        <h3 data-i18n="stats_defendant">2. By Defendant (피고)</h3>
                         <div class="stats-content"></div>
                     </div>
                     <div id="stats-by-country" class="stats-card">
-                        <h3>3. By Country (국가)</h3>
+                        <h3 data-i18n="stats_country">3. By Country (국가)</h3>
                         <div class="stats-content"></div>
                     </div>
             <div id="stats-by-decision" class="stats-card">
-                        <h3>4. By Decision (판결 결과)</h3>
+                        <h3 data-i18n="stats_decision">4. By Decision (판결 결과)</h3>
                         <div class="stats-content"></div>
                     </div>
                     <div id="stats-by-data" class="stats-card">
-                        <h3>5. By Target Data (학습 데이터)</h3>
+                        <h3 data-i18n="stats_target_data">5. By Target Data (학습 데이터)</h3>
                         <div class="stats-content"></div>
+                    </div>
+                    <div id="stats-by-trend" class="stats-card">
+                        <h3 data-i18n="stats_trend">6. Litigation Trend (시기별 추이)</h3>
+                        <div class="stats-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Tools View Container -->
+            <div id="user-tools-view" class="stats-container" style="display: none; padding: 40px; overflow-y: auto;">
+                <div class="stats-header" style="margin-bottom: 30px;">
+                    <h2 data-i18n="user_tools_title">🔍 사용자 도구 (User Tools)</h2>
+                    <button id="user-tools-close-btn" class="btn-secondary" data-i18n="close">닫기 (Close)</button>
+                </div>
+
+                <div id="user-tools-settings-area">
+                    <div class="user-tools-settings-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="setting-item tool-card">
+                            <div class="tool-content">
+                                <label data-i18n="search_defendant_label">1. 피고별 소송 조회 (Search by Defendant)</label>
+                                <select id="defendant-select">
+                                    <option value="all" data-i18n="defendant_all">피고: 전체</option>
+                                </select>
+                            </div>
+                            <button id="view-defendant-list" class="visualize-btn" data-i18n="btn_view">조회 (View)</button>
+                        </div>
+
+                        <div class="setting-item tool-card">
+                            <div class="tool-content">
+                                <label data-i18n="search_target_label">2. 대상 데이터별 소송 조회 (Search by Target Data)</label>
+                                <select id="target-data-select">
+                                    <option value="all" data-i18n="target_all">대상: 전체</option>
+                                </select>
+                            </div>
+                            <button id="view-target-list" class="visualize-btn" data-i18n="btn_view">조회 (View)</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-item tool-card" style="margin-top: 20px;">
+                        <div class="tool-content">
+                            <label data-i18n="search_status_label">3. 소송 상태별 조회 (Search by Status)</label>
+                            <div class="status-filter-container-modal">
+                                <button type="button" id="status-toggle-btn-modal" class="status-toggle-btn" style="width: 100%; text-align: left; padding: 12px; border-radius: 8px;" data-i18n="nav_status_label">소송 상태: 전체</button>
+                                <div id="status-dropdown" class="status-dropdown-modal" style="position: static; width: 100%; border: none; box-shadow: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px;">
+                                    <label><input type="checkbox" value="ready" checked> <span data-i18n="st_ready">준비 중</span></label>
+                                    <label><input type="checkbox" value="started" checked> <span data-i18n="st_started">소 제기됨</span></label>
+                                    <label><input type="checkbox" value="first" checked> <span data-i18n="st_first">1심 진행중</span></label>
+                                    <label><input type="checkbox" value="second" checked> <span data-i18n="st_second">2심 진행중</span></label>
+                                    <label><input type="checkbox" value="judgment" checked> <span data-i18n="st_judgment">판결 선고</span></label>
+                                    <label><input type="checkbox" value="appeal" checked> <span data-i18n="st_appeal">항소 제기됨</span></label>
+                                    <label><input type="checkbox" value="closed" checked> <span data-i18n="st_closed">사건 종결</span></label>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="view-status-list" class="visualize-btn" style="margin-top: 15px; align-self: flex-end;" data-i18n="btn_view">조회 (View)</button>
+                    </div>
+
+                    <hr style="border: 0.5px solid var(--border); margin: 30px 0;">
+
+                    <div class="setting-action" style="margin-top: 40px; text-align: center; border-top: 1px solid var(--border); padding-top: 30px;">
+                        <p style="font-size: 0.9rem; color: var(--text-dim); margin-bottom: 20px;" data-i18n="apply_to_map_label">위의 설정값들을 지도 히트맵에 한꺼번에 반영하려면 아래 버튼을 누르세요.</p>
+                        <button id="apply-filters-btn" class="visualize-btn" style="width: 300px; padding: 18px; background: var(--success); color: white; border: none; border-radius: 12px; font-weight: bold; font-size: 1.2rem; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);" data-i18n="btn_apply_to_map">✅ 지도 필터 적용 (Apply to Map)</button>
+                    </div>
+                </div>
+
+                <div id="user-tools-results-area" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                        <h3 id="user-tools-results-title" style="margin: 0; color: var(--primary-bright);" data-i18n="results_title">조회 결과</h3>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <label style="font-size: 0.8rem; color: var(--text-dim);" data-i18n="page_size_label">Page Size:</label>
+                            <select id="user-tools-page-size" class="btn-secondary" style="padding: 5px 10px; height: auto;">
+                                <option value="15">15</option>
+                                <option value="30">30</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            <button class="btn-secondary" onclick="document.getElementById('user-tools-results-area').style.display='none'; document.getElementById('user-tools-settings-area').style.display='block';" data-i18n="btn_back_to_tools">← 다시 검색 (Back to Tools)</button>
+                        </div>
+                    </div>
+                    <div id="user-tools-results-list" class="modal-list-container" style="max-height: none; display: block;">
+                        <!-- Results injected here -->
+                    </div>
+                    <div id="user-tools-pagination" class="pagination-container" style="margin-top: 20px; display: flex; justify-content: center; gap: 10px; padding-bottom: 30px;">
+                        <!-- Pagination buttons injected here -->
                     </div>
                 </div>
             </div>
@@ -330,7 +396,11 @@
 
     <div id="detail-modal" class="modal-overlay">
         <div class="modal inner-modal" id="detail-content">
-            <!-- Dynamic Content -->
+            <button class="modal-close-top" onclick="document.getElementById('detail-modal').style.display='none'">&times;</button>
+            <div id="detail-dynamic-body"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="document.getElementById('detail-modal').style.display='none'">닫기 (Close)</button>
+            </div>
         </div>
     </div>
 
@@ -350,21 +420,61 @@
         </div>
     </div>
 
+    <!-- Dataset Load Modal (Consolidated Controls) -->
+    <div id="dataset-load-modal" class="modal-overlay">
+        <div class="modal dataset-modal">
+            <button class="modal-close-top" onclick="document.getElementById('dataset-load-modal').style.display='none'">&times;</button>
+            <div class="detail-header">
+                <h2 data-i18n="load_dataset_title">📁 데이터셋 불러오기 (Load Dataset)</h2>
+            </div>
+            <div class="modal-body dataset-settings">
+                <div class="setting-item">
+                    <label data-i18n="select_dataset_label">1. 데이터셋 선택 (Select Dataset)</label>
+                    <select id="csv-select">
+                        <option value="" data-i18n="select_dataset">Select Dataset...</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label data-i18n="select_region_label">2. 지역 선택 (Select Region)</label>
+                    <select id="country-select">
+                        <option value="US" selected data-i18n="region_us">국가: US (미국)</option>
+                        <option value="WORLD" data-i18n="region_world">국가: 전세계 (Global)</option>
+                    </select>
+                </div>
+                <div class="setting-action">
+                    <button id="visualize-btn" class="visualize-btn" data-i18n="btn_reflect_data">🚀 데이터 반영 및 지도 업데이트</button>
+                </div>
+                <div class="modal-actions" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px;">
+                    <button class="btn-secondary" onclick="document.getElementById('dataset-load-modal').style.display='none'">닫기 (Close)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Dataset Search Modal -->
     <div id="dataset-search-modal" class="modal-overlay">
         <div class="modal inner-modal dataset-search-modal-content">
             <button class="modal-close-top" onclick="document.getElementById('dataset-search-modal').style.display='none'">&times;</button>
             <div class="detail-header">
-                <h2>🔍 데이터셋 소송 조회</h2>
+                <h2 data-i18n="btn_dataset_search">🔍 데이터셋 소송 조회</h2>
             </div>
-            <div class="search-input-group">
-                <input type="text" id="dataset-query-input" placeholder="조회할 데이터셋 이름을 입력하세요 (예: Books3, Common Crawl)...">
-                <button id="execute-dataset-search" class="visualize-btn">조회</button>
+            <div class="search-input-group" style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+                <input type="text" id="dataset-query-input" data-i18n-placeholder="dataset_search_placeholder" placeholder="조회할 데이터셋 이름을 입력하세요 (예: Books3, Common Crawl)..." style="flex: 1;">
+                <select id="dataset-search-page-size" class="btn-secondary" style="padding: 10px; height: auto; width: 80px;">
+                    <option value="15">15</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <button id="execute-dataset-search" class="visualize-btn" data-i18n="btn_view">조회</button>
             </div>
-            <div id="dataset-search-results" class="modal-list-container">
-                <p class="empty-msg">데이터셋 이름을 입력하고 조회 버튼을 눌러주세요.</p>
+            <div id="dataset-search-results" class="modal-list-container" style="max-height: 60vh; overflow-y: auto;">
+                <p class="empty-msg" data-i18n="no_results">데이터셋 이름을 입력하고 조회 버튼을 눌러주세요.</p>
             </div>
-            <div class="modal-actions">
+            <div id="dataset-search-pagination" class="pagination-container" style="margin-top: 15px; display: flex; justify-content: center; gap: 8px;">
+                <!-- Pagination buttons injected here -->
+            </div>
+            <div class="modal-actions" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px;">
                 <button class="btn-secondary" onclick="document.getElementById('dataset-search-modal').style.display='none'">Close</button>
             </div>
         </div>
@@ -375,12 +485,15 @@
         <div class="modal guide-modal">
             <button class="modal-close-top" onclick="document.getElementById('help-modal').style.display='none'">&times;</button>
             <div class="detail-header">
-                <h2>User Guide</h2>
+                <h2 data-i18n="btn_user_guide">User Guide</h2>
             </div>
             <div id="help-content-placeholder" class="detail-content help-content markdown-body">
                 <p><span class="loader"></span> Loading documentation...</p>
             </div>
             <div class="modal-actions">
+                <label class="dont-show-label">
+                    <input type="checkbox" id="dont-show-guide"> 다시 보지 않기 (Don't show again)
+                </label>
                 <button class="btn-secondary" id="close-help-btn">Close</button>
             </div>
         </div>
