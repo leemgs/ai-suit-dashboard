@@ -99,6 +99,15 @@ def get_cases(file_name: Optional[str] = Query(None, description="Name of the CS
                 return {"source": "csv", "file": file_name, "count": len(data), "data": data}
             except Exception as e:
                 raise HTTPException(status_code=500, detail=f"Error processing CSV: {str(e)}")
+        else:
+            raise HTTPException(status_code=404, detail=f"File {file_name} not found in ./data/")
+    
+    # Default: Fetch from API
+    try:
+        data = build_from_api()
+        return {"source": "api", "query": "artificial intelligence", "count": len(data), "data": data}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching from API: {str(e)}")
 
 @app.get("/api/version")
 def get_version():
@@ -113,15 +122,6 @@ def get_version():
     except Exception as e:
         logger.error(f"Error getting git version: {str(e)}")
         return {"version": "v1.0.0", "commit": "unknown"}
-        else:
-            raise HTTPException(status_code=404, detail=f"File {file_name} not found in ./data/")
-    
-    # Default: Fetch from API
-    try:
-        data = build_from_api()
-        return {"source": "api", "query": "artificial intelligence", "count": len(data), "data": data}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching from API: {str(e)}")
 
 @app.get("/api/db-cases")
 def get_db_cases():
