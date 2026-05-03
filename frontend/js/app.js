@@ -237,26 +237,32 @@ let currentFilteredCases = [];
 let currentVisibleCases = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Core App Setup
-    await initApp();
-    initMapControls();
+    // 1. Core UI Setup (Priority)
     initMobileMenu();
-    
-    // 2. Load Maps and Labels
-    // US labels (Static SVG in HTML)
-    setTimeout(() => {
-        initUSLabels();
-        refreshVisualization();
-    }, 200);
+    initMapControls();
 
-    // World Map (External SVG)
+    // 2. World Map (External SVG)
     try {
         await loadWorldMap();
         initWorldLabels();
-        refreshVisualization();
     } catch (err) {
         console.error("World map initialization failed:", err);
     }
+
+    // 3. Data Initialization
+    try {
+        await initApp();
+    } catch (err) {
+        console.error("Application initialization failed:", err);
+    }
+    
+    // 4. US labels & Initial Refresh
+    setTimeout(() => {
+        try {
+            initUSLabels();
+            refreshVisualization();
+        } catch (e) {}
+    }, 200);
 });
 
 // Helper to trigger visualization refresh without re-fetching data
