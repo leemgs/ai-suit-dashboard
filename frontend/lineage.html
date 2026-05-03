@@ -75,6 +75,30 @@
             const [loading, setLoading] = useState(true);
             const [error, setError] = useState(null);
             const [focusTarget, setFocusTarget] = useState(null); // { type, name }
+            const timerRef = useRef(null);
+            const startTimeRef = useRef(null);
+            const timerDisplayRef = useRef(null);
+
+            // Robust Timer for loading state
+            useEffect(() => {
+                if (loading) {
+                    startTimeRef.current = Date.now();
+                    if (timerDisplayRef.current) timerDisplayRef.current.innerText = '0';
+                    
+                    timerRef.current = setInterval(() => {
+                        if (startTimeRef.current && timerDisplayRef.current) {
+                            const seconds = Math.floor((Date.now() - startTimeRef.current) / 1000);
+                            timerDisplayRef.current.innerText = seconds;
+                        }
+                    }, 200); 
+                } else {
+                    if (timerRef.current) clearInterval(timerRef.current);
+                    startTimeRef.current = null;
+                }
+                return () => {
+                    if (timerRef.current) clearInterval(timerRef.current);
+                };
+            }, [loading]);
             
             const [filters, setFilters] = useState({
                 nodeTypes: {
@@ -143,20 +167,29 @@
                     });
             }, []);
 
-            // 2. Fetch and Parse CSV Data
+            // 2. Fetch and Parse CSV Data (With Session Caching)
             useEffect(() => {
                 if (!selectedFile) return;
 
+                const cacheKey = `lineage_cache_${selectedFile}`;
+                const cached = sessionStorage.getItem(cacheKey);
+                
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    setData(parsed);
+                    calculateStats(parsed);
+                    setLoading(false);
+                    return;
+                }
+
                 setLoading(true);
-                setFocusTarget(null); // Reset focus on file change
+                setFocusTarget(null);
                 const url = `/api/cases?file_name=${selectedFile}`;
                 fetch(url)
-                    .then(res => {
-                        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-                        return res.json();
-                    })
+                    .then(res => res.json())
                     .then(result => {
                         const rawData = result.data || [];
+                        sessionStorage.setItem(cacheKey, JSON.stringify(rawData));
                         setData(rawData);
                         calculateStats(rawData);
                         setLoading(false);
@@ -312,13 +345,12 @@
                 return [...Array.from(nodes.values()), ...edges];
             }, [data, filters, focusTarget]);
 
-            // 4. Initialize Cytoscape
+            // 4. Initialize Cytoscape (Persistent Instance)
             useEffect(() => {
                 if (!containerRef.current) return;
 
                 const cy = cytoscape({
                     container: containerRef.current,
-                    elements: graphElements,
                     style: [
                         {
                             selector: 'node',
@@ -329,11 +361,10 @@
                                 'text-valign': 'center',
                                 'text-halign': 'center',
                                 'font-size': '10px',
-                                'width': 'mapData(degree, 0, 10, 30, 60)',
-                                'height': 'mapData(degree, 0, 10, 30, 60)',
+                                'width': '30px',
+                                'height': '30px',
                                 'text-wrap': 'wrap',
                                 'text-max-width': '80px',
-                                'overlay-padding': '6px',
                                 'z-index': 10
                             }
                         },
@@ -353,11 +384,10 @@
                                 'target-arrow-color': '#475569',
                                 'target-arrow-shape': 'triangle',
                                 'curve-style': 'bezier',
-                                'label': showEdgeLabels ? 'data(label)' : '',
+                                'label': 'data(label)',
                                 'font-size': '8px',
                                 'color': '#94a3b8',
-                                'text-rotation': 'autorotate',
-                                'text-margin-y': '-10px'
+                                'text-rotation': 'autorotate'
                             }
                         },
                         {
@@ -365,12 +395,10 @@
                             style: {
                                 'border-width': '4px',
                                 'border-color': '#fbbf24',
-                                'line-color': '#fbbf24',
-                                'target-arrow-color': '#fbbf24'
+                                'line-color': '#fbbf24'
                             }
                         }
-                    ],
-                    layout: { name: layout, animate: true }
+                    ]
                 });
 
                 cy.on('tap', 'node', (evt) => {
@@ -389,13 +417,33 @@
                     }
                 });
 
-                cy.on('mouseover', 'node', (evt) => {
-                    evt.target.style('cursor', 'pointer');
+                cyRef.current = cy;
+                return () => cy.destroy();
+            }, []);
+
+            // 5. Update Elements and Run Layout
+            useEffect(() => {
+                const cy = cyRef.current;
+                if (!cy) return;
+
+                cy.batch(() => {
+                    cy.elements().remove();
+                    cy.add(graphElements);
                 });
 
-                cyRef.current = cy;
+                // Wrap heavy layout in setTimeout to prevent blocking the timer/UI thread
+                setTimeout(() => {
+                    cy.layout({ 
+                        name: layout, 
+                        animate: graphElements.length < 200, 
+                        randomize: false,
+                        fit: true 
+                    }).run();
 
-                return () => cy.destroy();
+                    // Update edge labels visibility
+                    cy.edges().style('label', showEdgeLabels ? 'data(label)' : '');
+                }, 50);
+                
             }, [graphElements, layout, showEdgeLabels]);
 
             const runLayout = () => {
@@ -411,7 +459,9 @@
                         <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
                             <div className="flex flex-col items-center">
                                 <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                                <p className="text-blue-400 font-medium">데이터를 분석 중입니다...</p>
+                                <p className="text-blue-400 font-medium">
+                                    데이터를 분석 중입니다... (<span ref={timerDisplayRef}>0</span>초 경과)
+                                </p>
                             </div>
                         </div>
                     )}
@@ -611,32 +661,44 @@
                                 </label>
                             </div>
 
-                            <div className="mt-auto">
-                                <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Top 5 피고</h3>
-                                <div className="h-32">
+                            <div className="mt-auto pt-6 border-t border-slate-800">
+                                <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 flex items-center">
+                                    <span className="w-1 h-3 bg-red-500 rounded-full mr-2"></span>
+                                    Top 5 피고 (소송 건수)
+                                </h3>
+                                <div className="h-48">
                                     {BarChart ? (
                                         <ResponsiveContainer width="100%" height="100%">
-                                            <BarChart data={stats.topDefendants} layout="vertical">
-                                                <XAxis type="number" hide />
+                                            <BarChart 
+                                                data={stats.topDefendants} 
+                                                layout="vertical"
+                                                margin={{ top: 5, right: 50, left: 10, bottom: 5 }}
+                                            >
+                                                <XAxis type="number" hide domain={[0, 'dataMax + 5']} />
                                                 <YAxis 
                                                     dataKey="name" 
                                                     type="category" 
-                                                    width={80} 
-                                                    fontSize={8} 
-                                                    tick={{fill: '#94a3b8'}} 
+                                                    width={90} 
+                                                    fontSize={10} 
+                                                    tick={{fill: '#cbd5e1', fontWeight: 500}} 
                                                     interval={0}
+                                                    axisLine={false}
+                                                    tickLine={false}
                                                 />
-                                                <Tooltip contentStyle={{backgroundColor: '#1e293b', border: 'none', fontSize: '10px'}} />
-                                                <Bar dataKey="count" fill="#ef4444" radius={[0, 4, 4, 0]}>
+                                                <Tooltip 
+                                                    cursor={{fill: 'rgba(255,255,255,0.05)'}}
+                                                    contentStyle={{backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '8px', fontSize: '11px'}} 
+                                                />
+                                                <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={20}>
                                                     {stats.topDefendants.map((entry, index) => (
                                                         <Cell key={`cell-${index}`} fill={['#ef4444', '#f87171', '#fca5a5', '#fecaca', '#fee2e2'][index % 5]} />
                                                     ))}
-                                                    <LabelList dataKey="count" position="right" fill="#fff" fontSize={8} offset={5} />
+                                                    <LabelList dataKey="count" position="right" fill="#94a3b8" fontSize={10} offset={10} fontWeight="bold" />
                                                 </Bar>
                                             </BarChart>
                                         </ResponsiveContainer>
                                     ) : (
-                                        <div className="text-[10px] text-slate-500 text-center pt-8">통계 차트 로딩 중...</div>
+                                        <div className="text-[10px] text-slate-500 text-center pt-8 italic">통계 데이터를 분석 중입니다...</div>
                                     )}
                                 </div>
                             </div>

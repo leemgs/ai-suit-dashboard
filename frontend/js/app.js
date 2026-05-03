@@ -24,6 +24,99 @@ const STATE_ABBR = {
     '콜로라도': 'CO', '뉴저지': 'NJ', '미시간': 'MI', '오하이오': 'OH', '코네티컷': 'CT', '테네시': 'TN'
 };
 
+const TRANSLATIONS = {
+    ko: {
+        nav_dataset_label: "데이터셋",
+        select_dataset: "데이터셋 선택...",
+        nav_region_label: "지역",
+        region_us: "국가: US (미국)",
+        region_world: "국가: 전세계 (Global)",
+        nav_status_label: "상태",
+        status_all: "진행상태: 전체",
+        st_ready: "준비 중 (Ready)",
+        st_started: "소 제기됨 (Started)",
+        st_first: "1심 진행중 (1st Instance)",
+        st_second: "2심 진행중 (2nd Instance)",
+        st_judgment: "판결 선고 (Decision)",
+        st_appeal: "항소 제기됨 (Appeal)",
+        st_closed: "사건 종결 (Closed)",
+        nav_update_label: "갱신",
+        btn_update_map: "지도 갱신 (Update Map)",
+        nav_report_label: "보고서",
+        btn_monthly_report: "월간 보고서 생성",
+        nav_stats_label: "통계",
+        btn_stats: "통계",
+        nav_dataset_search_label: "조회",
+        btn_dataset_search: "데이터셋 소송 조회",
+        nav_relation_label: "관계",
+        btn_lineage: "Lineage (리니지)",
+        nav_api_label: "API",
+        btn_api_manual: "API 매뉴얼",
+        nav_guide_label: "가이드",
+        btn_user_guide: "사용자 가이드",
+        heatmap_title: "AI Litigation Heatmap",
+        total_cases_label: "총 사건 수",
+        btn_regional_summary: "미국 주별 소송 현황",
+        btn_regional_summary_world: "전세계 국가별 소송 현황",
+        search_placeholder: "사건 검색 (소송명, 원고, 피고...)",
+        summary_title_us: "미국 주별 소송 현황 상세",
+        summary_title_world: "전세계 국가별 소송 현황 상세",
+        col_loc_us: "주 (State)",
+        col_loc_world: "국가",
+        col_count: "소송 건수",
+        col_share: "비중 (%)",
+        summary_text_world: "현재 전세계 총 <b>{total}건</b>의 소송이 집계되었습니다. 주요 소송 발생 국가는 <b>{top3}</b> 순입니다.",
+        summary_text_us: "현재 미국 내 총 <b>{total}건</b>의 소송이 집계되었습니다. 가장 많은 소송이 진행 중인 지역은 <b>{top3}</b> 등입니다.",
+        close: "닫기 (Close)",
+        share_info_label: "미국건수/전세계건수 (점유율)"
+    },
+    en: {
+        nav_dataset_label: "DATASET",
+        select_dataset: "Select Dataset...",
+        nav_region_label: "REGION",
+        region_us: "Country: US (USA)",
+        region_world: "Country: Global",
+        nav_status_label: "STATUS",
+        status_all: "Status: All",
+        st_ready: "Ready",
+        st_started: "Started",
+        st_first: "1st Instance",
+        st_second: "2nd Instance",
+        st_judgment: "Decision",
+        st_appeal: "Appeal",
+        st_closed: "Closed",
+        nav_update_label: "UPDATE",
+        btn_update_map: "Update Map",
+        nav_report_label: "REPORT",
+        btn_monthly_report: "Monthly Report",
+        nav_stats_label: "STATISTICS",
+        btn_stats: "Statistics",
+        nav_dataset_search_label: "DATASET",
+        btn_dataset_search: "Dataset Search",
+        nav_relation_label: "RELATION",
+        btn_lineage: "Lineage",
+        nav_api_label: "API",
+        btn_api_manual: "API Manual",
+        nav_guide_label: "GUIDE",
+        btn_user_guide: "User Guide",
+        heatmap_title: "AI Litigation Heatmap",
+        total_cases_label: "Total Cases",
+        btn_regional_summary: "US Regional Status",
+        btn_regional_summary_world: "Global Country Status",
+        search_placeholder: "Search cases (Title, Plaintiff, Defendant...)",
+        summary_title_us: "US Regional Litigation Status",
+        summary_title_world: "Global Litigation Status",
+        col_loc_us: "State",
+        col_loc_world: "Country",
+        col_count: "Cases",
+        col_share: "Share (%)",
+        summary_text_world: "Currently, a total of <b>{total}</b> litigation cases have been aggregated globally. The top countries are <b>{top3}</b>.",
+        summary_text_us: "Currently, a total of <b>{total}</b> litigation cases have been aggregated in the US. The top regions are <b>{top3}</b>.",
+        close: "Close",
+        share_info_label: "US Cases / Global Total (Share)"
+    }
+};
+
 const COUNTRY_MAP = {
     '미국': 'us', 'USA': 'us', 'U.S.': 'us', 'UNITED STATES': 'us',
     '한국': 'kr', 'SOUTH KOREA': 'kr', 'KOREA': 'kr', '대한민국': 'kr',
@@ -147,6 +240,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. Core App Setup
     await initApp();
     initMapControls();
+    initMobileMenu();
     
     // 2. Load Maps and Labels
     // US labels (Static SVG in HTML)
@@ -204,6 +298,23 @@ async function loadWorldMap() {
 }
 
 
+function initMobileMenu() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const controls = document.querySelector('.controls');
+    if (toggle && controls) {
+        toggle.onclick = (e) => {
+            e.stopPropagation();
+            controls.classList.toggle('show');
+        };
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!controls.contains(e.target) && !toggle.contains(e.target)) {
+                controls.classList.remove('show');
+            }
+        });
+    }
+}
+
 async function initApp() {
     await populateFileList();
     
@@ -241,6 +352,51 @@ async function initApp() {
 
     document.getElementById('visualize-btn').addEventListener('click', handleVisualize);
     document.getElementById('country-select').addEventListener('change', handleVisualize);
+
+    // Language Selection Logic
+    let currentLang = localStorage.getItem('dashboard-lang') || 'ko';
+    const langSelect = document.getElementById('lang-select');
+
+    const setLanguage = (lang) => {
+        currentLang = lang;
+        localStorage.setItem('dashboard-lang', lang);
+        if (langSelect) langSelect.value = lang;
+
+        // Update static elements with data-i18n
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (TRANSLATIONS[lang][key]) {
+                el.textContent = TRANSLATIONS[lang][key];
+            }
+        });
+
+        // Update elements with data-i18n-before
+        document.querySelectorAll('[data-i18n-before]').forEach(el => {
+            const key = el.getAttribute('data-i18n-before');
+            if (TRANSLATIONS[lang][key]) {
+                // Preserving child elements like counts, but updating the pseudo-label
+                // Actually easier to handle in CSS or with specific spans
+                // For total-count, it's a specific case
+            }
+        });
+
+        // Update placeholders
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (TRANSLATIONS[lang][key]) {
+                el.placeholder = TRANSLATIONS[lang][key];
+            }
+        });
+
+        // Refresh UI components that use currentLang
+        updateToggleBtnText();
+        refreshVisualization();
+    };
+
+    if (langSelect) {
+        langSelect.addEventListener('change', (e) => setLanguage(e.target.value));
+    }
+    setLanguage(currentLang);
 
     // Theme Selection Logic
     const themeSelect = document.getElementById('theme-select');
@@ -405,12 +561,23 @@ async function initApp() {
     const modalTitle = helpModal ? helpModal.querySelector('h2') : null;
     
     async function openDocModal(type) {
+        const lang = localStorage.getItem('dashboard-lang') || 'ko';
         if (helpModal) helpModal.style.display = 'flex';
         if (helpContentPlaceholder) {
             helpContentPlaceholder.innerHTML = '<p><span class="loader"></span> Loading documentation...</p>';
             try {
-                const filePath = type === 'api' ? '/doc/api_guide.md' : '/doc/user_guide.md';
-                if (modalTitle) modalTitle.innerText = type === 'api' ? 'API Manual & Examples' : 'User Guide';
+                let filePath = type === 'api' ? '/doc/api_guide.md' : '/doc/user_guide.md';
+                if (lang === 'en') {
+                    filePath = filePath.replace('.md', '_en.md');
+                }
+
+                if (modalTitle) {
+                    if (type === 'api') {
+                        modalTitle.innerText = TRANSLATIONS[lang].btn_api_manual;
+                    } else {
+                        modalTitle.innerText = TRANSLATIONS[lang].btn_user_guide;
+                    }
+                }
                 
                 const response = await fetch(filePath);
                 if (!response.ok) throw new Error("Documentation file not found.");
@@ -418,7 +585,9 @@ async function initApp() {
                 
                 // Add a link to Swagger if it's the API manual
                 if (type === 'api') {
-                    markdown = `> [!TIP]\n> **Interactive Swagger UI**: You can test all APIs directly at [${window.location.origin}/docs](${window.location.origin}/docs)\n\n` + markdown;
+                    const tipTitle = lang === 'ko' ? '대화형 Swagger UI' : 'Interactive Swagger UI';
+                    const tipText = lang === 'ko' ? '모든 API를 직접 테스트해 볼 수 있습니다' : 'You can test all APIs directly';
+                    markdown = `> [!TIP]\n> **${tipTitle}**: ${tipText} [${window.location.origin}/docs](${window.location.origin}/docs)\n\n` + markdown;
                 }
                 
                 helpContentPlaceholder.innerHTML = marked.parse(markdown);
@@ -689,13 +858,16 @@ function updateToggleBtnText() {
     });
 
     const btn = document.getElementById('status-toggle-btn');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
     
     if (selected.length === 0) {
-        btn.textContent = "진행상태: 선택 없음";
+        btn.textContent = lang === 'ko' ? "진행상태: 선택 없음" : "Status: None selected";
     } else if (selected.length === checkboxes.length) {
-        btn.textContent = "진행상태: 전체";
+        btn.textContent = TRANSLATIONS[lang].status_all;
     } else {
-        btn.textContent = `진행상태: ${selected[0]}${selected.length > 1 ? ' 외 ' + (selected.length - 1) : ''}`;
+        const text = lang === 'ko' ? `진행상태: ${selected[0]}${selected.length > 1 ? ' 외 ' + (selected.length - 1) : ''}` 
+                                  : `Status: ${selected[0]}${selected.length > 1 ? ' & ' + (selected.length - 1) + ' more' : ''}`;
+        btn.textContent = text;
     }
 }
 
@@ -740,7 +912,8 @@ async function handleVisualize() {
     
     const btn = document.getElementById('visualize-btn');
     const originalText = btn.textContent;
-    btn.innerHTML = '<span class="loader"></span> 갱신 중...';
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+    btn.innerHTML = `<span class="loader"></span> ${lang === 'ko' ? '갱신 중...' : 'Updating...'}`;
     btn.disabled = true;
 
     try {
@@ -920,14 +1093,15 @@ function extractState(courtText) {
 function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCount, currentCases) {
     const badgeContainer = document.getElementById('status-count-badges');
     const shareContainer = document.getElementById('share-info');
-    const totalEl = document.querySelector('#status-display .total-count');
-    
-    if (totalEl) totalEl.textContent = total;
+    const totalValEl = document.getElementById('total-count-val');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
+    if (totalValEl) totalValEl.textContent = total;
     
     if (shareContainer) {
         if (selectedCountry === 'US' && worldTotal > 0) {
             const share = Math.round((usaCount / worldTotal) * 100);
-            shareContainer.textContent = `미국건수/전세계건수 (점유율) = ${usaCount}/${worldTotal} (${share}%)`;
+            shareContainer.textContent = `${TRANSLATIONS[lang].share_info_label} = ${usaCount}/${worldTotal} (${share}%)`;
             shareContainer.style.display = 'block';
         } else {
             shareContainer.style.display = 'none';
@@ -1305,17 +1479,18 @@ function toggleMapDisplay(country) {
     const usMap = document.getElementById('us-map');
     const worldMap = document.getElementById('world-map');
     const summaryBtn = document.getElementById('open-summary-modal-btn');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
 
     if (country === 'US') {
         if (usMap) usMap.style.display = 'block';
         if (worldMap) worldMap.style.display = 'none';
-        if (summaryBtn) summaryBtn.textContent = '미국 주별 소송 현황';
+        if (summaryBtn) summaryBtn.textContent = TRANSLATIONS[lang].btn_regional_summary;
         initUSLabels();
         resetTransform(); 
     } else {
         if (usMap) usMap.style.display = 'none';
         if (worldMap) worldMap.style.display = 'block';
-        if (summaryBtn) summaryBtn.textContent = '전세계 국가별 소송 현황';
+        if (summaryBtn) summaryBtn.textContent = TRANSLATIONS[lang].btn_regional_summary_world;
         initWorldLabels();
         resetTransform();
     }
@@ -1679,9 +1854,9 @@ function initMapControls() {
     if (!viewport || !zoomIn || !zoomOut || !zoomReset) return;
 
     // Zoom Buttons
-    zoomIn.onclick = () => updateTransform(0.2);
-    zoomOut.onclick = () => updateTransform(-0.2);
-    zoomReset.onclick = resetTransform;
+    zoomIn.onclick = (e) => { e.stopPropagation(); updateTransform(0.2); };
+    zoomOut.onclick = (e) => { e.stopPropagation(); updateTransform(-0.2); };
+    zoomReset.onclick = (e) => { e.stopPropagation(); resetTransform(); };
 
     // Mouse Wheel - Unified Pivot Zoom
     viewport.onwheel = (e) => {
@@ -1841,6 +2016,8 @@ function renderSummaryTable(stats, total, type) {
     const openBtn = document.getElementById('open-summary-modal-btn');
     const modal = document.getElementById('map-summary-modal');
 
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
     if (!container || total === 0) {
         if (openBtn) openBtn.style.display = 'none';
         return;
@@ -1853,7 +2030,7 @@ function renderSummaryTable(stats, total, type) {
         };
     }
     if (titleEl) {
-        titleEl.textContent = type === 'WORLD' ? '전세계 국가별 소송 현황' : '미국 주별 소송 현황';
+        titleEl.textContent = type === 'WORLD' ? TRANSLATIONS[lang].summary_title_world : TRANSLATIONS[lang].summary_title_us;
     }
 
     // Sort stats
@@ -1866,12 +2043,12 @@ function renderSummaryTable(stats, total, type) {
         .sort((a, b) => b.count - a.count);
 
     let html = `
-        <table class="stats-table">
+        <table class="stats-table summary-stats-table">
             <thead>
                 <tr>
-                    <th>${type === 'WORLD' ? '국가' : '주 (State)'}</th>
-                    <th>소송 건수</th>
-                    <th>비중 (%)</th>
+                    <th>${type === 'WORLD' ? TRANSLATIONS[lang].col_loc_world : TRANSLATIONS[lang].col_loc_us}</th>
+                    <th>${TRANSLATIONS[lang].col_count}</th>
+                    <th>${TRANSLATIONS[lang].col_share}</th>
                 </tr>
             </thead>
             <tbody>
@@ -1885,8 +2062,15 @@ function renderSummaryTable(stats, total, type) {
         html += `
             <tr>
                 <td>${locDisplayName}</td>
-                <td><b>${item.count}</b></td>
-                <td>${item.share}%</td>
+                <td class="count-col"><b>${item.count}</b></td>
+                <td class="share-col">
+                    <div class="share-bar-container">
+                        <div class="share-bar-bg">
+                            <div class="share-bar" style="width: ${item.share}%"></div>
+                        </div>
+                        <span class="share-val">${item.share}%</span>
+                    </div>
+                </td>
             </tr>
         `;
     });
@@ -1905,13 +2089,11 @@ function renderSummaryTable(stats, total, type) {
     // Generate textual summary
     let summaryText = "";
     if (type === 'WORLD') {
-        const top3 = sorted.slice(0, 3).map(x => `${x.loc.toUpperCase()}(${x.count}건)`).join(", ");
-        summaryText = `현재 전세계 총 <b>${total}건</b>의 소송이 집계되었습니다. `;
-        if (top3) summaryText += `주요 소송 발생 국가는 <b>${top3}</b> 순입니다.`;
+        const top3 = sorted.slice(0, 3).map(x => `${x.loc.toUpperCase()}(${x.count}${lang === 'ko' ? '건' : ''})`).join(", ");
+        summaryText = TRANSLATIONS[lang].summary_text_world.replace('{total}', total).replace('{top3}', top3);
     } else {
-        const top3 = sorted.slice(0, 3).map(x => `${x.loc}(${x.count}건)`).join(", ");
-        summaryText = `현재 미국 내 총 <b>${total}건</b>의 소송이 집계되었습니다. `;
-        if (top3) summaryText += `가장 많은 소송이 진행 중인 지역은 <b>${top3}</b> 등입니다.`;
+        const top3 = sorted.slice(0, 3).map(x => `${x.loc}(${x.count}${lang === 'ko' ? '건' : ''})`).join(", ");
+        summaryText = TRANSLATIONS[lang].summary_text_us.replace('{total}', total).replace('{top3}', top3);
     }
     
     if (textSummary) textSummary.innerHTML = summaryText;
