@@ -73,32 +73,56 @@
             const [selectedFile, setSelectedFile] = useState('');
             const [selectedNode, setSelectedNode] = useState(null);
             const [loading, setLoading] = useState(true);
+            const [loadingStep, setLoadingStep] = useState(1);
             const [error, setError] = useState(null);
             const [focusTarget, setFocusTarget] = useState(null); // { type, name }
+            const [stepDurations, setStepDurations] = useState({}); // { stepNum: duration }
+            const stepStartTimeRef = useRef(Date.now());
             const timerRef = useRef(null);
             const startTimeRef = useRef(null);
-            const timerDisplayRef = useRef(null);
 
-            // Robust Timer for loading state
+            // Robust Vanilla JS Timer to bypass React re-renders during heavy layout
             useEffect(() => {
                 if (loading) {
                     startTimeRef.current = Date.now();
-                    if (timerDisplayRef.current) timerDisplayRef.current.innerText = '0';
                     
-                    timerRef.current = setInterval(() => {
-                        if (startTimeRef.current && timerDisplayRef.current) {
-                            const seconds = Math.floor((Date.now() - startTimeRef.current) / 1000);
-                            timerDisplayRef.current.innerText = seconds;
+                    const updateTimer = () => {
+                        if (startTimeRef.current) {
+                            const now = Date.now();
+                            const elapsed = (now - startTimeRef.current) / 1000;
+                            const timerEl = document.getElementById('elapsed-timer');
+                            if (timerEl) {
+                                // Display with 1 decimal place for higher perceived precision if desired, 
+                                // but user asked for seconds. I'll stick to floor but check more frequently.
+                                timerEl.innerText = Math.floor(elapsed);
+                            }
+                            timerRef.current = setTimeout(updateTimer, 100); // 100ms for high precision
                         }
-                    }, 200); 
+                    };
+                    timerRef.current = setTimeout(updateTimer, 100);
                 } else {
-                    if (timerRef.current) clearInterval(timerRef.current);
+                    if (timerRef.current) clearTimeout(timerRef.current);
                     startTimeRef.current = null;
                 }
                 return () => {
-                    if (timerRef.current) clearInterval(timerRef.current);
+                    if (timerRef.current) clearTimeout(timerRef.current);
                 };
             }, [loading]);
+
+            // Track step durations
+            useEffect(() => {
+                const now = Date.now();
+                const duration = ((now - stepStartTimeRef.current) / 1000).toFixed(1);
+                
+                // When moving from step N to N+1, record duration of step N
+                if (loadingStep > 1) {
+                    setStepDurations(prev => ({
+                        ...prev,
+                        [loadingStep - 1]: duration
+                    }));
+                }
+                stepStartTimeRef.current = now;
+            }, [loadingStep]);
             
             const [filters, setFilters] = useState({
                 nodeTypes: {
@@ -115,6 +139,8 @@
             const [layout, setLayout] = useState('cose'); // 'cose' or 'dagre'
             const [showEdgeLabels, setShowEdgeLabels] = useState(true);
             const [stats, setStats] = useState({ total: 0, defendants: 0, datasets: 0, products: 0, topDefendants: [] });
+            const [graphElements, setGraphElements] = useState([]);
+            const [isProcessing, setIsProcessing] = useState(false);
 
             const cyRef = useRef(null);
             const containerRef = useRef(null);
@@ -150,15 +176,16 @@
             // 1. Fetch File List
             useEffect(() => {
                 setLoading(true);
+                setLoadingStep(1); // Step 1: Loading Dataset
                 fetch('/api/files')
-                    .then(res => {
-                        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-                        return res.json();
-                    })
+                    .then(res => res.json())
                     .then(fileList => {
                         setFiles(fileList);
-                        if (fileList.length > 0) setSelectedFile(fileList[0]);
-                        else setLoading(false);
+                        if (fileList.length > 0) {
+                            setSelectedFile(fileList[0]);
+                        } else {
+                            setLoading(false);
+                        }
                     })
                     .catch(err => {
                         console.error("Failed to load files:", err);
@@ -175,24 +202,30 @@
                 const cached = sessionStorage.getItem(cacheKey);
                 
                 if (cached) {
-                    const parsed = JSON.parse(cached);
-                    setData(parsed);
-                    calculateStats(parsed);
-                    setLoading(false);
+                    setLoadingStep(1);
+                    setTimeout(() => {
+                        setLoadingStep(2); // Step 2: Data Structure Analysis
+                        const parsed = JSON.parse(cached);
+                        setData(parsed);
+                        calculateStats(parsed);
+                        setTimeout(() => setLoadingStep(3), 500); // Step 3: Node & Edge Extraction
+                    }, 500);
                     return;
                 }
 
                 setLoading(true);
+                setLoadingStep(1); // Step 1: Loading Dataset
                 setFocusTarget(null);
                 const url = `/api/cases?file_name=${selectedFile}`;
                 fetch(url)
                     .then(res => res.json())
                     .then(result => {
+                        setLoadingStep(2); // Step 2: Data Structure Analysis
                         const rawData = result.data || [];
                         sessionStorage.setItem(cacheKey, JSON.stringify(rawData));
                         setData(rawData);
                         calculateStats(rawData);
-                        setLoading(false);
+                        setTimeout(() => setLoadingStep(3), 500); // Step 3: Node & Edge Extraction
                     })
                     .catch(err => {
                         console.error("Failed to load data:", err);
@@ -201,24 +234,31 @@
                     });
             }, [selectedFile]);
 
-            const calculateStats = (rawData) => {
+            const calculateStats = async (rawData) => {
                 const defMap = {};
                 const datasets = new Set();
                 const products = new Set();
                 const uniqueLawsuits = new Set();
 
-                rawData.forEach(item => {
-                    const lawsuitId = item.case_no || item.case_name || item.system_id;
-                    if (lawsuitId) uniqueLawsuits.add(lawsuitId);
+                // Chunked processing to keep UI alive (1000 items per chunk)
+                const chunkSize = 1000;
+                for (let i = 0; i < rawData.length; i += chunkSize) {
+                    const chunk = rawData.slice(i, i + chunkSize);
+                    chunk.forEach(item => {
+                        const lawsuitId = item.case_no || item.case_name || item.system_id;
+                        if (lawsuitId) uniqueLawsuits.add(lawsuitId);
 
-                    const defendants = (item.defendant || '').split(',').map(s => s.trim()).filter(Boolean);
-                    defendants.forEach(d => {
-                        defMap[d] = (defMap[d] || 0) + 1;
+                        const defendants = (item.defendant || '').split(',').map(s => s.trim()).filter(Boolean);
+                        defendants.forEach(d => {
+                            defMap[d] = (defMap[d] || 0) + 1;
+                        });
+                        
+                        (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean).forEach(d => datasets.add(d));
+                        (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean).forEach(p => products.add(p));
                     });
-                    
-                    (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean).forEach(d => datasets.add(d));
-                    (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean).forEach(p => products.add(p));
-                });
+                    // Yield control back to browser to allow UI/timer updates
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
 
                 const topDefendants = Object.entries(defMap)
                     .sort((a, b) => b[1] - a[1])
@@ -234,115 +274,122 @@
                 });
             };
 
-            // 3. Build Graph Elements
-            const graphElements = useMemo(() => {
-                const nodes = new Map();
-                const edges = [];
+            // 3. Build Graph Elements (Async Chunked Version)
+            useEffect(() => {
+                if (data.length === 0) return;
 
-                const addNode = (id, label, type, data = {}) => {
-                    if (!id || nodes.has(id)) return;
-                    nodes.set(id, {
-                        data: { id, label, type, ...data }
+                const buildElements = async () => {
+                    setIsProcessing(true);
+                    const nodes = new Map();
+                    const edges = [];
+
+                    const addNode = (id, label, type, data = {}) => {
+                        if (!id || nodes.has(id)) return;
+                        nodes.set(id, {
+                            data: { id, label, type, ...data }
+                        });
+                    };
+
+                    const addEdge = (source, target, label, type) => {
+                        if (!source || !target) return;
+                        edges.push({
+                            data: { id: `${source}-${target}-${type}`, source, target, label, type }
+                        });
+                    };
+
+                    // Filter data based on UI state
+                    let filteredData = data.filter(item => {
+                        const matchesStatus = filters.status === 'ALL' || (item.status || '').includes(filters.status);
+                        const matchesCountry = filters.country === 'ALL' || (item.country || '').includes(filters.country);
+                        const year = parseInt((item.file_date || '').substring(0, 4));
+                        const matchesYear = isNaN(year) || (year >= filters.yearRange[0] && year <= filters.yearRange[1]);
+                        return matchesStatus && matchesCountry && matchesYear;
                     });
-                };
 
-                const addEdge = (source, target, label, type) => {
-                    if (!source || !target) return;
-                    edges.push({
-                        data: { id: `${source}-${target}-${type}`, source, target, label, type }
-                    });
-                };
-
-                // Filter data based on UI state
-                let filteredData = data.filter(item => {
-                    const matchesStatus = filters.status === 'ALL' || (item.status || '').includes(filters.status);
-                    
-                    // Country Matching - Now dynamic based on dataset values
-                    const matchesCountry = filters.country === 'ALL' || (item.country || '').includes(filters.country);
-
-                    const year = parseInt((item.file_date || '').substring(0, 4));
-                    const matchesYear = isNaN(year) || (year >= filters.yearRange[0] && year <= filters.yearRange[1]);
-                    return matchesStatus && matchesCountry && matchesYear;
-                });
-
-                // Apply Focus Target filter if set
-                if (focusTarget) {
-                    const { type, name } = focusTarget;
-                    filteredData = filteredData.filter(item => {
-                        if (type === 'PLAINTIFF') return (item.plaintiff || '').includes(name);
-                        if (type === 'DEFENDANT') return (item.defendant || '').includes(name);
-                        if (type === 'DATASET') return (item.target_data || '').includes(name);
-                        return true;
-                    });
-                }
-
-                filteredData.forEach(item => {
-                    const lawsuitId = item.case_no || item.case_name || item.system_id;
-                    if (!lawsuitId) return;
-
-                    // Add Lawsuit Node
-                    if (filters.nodeTypes.LAWSUIT) {
-                        addNode(lawsuitId, item.case_name, 'LAWSUIT', { 
-                            fullData: item,
-                            color: NODE_COLORS.LAWSUIT 
+                    if (focusTarget) {
+                        const { type, name } = focusTarget;
+                        filteredData = filteredData.filter(item => {
+                            if (type === 'PLAINTIFF') return (item.plaintiff || '').includes(name);
+                            if (type === 'DEFENDANT') return (item.defendant || '').includes(name);
+                            if (type === 'DATASET') return (item.target_data || '').includes(name);
+                            return true;
                         });
                     }
 
-                    // Plaintiffs
-                    const plaintiffs = (item.plaintiff || '').split(',').map(s => s.trim()).filter(Boolean);
-                    plaintiffs.forEach(p => {
-                        if (filters.nodeTypes.PLAINTIFF) {
-                            addNode(p, p, 'PLAINTIFF', { color: NODE_COLORS.PLAINTIFF });
-                            if (filters.nodeTypes.LAWSUIT) addEdge(p, lawsuitId, '제소', 'FILED_BY');
-                        }
-                    });
-
-                    // Defendants
-                    const defendants = (item.defendant || '').split(',').map(s => s.trim()).filter(Boolean);
-                    defendants.forEach(d => {
-                        if (filters.nodeTypes.DEFENDANT) {
-                            addNode(d, d, 'DEFENDANT', { color: NODE_COLORS.DEFENDANT });
-                            if (filters.nodeTypes.LAWSUIT) addEdge(d, lawsuitId, '피소', 'SUED_IN');
-                        }
+                    // Chunked Node/Edge Building (300 items per chunk)
+                    const chunkSize = 300;
+                    for (let i = 0; i < filteredData.length; i += chunkSize) {
+                        const chunk = filteredData.slice(i, i + chunkSize);
                         
-                        // Relationships between Defendant and Products/Datasets
-                        const dProducts = (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean);
-                        dProducts.forEach(p => {
-                            if (filters.nodeTypes.DEFENDANT && filters.nodeTypes.AI_PRODUCT) {
-                                addNode(p, p, 'AI_PRODUCT', { color: NODE_COLORS.AI_PRODUCT });
-                                addEdge(d, p, '개발', 'DEVELOPED_BY');
+                        chunk.forEach(item => {
+                            const lawsuitId = item.case_no || item.case_name || item.system_id;
+                            if (!lawsuitId) return;
+
+                            if (filters.nodeTypes.LAWSUIT) {
+                                addNode(lawsuitId, item.case_name, 'LAWSUIT', { 
+                                    fullData: item,
+                                    color: NODE_COLORS.LAWSUIT 
+                                });
                             }
+
+                            const plaintiffs = (item.plaintiff || '').split(',').map(s => s.trim()).filter(Boolean);
+                            plaintiffs.forEach(p => {
+                                if (filters.nodeTypes.PLAINTIFF) {
+                                    addNode(p, p, 'PLAINTIFF', { color: NODE_COLORS.PLAINTIFF });
+                                    if (filters.nodeTypes.LAWSUIT) addEdge(p, lawsuitId, '제소', 'FILED_BY');
+                                }
+                            });
+
+                            const defendants = (item.defendant || '').split(',').map(s => s.trim()).filter(Boolean);
+                            defendants.forEach(d => {
+                                if (filters.nodeTypes.DEFENDANT) {
+                                    addNode(d, d, 'DEFENDANT', { color: NODE_COLORS.DEFENDANT });
+                                    if (filters.nodeTypes.LAWSUIT) addEdge(d, lawsuitId, '피소', 'SUED_IN');
+                                }
+                                
+                                const dProducts = (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean);
+                                dProducts.forEach(p => {
+                                    if (filters.nodeTypes.DEFENDANT && filters.nodeTypes.AI_PRODUCT) {
+                                        addNode(p, p, 'AI_PRODUCT', { color: NODE_COLORS.AI_PRODUCT });
+                                        addEdge(d, p, '개발', 'DEVELOPED_BY');
+                                    }
+                                });
+
+                                const dDatasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
+                                dDatasets.forEach(ds => {
+                                    if (filters.nodeTypes.DEFENDANT && filters.nodeTypes.DATASET) {
+                                        addNode(ds, ds, 'DATASET', { color: NODE_COLORS.DATASET });
+                                        addEdge(d, ds, '학습에 사용', 'TRAINED_ON');
+                                    }
+                                });
+                            });
+
+                            const datasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
+                            datasets.forEach(ds => {
+                                if (filters.nodeTypes.DATASET) {
+                                    addNode(ds, ds, 'DATASET', { color: NODE_COLORS.DATASET });
+                                    if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, ds, '사용데이터', 'INVOLVES_DATA');
+                                }
+                            });
+
+                            const products = (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean);
+                            products.forEach(p => {
+                                if (filters.nodeTypes.AI_PRODUCT) {
+                                    addNode(p, p, 'AI_PRODUCT', { color: NODE_COLORS.AI_PRODUCT });
+                                    if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, p, '대상제품', 'TARGETS_PRODUCT');
+                                }
+                            });
                         });
+                        
+                        // Yield to browser to keep the timer/animations alive
+                        await new Promise(resolve => setTimeout(resolve, 0));
+                    }
 
-                        const dDatasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
-                        dDatasets.forEach(ds => {
-                            if (filters.nodeTypes.DEFENDANT && filters.nodeTypes.DATASET) {
-                                addNode(ds, ds, 'DATASET', { color: NODE_COLORS.DATASET });
-                                addEdge(d, ds, '학습에 사용', 'TRAINED_ON');
-                            }
-                        });
-                    });
+                    setGraphElements([...Array.from(nodes.values()), ...edges]);
+                    setIsProcessing(false);
+                };
 
-                    // Target Data
-                    const datasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
-                    datasets.forEach(ds => {
-                        if (filters.nodeTypes.DATASET) {
-                            addNode(ds, ds, 'DATASET', { color: NODE_COLORS.DATASET });
-                            if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, ds, '사용데이터', 'INVOLVES_DATA');
-                        }
-                    });
-
-                    // Target Products
-                    const products = (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean);
-                    products.forEach(p => {
-                        if (filters.nodeTypes.AI_PRODUCT) {
-                            addNode(p, p, 'AI_PRODUCT', { color: NODE_COLORS.AI_PRODUCT });
-                            if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, p, '대상제품', 'TARGETS_PRODUCT');
-                        }
-                    });
-                });
-
-                return [...Array.from(nodes.values()), ...edges];
+                buildElements();
             }, [data, filters, focusTarget]);
 
             // 4. Initialize Cytoscape (Persistent Instance)
@@ -424,21 +471,45 @@
             // 5. Update Elements and Run Layout
             useEffect(() => {
                 const cy = cyRef.current;
-                if (!cy) return;
+                if (!cy || isProcessing || graphElements.length === 0) return;
 
                 cy.batch(() => {
+                    setLoadingStep(4); // Step 4: Physics Engine Initialization
                     cy.elements().remove();
                     cy.add(graphElements);
                 });
 
                 // Wrap heavy layout in setTimeout to prevent blocking the timer/UI thread
                 setTimeout(() => {
-                    cy.layout({ 
+                    setLoadingStep(5); // Step 5: Optimizing Visualization Layout
+                    
+                    const l = cy.layout({ 
                         name: layout, 
-                        animate: graphElements.length < 200, 
+                        // Set animate to true to make it non-blocking
+                        animate: true, 
+                        refresh: 4, // Update UI more frequently
                         randomize: false,
-                        fit: true 
-                    }).run();
+                        fit: true,
+                        componentSpacing: 100,
+                        nodeOverlap: 20,
+                        nestingFactor: 1.2,
+                        gravity: 80,
+                        numIter: 1000,
+                        initialTemp: 200,
+                        coolingFactor: 0.95,
+                        minTemp: 1.0
+                    });
+                    
+                    // Hook into layoutstop to remove overlay
+                    l.one('layoutstop', () => {
+                        requestAnimationFrame(() => {
+                            setLoadingStep(6); // Step 6: Final Rendering
+                            setTimeout(() => setLoading(false), 1200); // Give user time to see Step 6
+                        });
+                        console.log("Layout complete, removing overlay.");
+                    });
+
+                    l.run();
 
                     // Update edge labels visibility
                     cy.edges().style('label', showEdgeLabels ? 'data(label)' : '');
@@ -457,11 +528,64 @@
                     {/* Loading Overlay */}
                     {loading && (
                         <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
-                            <div className="flex flex-col items-center">
-                                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                                <p className="text-blue-400 font-medium">
-                                    데이터를 분석 중입니다... (<span ref={timerDisplayRef}>0</span>초 경과)
-                                </p>
+                            <div className="flex flex-col items-center glass p-10 rounded-3xl border border-blue-500/30 shadow-[0_0_50px_rgba(59,130,246,0.15)] max-w-lg w-full">
+                                <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-8 shadow-[0_0_20px_rgba(59,130,246,0.5)]"></div>
+                                
+                                <div className="w-full space-y-6">
+                                    <div className="text-center">
+                                        <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">AI Litigation Lineage</h2>
+                                        <p className="text-blue-400 text-sm font-medium">그래프 엔진 분석 및 시각화 진행 중</p>
+                                    </div>
+
+                                    <div className="space-y-3 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
+                                        {[
+                                            "1단계: 데이터 세트 로드 중",
+                                            "2단계: 데이터 구조 분석 및 필터링",
+                                            "3단계: 그래프 노드 및 엣지 추출",
+                                            "4단계: 관계도 물리 연산 엔진 초기화",
+                                            "5단계: 최적의 시각화 레이아웃 배치 중",
+                                            "6단계: 통계 데이터 집계 및 최종 렌더링"
+                                        ].map((text, idx) => {
+                                            const stepNum = idx + 1;
+                                            const isActive = loadingStep === stepNum;
+                                            const isDone = loadingStep > stepNum;
+                                            
+                                            return (
+                                                <div key={stepNum} className={`flex items-center justify-between text-sm transition-all duration-300 ${isActive ? 'scale-105 origin-left' : ''}`}>
+                                                    <div className="flex items-center space-x-3">
+                                                        <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                                                            isActive ? 'bg-red-500 text-white animate-pulse' : 
+                                                            isDone ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-500'
+                                                        }`}>
+                                                            {isDone ? '✓' : stepNum}
+                                                        </div>
+                                                        <span className={`font-medium ${
+                                                            isActive ? 'text-red-500' : 
+                                                            isDone ? 'text-emerald-500' : 'text-slate-500'
+                                                        }`}>
+                                                            {text}
+                                                            {isDone && stepDurations[stepNum] && (
+                                                                <span className="ml-2 text-[10px] text-slate-400 font-normal">
+                                                                    (소요시간: {stepDurations[stepNum]}초)
+                                                                </span>
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                    {isActive && (
+                                                        <span className="text-[10px] text-red-400 animate-bounce uppercase font-bold tracking-tighter">Processing...</span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <div className="text-center pt-4 border-t border-slate-800">
+                                        <p className="text-slate-400 text-sm">
+                                            현재 <span id="elapsed-timer" className="text-blue-400 font-bold text-lg mx-1">0</span> 초 경과하였습니다.
+                                        </p>
+                                        <p className="text-[10px] text-slate-500 mt-2 uppercase tracking-widest">Large scale graph computation in progress</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     )}
