@@ -115,22 +115,35 @@ def get_version():
     Returns the current application version based on git tags and commit hash.
     """
     try:
+        import shutil
+        if not shutil.which('git'):
+            return {"version": "git-not-found", "commit": "unknown"}
+
         # Avoid 'dubious ownership' error in Docker
         subprocess.run(["git", "config", "--global", "--add", "safe.directory", "/app"], check=False)
         
         # Get the latest tag
         try:
-            version = subprocess.check_output(["git", "tag", "--sort=-v:refname"], stderr=subprocess.STDOUT).decode("utf-8").split('\n')[0].strip()
+            version = subprocess.check_output(["git", "tag", "--sort=-v:refname"], 
+                                             stderr=subprocess.STDOUT, 
+                                             cwd="/app").decode("utf-8").split('\n')[0].strip()
             if not version:
-                 version = subprocess.check_output(["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+                 version = subprocess.check_output(["git", "describe", "--tags", "--always"], 
+                                                  stderr=subprocess.STDOUT, 
+                                                  cwd="/app").decode("utf-8").strip()
         except:
-            version = subprocess.check_output(["git", "describe", "--tags", "--always"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+            version = subprocess.check_output(["git", "describe", "--tags", "--always"], 
+                                              stderr=subprocess.STDOUT, 
+                                              cwd="/app").decode("utf-8").strip()
             
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], stderr=subprocess.STDOUT).decode("utf-8").strip()
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], 
+                                         stderr=subprocess.STDOUT, 
+                                         cwd="/app").decode("utf-8").strip()
         return {"version": version, "commit": commit}
     except Exception as e:
         logger.error(f"Error getting git version: {str(e)}")
-        return {"version": "v1.0.0", "commit": "unknown"}
+        # Return error info in version field to help debugging
+        return {"version": f"error: {str(e)[:50]}", "commit": "unknown"}
 
 @app.get("/api/db-cases")
 def get_db_cases():
