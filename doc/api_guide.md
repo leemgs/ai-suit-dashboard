@@ -1,4 +1,5 @@
 # AI Litigation Dashboard API 가이드
+**현재 버전**: `{{APP_VERSION}}` (Commit: `{{COMMIT_HASH}}`)
 
 이 문서는 AI Litigation Dashboard에서 제공하는 REST API 엔드포인트에 대한 기술적인 세부 정보를 제공합니다.
 

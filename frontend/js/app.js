@@ -940,6 +940,8 @@ async function initApp() {
 // Case Detail View Back Button - Moved to top of DOMContentLoaded
 }
 
+let appVersionData = { version: 'unknown', commit: 'unknown' };
+
 async function loadAppVersion() {
     const logoLink = document.getElementById('logo-link');
     if (!logoLink) return;
@@ -948,6 +950,7 @@ async function loadAppVersion() {
         const response = await fetch('/api/version');
         if (!response.ok) throw new Error("Version fetch failed");
         const data = await response.json();
+        appVersionData = data;
         logoLink.title = `Version: ${data.version}\nCommit: ${data.commit}`;
     } catch (err) {
         console.warn("Could not load app version:", err);
@@ -987,6 +990,10 @@ async function openDocModal(type) {
             const response = await fetch(filePath);
             if (!response.ok) throw new Error("Documentation file not found.");
             let markdown = await response.text();
+            
+            // Replace version placeholders
+            markdown = markdown.replace(/{{APP_VERSION}}/g, appVersionData.version)
+                               .replace(/{{COMMIT_HASH}}/g, appVersionData.commit);
             
             // Add a link to Swagger if it's the API manual
             if (type === 'api') {
