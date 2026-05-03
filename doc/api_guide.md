@@ -39,6 +39,14 @@ MariaDB 데이터베이스에서 직접 소송 데이터를 가져옵니다.
 *   **Method**: `GET`
 *   **응답**: DB의 사건 목록을 포함한 `dict`.
 
+### 1.4 시스템 버전 정보 조회
+현재 실행 중인 애플리케이션의 Git Tag와 Commit Hash 정보를 반환합니다.
+
+*   **URL**: `/api/version`
+*   **Method**: `GET`
+*   **응답**: `{"version": "tag_name", "commit": "short_hash"}`
+*   **예시**: `{"version": "ver.20260503", "commit": "6e33742"}`
+
 ---
 
 ## 2. 분석 및 통계 엔드포인트 (Analysis & Statistics)
