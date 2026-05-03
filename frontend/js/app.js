@@ -951,7 +951,8 @@ async function loadAppVersion() {
         if (!response.ok) throw new Error("Version fetch failed");
         const data = await response.json();
         appVersionData = data;
-        logoLink.title = `Version: ${data.version}\nCommit: ${data.commit}`;
+        if (logoLink) logoLink.title = `Version: ${data.version}\nCommit: ${data.commit}\nDate: ${data.date}`;
+        return data;
     } catch (err) {
         console.warn("Could not load app version:", err);
     }
@@ -998,7 +999,8 @@ async function openDocModal(type) {
             
             // Replace version placeholders
             markdown = markdown.replace(/{{APP_VERSION}}/g, appVersionData.version)
-                               .replace(/{{COMMIT_HASH}}/g, appVersionData.commit);
+                               .replace(/{{COMMIT_HASH}}/g, appVersionData.commit)
+                               .replace(/{{COMMIT_DATE}}/g, appVersionData.date);
             
             // Add a link to Swagger if it's the API manual
             if (type === 'api') {

@@ -1,5 +1,5 @@
 # AI Litigation Dashboard API Guide
-**Current Version**: `{{APP_VERSION}}` (Commit: `{{COMMIT_HASH}}`)
+**Current Version**: `{{APP_VERSION}}` (Commit: `{{COMMIT_HASH}}`, `{{COMMIT_DATE}}`)
 
 This document provides technical details for the REST API endpoints available in the AI Litigation Dashboard.
 
@@ -45,8 +45,8 @@ Returns the Git Tag and Commit Hash information of the currently running applica
 
 *   **URL**: `/api/version`
 *   **Method**: `GET`
-*   **Response**: `{"version": "tag_name", "commit": "short_hash"}`
-*   **Example**: `{"version": "ver.20260503", "commit": "6e33742"}`
+*   **Response**: `{"version": "tag_name", "commit": "full_hash", "date": "commit_date"}`
+*   **Example**: `{"version": "ver.20260503", "commit": "721404f9...", "date": "May 3 19:14:33 2026"}`
 
 ---
 

@@ -1,5 +1,5 @@
 # AI Litigation Dashboard API 가이드
-**현재 버전**: `{{APP_VERSION}}` (Commit: `{{COMMIT_HASH}}`)
+**현재 버전**: `{{APP_VERSION}}` (Commit: `{{COMMIT_HASH}}`, `{{COMMIT_DATE}}`)
 
 이 문서는 AI Litigation Dashboard에서 제공하는 REST API 엔드포인트에 대한 기술적인 세부 정보를 제공합니다.
 
@@ -45,8 +45,8 @@ MariaDB 데이터베이스에서 직접 소송 데이터를 가져옵니다.
 
 *   **URL**: `/api/version`
 *   **Method**: `GET`
-*   **응답**: `{"version": "tag_name", "commit": "short_hash"}`
-*   **예시**: `{"version": "ver.20260503", "commit": "6e33742"}`
+*   **응답**: `{"version": "tag_name", "commit": "full_hash", "date": "commit_date"}`
+*   **예시**: `{"version": "ver.20260503", "commit": "721404f9...", "date": "May 3 19:14:33 2026"}`
 
 ---
 

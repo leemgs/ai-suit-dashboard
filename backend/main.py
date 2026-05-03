@@ -139,11 +139,24 @@ def get_version():
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], 
                                          stderr=subprocess.STDOUT, 
                                          cwd="/app").decode("utf-8").strip()
-        return {"version": version, "commit": commit}
+        
+        # Get commit date in "May 3 19:14:33 2026" format
+        try:
+            # Use LC_ALL=C to ensure English month names
+            env = os.environ.copy()
+            env["LC_ALL"] = "C"
+            date = subprocess.check_output(["git", "show", "-s", "--format=%cd", "--date=format:%b %-d %H:%M:%S %Y", "HEAD"], 
+                                          stderr=subprocess.STDOUT, 
+                                          cwd="/app",
+                                          env=env).decode("utf-8").strip()
+        except:
+            date = "unknown-date"
+            
+        return {"version": version, "commit": commit, "date": date}
     except Exception as e:
         logger.error(f"Error getting git version: {str(e)}")
         # Return error info in version field to help debugging
-        return {"version": f"error: {str(e)[:50]}", "commit": "unknown"}
+        return {"version": f"error: {str(e)[:50]}", "commit": "unknown", "date": "unknown"}
 
 @app.get("/api/db-cases")
 def get_db_cases():
