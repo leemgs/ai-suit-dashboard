@@ -966,6 +966,11 @@ async function openDocModal(type) {
 
     if (helpModal) helpModal.style.display = 'flex';
     
+    // Ensure version info is loaded before showing the manual
+    if (appVersionData.version === 'unknown') {
+        await loadAppVersion();
+    }
+    
     // Sync checkbox with localStorage
     if (dontShowCheckbox) {
         dontShowCheckbox.checked = localStorage.getItem('hide-user-guide') === 'true';
