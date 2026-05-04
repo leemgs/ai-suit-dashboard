@@ -30,7 +30,7 @@ const TRANSLATIONS = {
         nav_dataset_label: "데이터셋",
         btn_load_dataset: "📁 데이터셋 불러오기",
         nav_user_tools_label: "사용자 도구",
-        btn_user_tools: "🔍 사용자 도구",
+        btn_user_tools: "🛠️ 사용자 도구",
         nav_region_label: "지역",
         region_us: "국가: US (미국)",
         region_world: "국가: 전세계 (Global)",
@@ -45,14 +45,14 @@ const TRANSLATIONS = {
         st_closed: "사건 종결 (Closed)",
         nav_update_label: "갱신",
         btn_update_map: "지도 갱신 (Update Map)",
-        nav_report_label: "보고서",
+        nav_report_label: "AI REPORT",
         btn_monthly_report: "월간 보고서 생성",
         nav_stats_label: "통계",
-        btn_stats: "통계",
+        btn_stats: "📊 통계",
         nav_dataset_search_label: "조회",
-        btn_dataset_search: "데이터셋 소송 조회",
+        btn_dataset_search: "🔎 데이터셋 소송 조회",
         nav_relation_label: "관계",
-        btn_lineage: "Lineage (리니지)",
+        btn_lineage: "🕸️ Lineage (리니지)",
         nav_api_label: "API",
         btn_api_manual: "API 매뉴얼",
         nav_guide_label: "가이드",
@@ -134,7 +134,8 @@ const TRANSLATIONS = {
         title_country: "3. 국가별",
         title_decision: "4. 판결 결과별",
         title_target_data: "5. 학습 데이터별",
-        title_trend: "6. 시기별 추이",
+        nav_doc_label: "DOC",
+        select_doc: "문서 선택...",
         select_dataset: "데이터셋 선택..."
     },
     en: {
@@ -142,7 +143,7 @@ const TRANSLATIONS = {
         nav_dataset_label: "DATASET",
         btn_load_dataset: "📁 Load Dataset",
         nav_user_tools_label: "USER TOOLS",
-        btn_user_tools: "🔍 User Tools",
+        btn_user_tools: "🛠️ User Tools",
         nav_region_label: "REGION",
         region_us: "Country: US (USA)",
         region_world: "Country: Global",
@@ -157,14 +158,14 @@ const TRANSLATIONS = {
         st_closed: "Closed",
         nav_update_label: "UPDATE",
         btn_update_map: "Update Map",
-        nav_report_label: "REPORT",
+        nav_report_label: "AI REPORT",
         btn_monthly_report: "Monthly Report",
         nav_stats_label: "STATISTICS",
-        btn_stats: "Statistics",
+        btn_stats: "📊 Statistics",
         nav_dataset_search_label: "DATASET",
-        btn_dataset_search: "Dataset Search",
+        btn_dataset_search: "🔎 Dataset Search",
         nav_relation_label: "RELATION",
-        btn_lineage: "Lineage",
+        btn_lineage: "🕸️ Lineage",
         nav_api_label: "API",
         btn_api_manual: "API Manual",
         nav_guide_label: "GUIDE",
@@ -246,7 +247,8 @@ const TRANSLATIONS = {
         title_country: "3. By Country",
         title_decision: "4. By Decision",
         title_target_data: "5. By Target Data",
-        title_trend: "6. Litigation Trend",
+        nav_doc_label: "DOC",
+        select_doc: "Select Doc...",
         select_dataset: "Select Dataset..."
     }
 };
@@ -369,6 +371,11 @@ const FULL_NAMES = {
 let allCases = [];
 let currentFilteredCases = [];
 let currentVisibleCases = [];
+
+// Sidebar Pagination State
+let sidebarAllCases = [];
+let sidebarCurrentPage = 1;
+let sidebarPageSize = 15;
 
 document.addEventListener('DOMContentLoaded', async () => {
     // 1. Core UI Setup & Event Listeners (Priority - Must be attached BEFORE async work)
@@ -497,13 +504,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     }
 
-    const helpBtn = document.getElementById('help-btn');
-    const apiBtn = document.getElementById('api-guide-btn');
-    if (helpBtn) {
-        helpBtn.onclick = () => openDocModal('user');
-    }
-    if (apiBtn) {
-        apiBtn.onclick = () => openDocModal('api');
+    const docSelect = document.getElementById('doc-select');
+    if (docSelect) {
+        docSelect.onchange = (e) => {
+            const val = e.target.value;
+            if (val) {
+                openDocModal(val);
+                // Reset select to placeholder
+                e.target.value = "";
+            }
+        };
     }
 
     const themeSelect = document.getElementById('theme-select');
@@ -519,6 +529,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         const savedTheme = localStorage.getItem('dashboard-theme') || 'illustration';
         themeSelect.value = savedTheme;
         if (savedTheme !== 'none') document.body.classList.add(`theme-${savedTheme}`);
+    }
+
+    // Sidebar Page Size Control
+    const sidebarPageSizeSelect = document.getElementById('sidebar-page-size');
+    if (sidebarPageSizeSelect) {
+        sidebarPageSizeSelect.onchange = (e) => {
+            sidebarPageSize = parseInt(e.target.value);
+            sidebarCurrentPage = 1;
+            renderSidebar(sidebarAllCases);
+        };
     }
 
     const statsMenuBtn = document.getElementById('stats-menu-btn');
@@ -793,6 +813,7 @@ async function initApp() {
     const searchInput = document.getElementById('case-search');
     if (searchInput) {
         searchInput.addEventListener('input', () => {
+            sidebarCurrentPage = 1; // Reset to page 1 on search
             refreshVisualization();
         });
     }
@@ -1318,6 +1339,9 @@ function updateVisualization(cases, selectedStatuses) {
 
     // Automatically switch back to map view if we are in Statistics or Detail view
     ensureMapView();
+    
+    // Reset sidebar pagination on each global refresh
+    sidebarCurrentPage = 1;
 
     const countryType = document.getElementById('country-select').value;
     
@@ -1422,34 +1446,63 @@ function renderSidebar(cases, customTitle) {
     const list = document.getElementById('litigation-list');
     const title = document.getElementById('list-title');
     const searchInput = document.getElementById('case-search');
-    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const paginationContainer = document.getElementById('sidebar-pagination');
     const lang = localStorage.getItem('dashboard-lang') || 'ko';
     
     if (!list) return;
     
-    let displayCases = cases;
+    // Always sync with the global variable
+    sidebarAllCases = cases || [];
+    
+    // 1. Apply Search Filter
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    let filteredCases = sidebarAllCases;
+    if (query) {
+        filteredCases = sidebarAllCases.filter(c => 
+            (c.case_name || '').toLowerCase().includes(query) ||
+            (c.plaintiff || '').toLowerCase().includes(query) ||
+            (c.defendant || '').toLowerCase().includes(query) ||
+            (c.court || '').toLowerCase().includes(query) ||
+            (c.case_number || '').toLowerCase().includes(query)
+        );
+    }
 
     list.innerHTML = "";
 
+    // 2. Update Header Title
     if (title) {
         if (customTitle) {
             title.innerHTML = customTitle;
-        } else if (!title.innerHTML.includes('btn-reset-sidebar')) {
+        } else {
             const baseTitle = TRANSLATIONS[lang].case_details_title || 'Case Details';
-            title.textContent = `${baseTitle} (${displayCases.length})`;
+            title.textContent = `${baseTitle} (${filteredCases.length})`;
         }
     }
 
-    if (displayCases.length === 0) {
+    // 3. Handle Empty State
+    if (filteredCases.length === 0) {
         let msg = query 
             ? (TRANSLATIONS[lang].empty_msg_no_query || 'No cases found for "{query}".').replace('{query}', query)
             : (TRANSLATIONS[lang].empty_msg_no_search || 'No cases match the selected filters.');
         list.innerHTML = `<p class="empty-msg">${msg}</p>`;
+        if (paginationContainer) paginationContainer.innerHTML = "";
         return;
     }
 
-    // Performance optimization: Show first 100 items only
-    displayCases.slice(0, 100).forEach((c, index) => {
+    // 4. Pagination Slicing
+    // Ensure sidebarPageSize is valid
+    const pageSize = parseInt(sidebarPageSize) || 15;
+    const totalPages = Math.ceil(filteredCases.length / pageSize);
+    
+    if (sidebarCurrentPage > totalPages) sidebarCurrentPage = totalPages;
+    if (sidebarCurrentPage < 1) sidebarCurrentPage = 1;
+
+    const start = (sidebarCurrentPage - 1) * pageSize;
+    const end = start + pageSize;
+    const paginatedCases = filteredCases.slice(start, end);
+
+    // 5. Render Page Items
+    paginatedCases.forEach((c, index) => {
         const item = document.createElement('div');
         item.className = 'case-item';
         item.style.animationDelay = `${index * 0.03}s`;
@@ -1467,6 +1520,70 @@ function renderSidebar(cases, customTitle) {
         item.onclick = () => showCaseDetail(c);
         list.appendChild(item);
     });
+
+    // 6. Render Pagination Controls
+    renderSidebarPagination(filteredCases.length);
+}
+
+function renderSidebarPagination(totalItems) {
+    const container = document.getElementById('sidebar-pagination');
+    if (!container) return;
+    
+    container.innerHTML = "";
+    const pageSize = parseInt(sidebarPageSize) || 15;
+    const totalPages = Math.ceil(totalItems / pageSize);
+    if (totalPages <= 1) return;
+
+    // Page Info (e.g., "1 - 15 of 27")
+    const start = (sidebarCurrentPage - 1) * pageSize + 1;
+    const end = Math.min(sidebarCurrentPage * pageSize, totalItems);
+    const info = document.createElement('div');
+    info.style.width = '100%';
+    info.style.textAlign = 'center';
+    info.style.fontSize = '0.7rem';
+    info.style.color = 'var(--text-muted)';
+    info.style.marginBottom = '10px';
+    info.textContent = `${start} - ${end} of ${totalItems}`;
+    container.appendChild(info);
+
+    const btnWrapper = document.createElement('div');
+    btnWrapper.style.display = 'flex';
+    btnWrapper.style.justifyContent = 'center';
+    btnWrapper.style.gap = '5px';
+    btnWrapper.style.width = '100%';
+
+    const createBtn = (text, page, isActive = false, isDisabled = false) => {
+        const btn = document.createElement('button');
+        btn.className = `pagination-btn ${isActive ? 'active' : ''}`;
+        btn.textContent = text;
+        btn.disabled = isDisabled;
+        if (!isDisabled && !isActive) {
+            btn.onclick = () => {
+                sidebarCurrentPage = page;
+                renderSidebar(sidebarAllCases);
+                const list = document.getElementById('litigation-list');
+                if (list) list.scrollTop = 0;
+            };
+        }
+        return btn;
+    };
+
+    // Prev Button
+    btnWrapper.appendChild(createBtn('«', sidebarCurrentPage - 1, false, sidebarCurrentPage === 1));
+
+    // Page Numbers
+    let startPage = Math.max(1, sidebarCurrentPage - 2);
+    let endPage = Math.min(totalPages, startPage + 4);
+    if (endPage === totalPages) startPage = Math.max(1, endPage - 4);
+
+    for (let i = startPage; i <= endPage; i++) {
+        btnWrapper.appendChild(createBtn(i, i, i === sidebarCurrentPage));
+    }
+
+    // Next Button
+    btnWrapper.appendChild(createBtn('»', sidebarCurrentPage + 1, false, sidebarCurrentPage === totalPages));
+    
+    container.appendChild(btnWrapper);
 }
 
 function extractCountry(countryText) {

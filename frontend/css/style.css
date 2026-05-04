@@ -541,7 +541,7 @@ select option {
 
 /* Visualize Button - Vibrant Primary */
 .visualize-btn {
-    background: linear-gradient(135deg, var(--primary) 0%, #4338ca 100%);
+    background: var(--primary);
     color: white;
     border: none;
     padding: 8px 14px;
@@ -551,11 +551,12 @@ select option {
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .visualize-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 8px 20px var(--primary-glow);
     filter: brightness(1.1);
 }
 
@@ -599,6 +600,30 @@ select option {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
+#theme-select {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    appearance: auto;
+}
+
+#theme-select:hover {
+    border-color: var(--border-bright);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#theme-select option {
+    background: var(--bg-dark);
+    color: var(--text-dim);
+}
+
 /* Dataset Load Modal Specific Styles */
 #open-dataset-modal-btn {
     background: var(--primary);
@@ -722,11 +747,11 @@ main {
     border-radius: 20px;
     border: 1px solid var(--border);
     padding: 28px;
-    overflow-y: auto;
+    overflow: hidden; /* Changed from overflow-y: auto */
     backdrop-filter: blur(12px);
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 24px; /* Slightly reduced gap */
     box-shadow: 0 10px 40px rgba(0,0,0,0.2);
 }
 
@@ -843,17 +868,11 @@ main {
 }
 
 /* Litigation List in Sidebar */
-.list-section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
-.litigation-list {
+.case-list-sidebar {
     flex: 1;
     overflow-y: auto;
     padding-right: 8px;
+    min-height: 0; /* Critical for flex scrolling */
 }
 
 #status-display .total-count {
@@ -877,11 +896,11 @@ main {
 }
 
 /* Custom Scrollbar */
-.litigation-list::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .map-container::-webkit-scrollbar {
+.case-list-sidebar::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .map-container::-webkit-scrollbar {
     width: 6px;
 }
 
-.litigation-list::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb, .map-container::-webkit-scrollbar-thumb {
+.case-list-sidebar::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb, .map-container::-webkit-scrollbar-thumb {
     background: var(--border-bright);
     border-radius: 10px;
 }
@@ -946,6 +965,48 @@ main {
     color: var(--text-muted);
     padding: 40px 20px;
     font-style: italic;
+}
+
+/* Pagination Styles */
+.pagination-container {
+    padding: 10px 0;
+}
+
+.pagination-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.pagination-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: transparent;
 }
 
 /* Map Container Styling */

@@ -33,11 +33,11 @@
             </div>
             <div class="control-group">
                 <label data-i18n="nav_user_tools_label">USER TOOLS</label>
-                <button id="open-search-tools-btn" class="visualize-btn" style="background: #2563eb; color: white; border: none; font-weight: bold;" data-i18n="btn_user_tools">🔍 사용자 도구</button>
+                <button id="open-search-tools-btn" class="visualize-btn" data-i18n="btn_user_tools">🔍 사용자 도구</button>
             </div>
             <div class="control-group">
                 <label data-i18n="nav_dataset_search_label">DATASET SEARCH</label>
-                <button id="header-dataset-search-btn" class="visualize-btn" style="background: #2563eb;" data-i18n="btn_dataset_search">데이터셋 소송 조회</button>
+                <button id="header-dataset-search-btn" class="visualize-btn" data-i18n="btn_dataset_search">데이터셋 소송 조회</button>
             </div>
             <div class="control-group">
                 <label data-i18n="nav_stats_label">STATISTICS</label>
@@ -57,12 +57,12 @@
                 <button id="report-menu-btn" class="help-btn" data-i18n="btn_monthly_report">월간 보고서 생성</button>
             </div>
             <div class="control-group">
-                <label data-i18n="nav_api_label">API</label>
-                <button id="api-guide-btn" class="help-btn" data-i18n="btn_api_manual">API Manual</button>
-            </div>
-            <div class="control-group">
-                <label data-i18n="nav_guide_label">GUIDE</label>
-                <button id="help-btn" class="help-btn" data-i18n="btn_user_guide">User Guide</button>
+                <label data-i18n="nav_doc_label">DOC</label>
+                <select id="doc-select" class="help-btn" style="min-width: 140px; height: 35px; padding: 0 10px; appearance: auto;">
+                    <option value="" disabled selected data-i18n="select_doc">문서 선택...</option>
+                    <option value="api" data-i18n="btn_api_manual">API Manual</option>
+                    <option value="user" data-i18n="btn_user_guide">User Guide</option>
+                </select>
             </div>
             <div class="control-group theme-control">
                 <label for="theme-select" data-i18n="theme_label">Style:</label>
@@ -85,8 +85,19 @@
 
     <main>
         <aside class="sidebar">
-            <header class="sidebar-header">
+            <header class="sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 id="list-title" data-i18n="case_details_title">Case Details</h2>
+                <div class="sidebar-page-size-ctrl" style="display: flex; align-items: center; gap: 8px;">
+                    <label data-i18n="page_size_label" style="font-size: 0.65rem; color: var(--text-muted); font-weight: 800; white-space: nowrap;">Page Size:</label>
+                    <select id="sidebar-page-size" style="min-width: 70px; height: 28px; padding: 0 8px; font-size: 0.75rem; border-radius: 6px;">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="15" selected>15</option>
+                        <option value="30">30</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
             </header>
             
             <!-- Global Search Box -->
@@ -97,6 +108,11 @@
 
             <div id="litigation-list" class="case-list-sidebar">
                 <!-- Cases dynamically populated here -->
+            </div>
+
+            <!-- Sidebar Pagination -->
+            <div id="sidebar-pagination" class="pagination-container" style="margin-top: auto; padding-top: 15px; border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 8px;">
+                <!-- Pagination buttons injected here -->
             </div>
         </aside>
 
