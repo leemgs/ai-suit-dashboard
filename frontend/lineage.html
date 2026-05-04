@@ -10,6 +10,11 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    <script src="https://unpkg.com/layout-base/layout-base.js"></script>
+    <script src="https://unpkg.com/cose-base/cose-base.js"></script>
+    <script src="https://unpkg.com/cytoscape-fcose/cytoscape-fcose.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/papaparse/5.4.1/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.8.1/prop-types.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
@@ -32,6 +37,35 @@
             background: rgba(30, 41, 59, 0.7);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Dedicated Async Timer Styles - Using Compositor-Thread CSS Animation */
+        @property --t {
+            syntax: '<integer>';
+            initial-value: 0;
+            inherits: false;
+        }
+        #async-timer-value {
+            animation: tick 3600s steps(3600); /* 1 hour timer capacity */
+            counter-reset: t var(--t);
+            display: inline-block;
+            min-width: 1.5rem;
+        }
+        #async-timer-value::after {
+            content: counter(t);
+        }
+        @keyframes tick {
+            from { --t: 0; }
+            to { --t: 3600; }
+        }
+        #async-timer-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 3rem;
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: #60a5fa;
+            font-size: 1.25rem;
         }
     </style>
 </head>
@@ -81,49 +115,45 @@
             const timerRef = useRef(null);
             const startTimeRef = useRef(null);
 
-            // Robust Vanilla JS Timer to bypass React re-renders during heavy layout
+            // Timer is now fully decoupled and starts immediately in the HTML body
             useEffect(() => {
-                if (loading) {
-                    startTimeRef.current = Date.now();
-                    
-                    const updateTimer = () => {
-                        if (startTimeRef.current) {
-                            const now = Date.now();
-                            const elapsed = (now - startTimeRef.current) / 1000;
-                            const timerEl = document.getElementById('elapsed-timer');
-                            if (timerEl) {
-                                // Display with 1 decimal place for higher perceived precision if desired, 
-                                // but user asked for seconds. I'll stick to floor but check more frequently.
-                                timerEl.innerText = Math.floor(elapsed);
-                            }
-                            timerRef.current = setTimeout(updateTimer, 100); // 100ms for high precision
-                        }
-                    };
-                    timerRef.current = setTimeout(updateTimer, 100);
-                } else {
-                    if (timerRef.current) clearTimeout(timerRef.current);
-                    startTimeRef.current = null;
+                if (!loading) {
+                    // Reset global timer if needed when loading finishes
                 }
-                return () => {
-                    if (timerRef.current) clearTimeout(timerRef.current);
-                };
             }, [loading]);
 
             // Track step durations
             useEffect(() => {
                 const now = Date.now();
-                const duration = ((now - stepStartTimeRef.current) / 1000).toFixed(1);
                 
                 // When moving from step N to N+1, record duration of step N
                 if (loadingStep > 1) {
+                    const duration = ((now - stepStartTimeRef.current) / 1000).toFixed(1);
                     setStepDurations(prev => ({
                         ...prev,
                         [loadingStep - 1]: duration
                     }));
+                    
+                    // Force immediate update of total timer element on step change
+                    if (startTimeRef.current) {
+                        const totalElapsed = Math.floor((now - startTimeRef.current) / 1000);
+                        const timerEl = document.getElementById('elapsed-timer');
+                        if (timerEl) timerEl.innerText = totalElapsed;
+                    }
                 }
                 stepStartTimeRef.current = now;
-            }, [loadingStep]);
+                
+                // If we reach the final step, calculate its duration too when loading finishes
+                if (!loading && loadingStep === 6) {
+                    // This is handled by the setLoading(false) call usually, but let's be safe
+                }
+            }, [loadingStep, loading]);
             
+            // Debugging Logger
+            const logPerf = (label, duration) => {
+                console.log(`%c[PERF] ${label}: %c${duration}s`, "color: #3b82f6; font-weight: bold", "color: #fbbf24; font-weight: bold");
+            };
+
             const [filters, setFilters] = useState({
                 nodeTypes: {
                     PLAINTIFF: true,
@@ -136,11 +166,13 @@
                 country: 'ALL',
                 yearRange: [2018, 2026]
             });
-            const [layout, setLayout] = useState('cose'); // 'cose' or 'dagre'
+            const [layout, setLayout] = useState('fcose'); // 'fcose', 'cose' or 'dagre'
             const [showEdgeLabels, setShowEdgeLabels] = useState(true);
             const [stats, setStats] = useState({ total: 0, defendants: 0, datasets: 0, products: 0, topDefendants: [] });
             const [graphElements, setGraphElements] = useState([]);
             const [isProcessing, setIsProcessing] = useState(false);
+            
+            const processWorkerRef = useRef(null);
 
             const cyRef = useRef(null);
             const containerRef = useRef(null);
@@ -175,11 +207,14 @@
 
             // 1. Fetch File List
             useEffect(() => {
+                console.log("%c🚀 AI Litigation Lineage Debugger Started", "background: #1e293b; color: #3b82f6; padding: 10px; font-weight: bold; border-radius: 5px;");
                 setLoading(true);
-                setLoadingStep(1); // Step 1: Loading Dataset
+                setLoadingStep(1); 
+                const t0 = performance.now();
                 fetch('/api/files')
                     .then(res => res.json())
                     .then(fileList => {
+                        logPerf("File List Fetch", ((performance.now() - t0)/1000).toFixed(3));
                         setFiles(fileList);
                         if (fileList.length > 0) {
                             setSelectedFile(fileList[0]);
@@ -217,12 +252,20 @@
                 setLoadingStep(1); // Step 1: Loading Dataset
                 setFocusTarget(null);
                 const url = `/api/cases?file_name=${selectedFile}`;
+                console.log(`%c📡 Fetching data for: ${selectedFile}`, "color: #60a5fa");
+                const t0 = performance.now();
                 fetch(url)
                     .then(res => res.json())
                     .then(result => {
+                        logPerf("Dataset Download", ((performance.now() - t0)/1000).toFixed(3));
                         setLoadingStep(2); // Step 2: Data Structure Analysis
                         const rawData = result.data || [];
-                        sessionStorage.setItem(cacheKey, JSON.stringify(rawData));
+                        
+                        // Defer storage to avoid blocking the main thread immediately
+                        setTimeout(() => {
+                            sessionStorage.setItem(cacheKey, JSON.stringify(rawData));
+                        }, 1000);
+
                         setData(rawData);
                         calculateStats(rawData);
                         setTimeout(() => setLoadingStep(3), 500); // Step 3: Node & Edge Extraction
@@ -235,6 +278,8 @@
             }, [selectedFile]);
 
             const calculateStats = async (rawData) => {
+                console.log("%c📊 Calculating Statistics...", "color: #a78bfa");
+                const t0 = performance.now();
                 const defMap = {};
                 const datasets = new Set();
                 const products = new Set();
@@ -272,125 +317,97 @@
                     products: products.size,
                     topDefendants
                 });
+                logPerf("Statistics Calculation", ((performance.now() - t0)/1000).toFixed(3));
             };
 
-            // 3. Build Graph Elements (Async Chunked Version)
+            // 3. Optimized Data Processing via Web Worker
             useEffect(() => {
                 if (data.length === 0) return;
 
-                const buildElements = async () => {
+                const startProcessing = () => {
                     setIsProcessing(true);
-                    const nodes = new Map();
-                    const edges = [];
+                    setLoadingStep(3); // Step 3: Node & Edge Extraction
+                    
+                    // Create Worker for background processing
+                    const workerBlob = new Blob([`
+                        onmessage = function(e) {
+                            const { data, filters, NODE_COLORS } = e.data;
+                            const nodes = new Map();
+                            const edges = new Map();
 
-                    const addNode = (id, label, type, data = {}) => {
-                        if (!id || nodes.has(id)) return;
-                        nodes.set(id, {
-                            data: { id, label, type, ...data }
-                        });
-                    };
+                            const addNode = (id, label, type, nodeData = {}) => {
+                                if (!id || nodes.has(id)) return;
+                                nodes.set(id, { data: { id, label, type, ...nodeData } });
+                            };
 
-                    const addEdge = (source, target, label, type) => {
-                        if (!source || !target) return;
-                        edges.push({
-                            data: { id: `${source}-${target}-${type}`, source, target, label, type }
-                        });
-                    };
+                            const addEdge = (source, target, label, type) => {
+                                if (!source || !target) return;
+                                const edgeId = \`\${source}-\${target}-\${type}\`;
+                                if (edges.has(edgeId)) return;
+                                edges.set(edgeId, { data: { id: edgeId, source, target, label, type } });
+                            };
 
-                    // Filter data based on UI state
-                    let filteredData = data.filter(item => {
-                        const matchesStatus = filters.status === 'ALL' || (item.status || '').includes(filters.status);
-                        const matchesCountry = filters.country === 'ALL' || (item.country || '').includes(filters.country);
-                        const year = parseInt((item.file_date || '').substring(0, 4));
-                        const matchesYear = isNaN(year) || (year >= filters.yearRange[0] && year <= filters.yearRange[1]);
-                        return matchesStatus && matchesCountry && matchesYear;
-                    });
+                            // Filtering and Building
+                            data.forEach(item => {
+                                // Apply Filters
+                                const matchesStatus = filters.status === 'ALL' || (item.status || '').includes(filters.status);
+                                const matchesCountry = filters.country === 'ALL' || (item.country || '').includes(filters.country);
+                                if (!matchesStatus || !matchesCountry) return;
 
-                    if (focusTarget) {
-                        const { type, name } = focusTarget;
-                        filteredData = filteredData.filter(item => {
-                            if (type === 'PLAINTIFF') return (item.plaintiff || '').includes(name);
-                            if (type === 'DEFENDANT') return (item.defendant || '').includes(name);
-                            if (type === 'DATASET') return (item.target_data || '').includes(name);
-                            return true;
-                        });
-                    }
-
-                    // Chunked Node/Edge Building (300 items per chunk)
-                    const chunkSize = 300;
-                    for (let i = 0; i < filteredData.length; i += chunkSize) {
-                        const chunk = filteredData.slice(i, i + chunkSize);
-                        
-                        chunk.forEach(item => {
-                            const lawsuitId = item.case_no || item.case_name || item.system_id;
-                            if (!lawsuitId) return;
-
-                            if (filters.nodeTypes.LAWSUIT) {
-                                addNode(lawsuitId, item.case_name, 'LAWSUIT', { 
-                                    fullData: item,
-                                    color: NODE_COLORS.LAWSUIT 
-                                });
-                            }
-
-                            const plaintiffs = (item.plaintiff || '').split(',').map(s => s.trim()).filter(Boolean);
-                            plaintiffs.forEach(p => {
-                                if (filters.nodeTypes.PLAINTIFF) {
-                                    addNode(p, p, 'PLAINTIFF', { color: NODE_COLORS.PLAINTIFF });
-                                    if (filters.nodeTypes.LAWSUIT) addEdge(p, lawsuitId, '제소', 'FILED_BY');
-                                }
-                            });
-
-                            const defendants = (item.defendant || '').split(',').map(s => s.trim()).filter(Boolean);
-                            defendants.forEach(d => {
-                                if (filters.nodeTypes.DEFENDANT) {
-                                    addNode(d, d, 'DEFENDANT', { color: NODE_COLORS.DEFENDANT });
-                                    if (filters.nodeTypes.LAWSUIT) addEdge(d, lawsuitId, '피소', 'SUED_IN');
-                                }
+                                const lawsuitId = item.case_no || item.case_name || item.system_id;
+                                if (!lawsuitId) return;
                                 
-                                const dProducts = (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean);
-                                dProducts.forEach(p => {
-                                    if (filters.nodeTypes.DEFENDANT && filters.nodeTypes.AI_PRODUCT) {
-                                        addNode(p, p, 'AI_PRODUCT', { color: NODE_COLORS.AI_PRODUCT });
-                                        addEdge(d, p, '개발', 'DEVELOPED_BY');
+                                if (filters.nodeTypes.LAWSUIT) {
+                                    addNode(lawsuitId, item.case_name, 'LAWSUIT', { fullData: item, color: NODE_COLORS.LAWSUIT });
+                                }
+
+                                const plaintiffs = (item.plaintiff || '').split(',').map(s => s.trim()).filter(Boolean);
+                                plaintiffs.forEach(p => {
+                                    if (filters.nodeTypes.PLAINTIFF) {
+                                        addNode(p, p, 'PLAINTIFF', { color: NODE_COLORS.PLAINTIFF });
+                                        if (filters.nodeTypes.LAWSUIT) addEdge(p, lawsuitId, '제소', 'FILED_BY');
                                     }
                                 });
 
-                                const dDatasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
-                                dDatasets.forEach(ds => {
-                                    if (filters.nodeTypes.DEFENDANT && filters.nodeTypes.DATASET) {
+                                const defendants = (item.defendant || '').split(',').map(s => s.trim()).filter(Boolean);
+                                defendants.forEach(d => {
+                                    if (filters.nodeTypes.DEFENDANT) {
+                                        addNode(d, d, 'DEFENDANT', { color: NODE_COLORS.DEFENDANT });
+                                        if (filters.nodeTypes.LAWSUIT) addEdge(d, lawsuitId, '피소', 'SUED_IN');
+                                    }
+                                });
+                                
+                                const datasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
+                                datasets.forEach(ds => {
+                                    if (filters.nodeTypes.DATASET) {
                                         addNode(ds, ds, 'DATASET', { color: NODE_COLORS.DATASET });
-                                        addEdge(d, ds, '학습에 사용', 'TRAINED_ON');
+                                        if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, ds, '사용데이터', 'INVOLVES_DATA');
                                     }
                                 });
                             });
 
-                            const datasets = (item.target_data || '').split(',').map(s => s.trim()).filter(Boolean);
-                            datasets.forEach(ds => {
-                                if (filters.nodeTypes.DATASET) {
-                                    addNode(ds, ds, 'DATASET', { color: NODE_COLORS.DATASET });
-                                    if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, ds, '사용데이터', 'INVOLVES_DATA');
-                                }
+                            postMessage({ 
+                                elements: [...Array.from(nodes.values()), ...Array.from(edges.values())]
                             });
+                        };
+                    `], { type: 'application/javascript' });
 
-                            const products = (item.target_product || '').split(',').map(s => s.trim()).filter(Boolean);
-                            products.forEach(p => {
-                                if (filters.nodeTypes.AI_PRODUCT) {
-                                    addNode(p, p, 'AI_PRODUCT', { color: NODE_COLORS.AI_PRODUCT });
-                                    if (filters.nodeTypes.LAWSUIT) addEdge(lawsuitId, p, '대상제품', 'TARGETS_PRODUCT');
-                                }
-                            });
-                        });
-                        
-                        // Yield to browser to keep the timer/animations alive
-                        await new Promise(resolve => setTimeout(resolve, 0));
-                    }
+                    if (processWorkerRef.current) processWorkerRef.current.terminate();
+                    processWorkerRef.current = new Worker(URL.createObjectURL(workerBlob));
 
-                    setGraphElements([...Array.from(nodes.values()), ...edges]);
-                    setIsProcessing(false);
+                    processWorkerRef.current.onmessage = (e) => {
+                        setGraphElements(e.data.elements);
+                        setIsProcessing(false);
+                    };
+
+                    processWorkerRef.current.postMessage({ data, filters, NODE_COLORS });
                 };
 
-                buildElements();
-            }, [data, filters, focusTarget]);
+                startProcessing();
+                return () => {
+                    if (processWorkerRef.current) processWorkerRef.current.terminate();
+                };
+            }, [data, filters]);
 
             // 4. Initialize Cytoscape (Persistent Instance)
             useEffect(() => {
@@ -481,32 +498,49 @@
 
                 // Wrap heavy layout in setTimeout to prevent blocking the timer/UI thread
                 setTimeout(() => {
+                    console.log("%c🎨 Running Graph Layout Engine...", "color: #10b981");
+                    const t0 = performance.now();
                     setLoadingStep(5); // Step 5: Optimizing Visualization Layout
                     
-                    const l = cy.layout({ 
-                        name: layout, 
-                        // Set animate to true to make it non-blocking
-                        animate: true, 
-                        refresh: 4, // Update UI more frequently
-                        randomize: false,
+                    const layoutConfig = {
+                        name: layout,
+                        animate: true,
+                        refresh: 5,
                         fit: true,
-                        componentSpacing: 100,
+                        padding: 30,
                         nodeOverlap: 20,
-                        nestingFactor: 1.2,
-                        gravity: 80,
-                        numIter: 1000,
-                        initialTemp: 200,
-                        coolingFactor: 0.95,
-                        minTemp: 1.0
-                    });
+                        componentSpacing: 100
+                    };
+
+                    // Specific optimizations for fcose (Fast COSE)
+                    if (layout === 'fcose') {
+                        Object.assign(layoutConfig, {
+                            quality: 'proof', // Fastest quality
+                            randomize: false,
+                            packComponents: true,
+                            nodeRepulsion: 4500,
+                            idealEdgeLength: 100,
+                            sampleSize: 20, // Reduced from 50 for speed
+                            numIter: 500 // Reduced from 1000 for speed
+                        });
+                    } else if (layout === 'cose') {
+                        Object.assign(layoutConfig, {
+                            numIter: 300, // Reduced for speed
+                            initialTemp: 100,
+                            coolingFactor: 0.8 // Faster cooling
+                        });
+                    }
+
+                    const l = cy.layout(layoutConfig);
                     
                     // Hook into layoutstop to remove overlay
                     l.one('layoutstop', () => {
+                        logPerf("Layout Calculation", ((performance.now() - t0)/1000).toFixed(3));
                         requestAnimationFrame(() => {
                             setLoadingStep(6); // Step 6: Final Rendering
-                            setTimeout(() => setLoading(false), 1200); // Give user time to see Step 6
+                            setTimeout(() => setLoading(false), 500); 
                         });
-                        console.log("Layout complete, removing overlay.");
+                        console.log("%c✅ Lineage Graph Generation Complete!", "color: #10b981; font-weight: bold");
                     });
 
                     l.run();
@@ -534,22 +568,20 @@
                                 <div className="w-full space-y-6">
                                     <div className="text-center">
                                         <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">AI Litigation Lineage</h2>
-                                        <p className="text-blue-400 text-sm font-medium">그래프 엔진 분석 및 시각화 진행 중</p>
                                     </div>
-
-                                    <div className="space-y-3 bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
+                                    
+                                    {/* ROW 1: Detailed Step Progress */}
+                                    <div className="space-y-3 mb-8 bg-slate-900/50 p-4 rounded-lg border border-slate-800">
                                         {[
-                                            "1단계: 데이터 세트 로드 중",
-                                            "2단계: 데이터 구조 분석 및 필터링",
-                                            "3단계: 그래프 노드 및 엣지 추출",
-                                            "4단계: 관계도 물리 연산 엔진 초기화",
-                                            "5단계: 최적의 시각화 레이아웃 배치 중",
-                                            "6단계: 통계 데이터 집계 및 최종 렌더링"
-                                        ].map((text, idx) => {
-                                            const stepNum = idx + 1;
+                                            { stepNum: 1, text: "데이터 세트 로드 중" },
+                                            { stepNum: 2, text: "데이터 구조 분석 및 필터링" },
+                                            { stepNum: 3, text: "그래프 노드 및 엣지 추출" },
+                                            { stepNum: 4, text: "관계도 물리 연산 엔진 초기화" },
+                                            { stepNum: 5, text: "최적의 시각화 레이아웃 배치 중" },
+                                            { stepNum: 6, text: "통계 데이터 집계 및 최종 렌더링" }
+                                        ].map(({ stepNum, text }) => {
                                             const isActive = loadingStep === stepNum;
                                             const isDone = loadingStep > stepNum;
-                                            
                                             return (
                                                 <div key={stepNum} className={`flex items-center justify-between text-sm transition-all duration-300 ${isActive ? 'scale-105 origin-left' : ''}`}>
                                                     <div className="flex items-center space-x-3">
@@ -579,11 +611,18 @@
                                         })}
                                     </div>
 
-                                    <div className="text-center pt-4 border-t border-slate-800">
-                                        <p className="text-slate-400 text-sm">
-                                            현재 <span id="elapsed-timer" className="text-blue-400 font-bold text-lg mx-1">0</span> 초 경과하였습니다.
-                                        </p>
-                                        <p className="text-[10px] text-slate-500 mt-2 uppercase tracking-widest">Large scale graph computation in progress</p>
+                                    {/* ROW 2: Total Accurate Timer Section (Vanilla JS Driven) */}
+                                    <div className="text-center pt-6 border-t-2 border-blue-500/20">
+                                        <div className="inline-block px-4 py-2 bg-blue-500/10 rounded-full border border-blue-500/20 mb-2">
+                                            <p className="text-slate-300 text-sm font-semibold flex items-center justify-center">
+                                                <span className="mr-2">⏱️</span> 총 경과 시간: 
+                                                <span className="mx-2">
+                                                    <span id="global-timer-value" className="text-blue-400 text-2xl">0</span>
+                                                </span>
+                                                초
+                                            </p>
+                                        </div>
+                                        <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-2">Large scale graph computation in progress</p>
                                     </div>
                                 </div>
                             </div>
@@ -962,6 +1001,33 @@
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<LineageDashboard />);
+    </script>
+    <script>
+        // Global Timer Script - Runs outside React to ensure accuracy
+        (function() {
+            let start = Date.now();
+            let timerEl = null;
+            
+            function update() {
+                if (!timerEl) timerEl = document.getElementById('global-timer-value');
+                if (timerEl) {
+                    timerEl.innerText = Math.floor((Date.now() - start) / 1000);
+                }
+                requestAnimationFrame(update);
+            }
+            
+            // Check if loading started
+            const observer = new MutationObserver(() => {
+                const el = document.getElementById('global-timer-value');
+                if (el && !timerEl) {
+                    start = Date.now();
+                    timerEl = el;
+                }
+            });
+            
+            observer.observe(document.body, { childList: true, subtree: true });
+            update();
+        })();
     </script>
 </body>
 </html>
