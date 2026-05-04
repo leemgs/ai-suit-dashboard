@@ -928,17 +928,21 @@ async function initApp() {
     const closeHelpBtn = document.getElementById('close-help-btn');
 
     if (helpModal && closeHelpBtn) {
-        closeHelpBtn.onclick = () => {
-            const dontShowCheckbox = document.getElementById('dont-show-guide');
-            if (dontShowCheckbox) {
-                if (dontShowCheckbox.checked) {
-                    localStorage.setItem('hide-user-guide', 'true');
-                } else {
-                    localStorage.removeItem('hide-user-guide');
+        closeHelpBtn.addEventListener('click', () => {
+            try {
+                const dontShowCheckbox = document.getElementById('dont-show-guide');
+                if (dontShowCheckbox) {
+                    if (dontShowCheckbox.checked) {
+                        localStorage.setItem('hide-user-guide', 'true');
+                    } else {
+                        localStorage.removeItem('hide-user-guide');
+                    }
                 }
+            } catch (storageErr) {
+                console.warn("Could not save guide preference:", storageErr);
             }
             helpModal.style.display = 'none';
-        };
+        });
     }
 
     // Auto-show User Guide on first visit
