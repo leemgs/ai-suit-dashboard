@@ -1405,21 +1405,20 @@ function updateVisualization(cases, selectedStatuses) {
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
     if (query) {
         displaySet = displaySet.filter(c => {
-            const name = (c.case_name || '').toLowerCase();
-            const caseNo = (c.case_no || '').toLowerCase();
-            const court = (c.court || '').toLowerCase();
-            const status = (c.status || '').toLowerCase();
-            const country = (c.country || '').toLowerCase();
-            const plaintiff = (c.plaintiff || '').toLowerCase();
-            const defendant = (c.defendant || '').toLowerCase();
+            const q = query.toLowerCase();
+            const searchFields = [
+                c.case_name, c['Case Name'], c.case_name_ko,
+                c.case_no, c['Case No'], c.case_number, c['소송번호'],
+                c.defendant, c.Defendant, c['피고'],
+                c.plaintiff, c.Plaintiff, c['원고'],
+                c.court, c.Court, c['법원'],
+                c.target_data, c['Target Data'], c['데이터셋'],
+                c.system_id, c.id
+            ];
             
-            return name.includes(query) || 
-                   caseNo.includes(query) || 
-                   court.includes(query) || 
-                   status.includes(query) || 
-                   country.includes(query) ||
-                   plaintiff.includes(query) ||
-                   defendant.includes(query);
+            return searchFields.some(field => 
+                field && String(field).toLowerCase().includes(q)
+            );
         });
     }
 
@@ -1458,13 +1457,21 @@ function renderSidebar(cases, customTitle) {
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
     let filteredCases = sidebarAllCases;
     if (query) {
-        filteredCases = sidebarAllCases.filter(c => 
-            (c.case_name || '').toLowerCase().includes(query) ||
-            (c.plaintiff || '').toLowerCase().includes(query) ||
-            (c.defendant || '').toLowerCase().includes(query) ||
-            (c.court || '').toLowerCase().includes(query) ||
-            (c.case_number || '').toLowerCase().includes(query)
-        );
+        const q = query.toLowerCase();
+        filteredCases = sidebarAllCases.filter(c => {
+            const searchFields = [
+                c.case_name, c['Case Name'], c.case_name_ko,
+                c.case_no, c['Case No'], c.case_number, c['소송번호'],
+                c.defendant, c.Defendant, c['피고'],
+                c.plaintiff, c.Plaintiff, c['원고'],
+                c.court, c.Court, c['법원'],
+                c.target_data, c['Target Data'], c['데이터셋'],
+                c.system_id, c.id
+            ];
+            return searchFields.some(field => 
+                field && String(field).toLowerCase().includes(q)
+            );
+        });
     }
 
     list.innerHTML = "";
@@ -1634,6 +1641,8 @@ function renderStats(total, selectedStatuses, selectedCountry, worldTotal, usaCo
             const share = Math.round((usaCount / worldTotal) * 100);
             shareContainer.textContent = `${TRANSLATIONS[lang].share_info_label} = ${usaCount}/${worldTotal} (${share}%)`;
             shareContainer.style.display = 'block';
+            shareContainer.style.color = '#ff4d4d'; // Set to bright red
+            shareContainer.style.fontWeight = '800';
         } else {
             shareContainer.style.display = 'none';
         }
