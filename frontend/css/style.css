@@ -740,6 +740,19 @@ main {
     border-bottom: 1px solid var(--border);
 }
 
+.header-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.header-title-group {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
 /* Sidebar Styling */
 .sidebar {
     width: 380px;
@@ -1137,7 +1150,6 @@ main {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 16px;
 }
 
 .status-chip {
@@ -2633,7 +2645,6 @@ main {
 
 /* Premium Status Chips (Map Top-Right) */
 #active-status-chips {
-    justify-content: flex-end;
     margin-top: 0;
 }
 

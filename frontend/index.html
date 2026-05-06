@@ -118,13 +118,17 @@
 
         <section class="map-container">
             <header class="map-header" id="status-display">
-                <h2 id="heatmap-title" data-i18n="heatmap_title">AI Litigation Heatmap</h2>
-                <div class="total-count">
-                    <span class="total-label" data-i18n="total_cases_label">총 사건 수</span>
-                    <span id="total-count-val">0</span>
+                <div class="header-top-row">
+                    <div class="header-title-group">
+                        <h2 id="heatmap-title" data-i18n="heatmap_title">AI Litigation Heatmap</h2>
+                        <div id="active-status-chips"></div>
+                    </div>
+                    <div class="total-count">
+                        <span class="total-label" data-i18n="total_cases_label">총 사건 수</span>
+                        <span id="total-count-val">0</span>
+                    </div>
                 </div>
                 <div id="share-info" class="share-info"></div>
-                <div id="active-status-chips"></div>
                 <div id="summary-link-wrapper" class="summary-link-wrapper">
                     <button id="open-summary-modal-btn" class="summary-popup-btn" data-i18n="btn_regional_summary">미국 주별 소송 현황</button>
                 </div>

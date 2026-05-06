@@ -205,16 +205,21 @@ def get_statistics(file_name: Optional[str] = Query(None)):
         series = series[series.str.lower() != "unknown"]
         series = series[series != ""]
         
+        # Capture the actual number of cases (rows) after filtering unknowns
+        # but before any category-specific expansion (like exploding defendants)
+        case_count = len(series)
+
         if key_type == "defendant":
+            # Support multiple defendants per case by splitting by comma
+            series = series.str.split(',').explode().str.strip()
             # Basic cleaning for defendant names
             def clean_def(name):
                 # Remove "et al." or "et al"
                 name = name.replace("et al.", "").replace("et al", "").strip()
-                # If there's a comma list like "A, B, C", take the first one or clean all
-                if "," in name:
-                    name = name.split(",")[0].strip()
                 return name
             series = series.apply(clean_def)
+            # Re-filter after splitting in case empty segments were created
+            series = series[series != ""]
 
         if key_type == "target_data":
             # Categorize Target Data into requested groups
@@ -255,7 +260,7 @@ def get_statistics(file_name: Optional[str] = Query(None)):
                 return "기타"
             series = series.apply(categorize_claim)
 
-        return series.value_counts().head(n).to_dict(), len(series)
+        return series.value_counts().head(n).to_dict(), case_count
 
     col_mapping = {
         "claim": ["청구 내용", "Reason", "소송 사유", "Claim", "소송이유"],
