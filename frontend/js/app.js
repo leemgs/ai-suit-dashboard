@@ -988,28 +988,6 @@ async function initApp() {
         }
     });
 
-    const restoreTickersBtn = document.getElementById('restore-tickers-btn');
-    if (restoreTickersBtn) {
-        restoreTickersBtn.onclick = () => {
-            localStorage.removeItem('hide-suit-ticker');
-            localStorage.removeItem('hide-news-ticker');
-            
-            // Immediately show them if they exist in DOM
-            const suitBox = document.getElementById('suit-ticker-box');
-            const newsBox = document.getElementById('news-ticker-box');
-            if (suitBox) suitBox.style.display = 'block';
-            if (newsBox) newsBox.style.display = 'block';
-            
-            // Uncheck the checkboxes
-            const suitHideForever = document.getElementById('suit-ticker-hide-forever');
-            const newsHideForever = document.getElementById('news-ticker-hide-forever');
-            if (suitHideForever) suitHideForever.checked = false;
-            if (newsHideForever) newsHideForever.checked = false;
-            
-            alert(currentLang === 'ko' ? "티커 설정이 초기화되었습니다." : "Ticker settings have been restored.");
-        };
-    }
-
 // Case Detail View Back Button - Moved to top of DOMContentLoaded
 }
 
@@ -3123,6 +3101,7 @@ function initTickers() {
     const newsCloseBtn = document.getElementById('news-ticker-close');
     const suitHideForever = document.getElementById('suit-ticker-hide-forever');
     const newsHideForever = document.getElementById('news-ticker-hide-forever');
+    const restoreTickersBtn = document.getElementById('restore-tickers-btn');
 
     if (suitCountSelect) {
         suitCountSelect.onchange = (e) => {
@@ -3159,6 +3138,28 @@ function initTickers() {
     if (newsHideForever) {
         newsHideForever.onchange = () => {
             if (newsHideForever.checked) handleClose('news');
+        };
+    }
+
+    // Restore Tickers Logic
+    if (restoreTickersBtn) {
+        restoreTickersBtn.onclick = () => {
+            localStorage.removeItem('hide-suit-ticker');
+            localStorage.removeItem('hide-news-ticker');
+            
+            if (suitBox) suitBox.style.display = 'block';
+            if (newsBox) newsBox.style.display = 'block';
+            
+            if (suitHideForever) suitHideForever.checked = false;
+            if (newsHideForever) newsHideForever.checked = false;
+            
+            // Refresh content
+            updateSuitTicker();
+            updateNewsTicker();
+            
+            const msg = (localStorage.getItem('dashboard-lang') || 'ko') === 'ko' ? 
+                "티커 표시 설정이 초기화되었습니다." : "Ticker display settings have been restored.";
+            alert(msg);
         };
     }
 }
