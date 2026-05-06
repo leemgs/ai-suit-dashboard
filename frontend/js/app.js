@@ -146,7 +146,10 @@ const TRANSLATIONS = {
         select_doc: "문서 선택...",
         select_dataset: "데이터셋 선택...",
         continental_zoom_label: "대륙별줌인:",
-        hide_forever: "다시 보지 않기"
+        hide_forever: "다시 보지 않기",
+        ticker_restore_label: "5. 티커 표시 설정 초기화 (Restore Tickers)",
+        ticker_restore_desc: "숨겨진 실시간 티커(Live Tickers)를 다시 표시합니다.",
+        btn_restore: "표시 설정 초기화 (Restore)"
     },
     en: {
         nav_menu_label: "MENU",
@@ -261,7 +264,10 @@ const TRANSLATIONS = {
         select_doc: "Select Doc...",
         select_dataset: "Select Dataset...",
         continental_zoom_label: "Continental Zoom:",
-        hide_forever: "Don't show again"
+        hide_forever: "Don't show again",
+        ticker_restore_label: "5. Dashboard Settings",
+        ticker_restore_desc: "Restore hidden Live Tickers to the dashboard.",
+        btn_restore: "Restore Tickers"
     }
 };
 
@@ -981,6 +987,28 @@ async function initApp() {
             e.target.style.display = 'none';
         }
     });
+
+    const restoreTickersBtn = document.getElementById('restore-tickers-btn');
+    if (restoreTickersBtn) {
+        restoreTickersBtn.onclick = () => {
+            localStorage.removeItem('hide-suit-ticker');
+            localStorage.removeItem('hide-news-ticker');
+            
+            // Immediately show them if they exist in DOM
+            const suitBox = document.getElementById('suit-ticker-box');
+            const newsBox = document.getElementById('news-ticker-box');
+            if (suitBox) suitBox.style.display = 'block';
+            if (newsBox) newsBox.style.display = 'block';
+            
+            // Uncheck the checkboxes
+            const suitHideForever = document.getElementById('suit-ticker-hide-forever');
+            const newsHideForever = document.getElementById('news-ticker-hide-forever');
+            if (suitHideForever) suitHideForever.checked = false;
+            if (newsHideForever) newsHideForever.checked = false;
+            
+            alert(currentLang === 'ko' ? "티커 설정이 초기화되었습니다." : "Ticker settings have been restored.");
+        };
+    }
 
 // Case Detail View Back Button - Moved to top of DOMContentLoaded
 }
