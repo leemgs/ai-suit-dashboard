@@ -2529,16 +2529,21 @@ function zoomToContinent(continent) {
     const countries = CONTINENTS[continent];
     if (!countries) return;
 
+    // Reset transform first to ensure bounding box calculations are based on scale 1
+    resetTransform();
+
     // Switch to World Map if not already there
     const countrySelect = document.getElementById('country-select');
     if (countrySelect && countrySelect.value !== 'WORLD') {
         countrySelect.value = 'WORLD';
         toggleMapDisplay('WORLD');
-        // Wait for map to be visible and initialized
-        setTimeout(() => performContinentalZoom(countries), 100);
-    } else {
-        performContinentalZoom(countries);
     }
+    
+    // Always trigger a refresh to ensure the map labels and data are correctly rendered
+    refreshVisualization();
+
+    // Wait for the map and labels to be fully rendered before performing the zoom
+    setTimeout(() => performContinentalZoom(countries), 300);
 }
 
 function performContinentalZoom(countries) {
@@ -2549,7 +2554,8 @@ function performContinentalZoom(countries) {
     let found = false;
 
     countries.forEach(id => {
-        const el = document.getElementById(id);
+        // Try both lowercase and uppercase IDs
+        const el = document.getElementById(id) || document.getElementById(id.toUpperCase());
         if (el && el.getBBox) {
             const bbox = el.getBoundingClientRect();
             if (bbox.width > 0 && bbox.height > 0) {
