@@ -250,11 +250,64 @@
                     </svg>
                 </div>
 
-                <!-- Zoom Controls Moved Inside Viewport -->
                 <div class="zoom-controls">
+                    <div class="continental-zoom">
+                        <label data-i18n="continental_zoom_label">대륙별줌인:</label>
+                        <select id="continent-select">
+                            <option value="">***</option>
+                            <option value="AMERICAS">AMERICAS</option>
+                            <option value="EUROPE">EUROPE</option>
+                            <option value="MIDDLE EAST">MIDDLE EAST</option>
+                            <option value="ASIA PACIFIC">ASIA PACIFIC</option>
+                            <option value="AFRICA">AFRICA</option>
+                        </select>
+                    </div>
                     <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
                     <button class="zoom-btn" id="zoom-out" title="Zoom Out">−</button>
                     <button class="zoom-btn" id="zoom-reset" title="Reset View">⟲</button>
+                </div>
+
+                <!-- Live Tickers Container -->
+                <div class="live-tickers-container">
+                    <!-- 1.1 Live Suit Ticker -->
+                    <div class="ticker-box" id="suit-ticker-box">
+                        <div class="ticker-header">
+                            <span class="ticker-title"><span class="live-indicator"></span> Live Suit Ticker</span>
+                            <div class="ticker-ctrl">
+                                <select id="suit-ticker-count" class="ticker-count-select">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                    <option value="40">40</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ticker-viewport">
+                            <ul id="suit-ticker-list" class="ticker-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- 1.2 Live News Ticker -->
+                    <div class="ticker-box" id="news-ticker-box">
+                        <div class="ticker-header">
+                            <span class="ticker-title"><span class="live-indicator blue"></span> Live News Ticker</span>
+                            <div class="ticker-ctrl">
+                                <select id="news-ticker-count" class="ticker-count-select">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                    <option value="30">30</option>
+                                    <option value="40">40</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ticker-viewport">
+                            <ul id="news-ticker-list" class="ticker-list"></ul>
+                        </div>
+                    </div>
                 </div>
             </div>
 

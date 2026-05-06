@@ -24,6 +24,14 @@ const STATE_ABBR = {
     '콜로라도': 'CO', '뉴저지': 'NJ', '미시간': 'MI', '오하이오': 'OH', '코네티컷': 'CT', '테네시': 'TN'
 };
 
+const CONTINENTS = {
+    'AMERICAS': ['us', 'ca', 'mx', 'br', 'ar', 'cl', 'co', 'pe', 've', 'ec', 'gt', 'cu', 'ht', 'do', 'bo', 'py', 'uy', 'pr', 'ni', 'cr', 'pa', 'jm', 'tt', 'gy', 'sr'],
+    'EUROPE': ['gb', 'fr', 'de', 'it', 'es', 'nl', 'be', 'ch', 'at', 'se', 'no', 'fi', 'dk', 'ie', 'pt', 'gr', 'pl', 'cz', 'hu', 'ro', 'bg', 'sk', 'hr', 'si', 'ee', 'lv', 'lt', 'mt', 'cy', 'is', 'li', 'mc', 'sm', 'va', 'ad', 'me', 'rs', 'mk', 'al', 'ba', 'xk', 'md', 'ua', 'by', 'ru'],
+    'MIDDLE EAST': ['sa', 'ae', 'il', 'ir', 'iq', 'jo', 'lb', 'sy', 'tr', 'ye', 'om', 'kw', 'qa', 'bh', 'ps', 'eg'],
+    'ASIA PACIFIC': ['cn', 'jp', 'kr', 'au', 'nz', 'in', 'id', 'th', 'vn', 'ph', 'my', 'sg', 'pk', 'bd', 'lk', 'np', 'mm', 'kh', 'la', 'tw', 'hk', 'mo', 'kp', 'mn', 'uz', 'kz', 'tm', 'tj', 'kg', 'af', 'fj', 'pg', 'sb', 'vu', 'nc', 'pf', 'gu', 'as', 'mp', 'fm', 'mh', 'pw', 'ki', 'tv', 'nr', 'ws', 'to', 'ck', 'nu', 'tk', 'wf', 'nf'],
+    'AFRICA': ['za', 'eg', 'ng', 'ke', 'ma', 'dz', 'et', 'gh', 'tz', 'ug', 'ci', 'sn', 'cm', 'ao', 'zm', 'zw', 'tn', 'ly', 'sd', 'ss', 'er', 'dj', 'so', 'rw', 'bi', 'mg', 'mu', 'sc', 'km', 're', 'yt', 'bw', 'na', 'ls', 'sz', 'mz', 'mw', 'cd', 'cg', 'ga', 'gq', 'st', 'cf', 'td', 'ne', 'ml', 'bf', 'mr', 'gm', 'gn', 'sl', 'lr', 'tg', 'bj', 'cv', 'sh']
+};
+
 const TRANSLATIONS = {
     ko: {
         nav_menu_label: "메뉴",
@@ -136,7 +144,8 @@ const TRANSLATIONS = {
         title_target_data: "5. 학습 데이터별",
         nav_doc_label: "DOC",
         select_doc: "문서 선택...",
-        select_dataset: "데이터셋 선택..."
+        select_dataset: "데이터셋 선택...",
+        continental_zoom_label: "대륙별줌인:"
     },
     en: {
         nav_menu_label: "MENU",
@@ -249,7 +258,8 @@ const TRANSLATIONS = {
         title_target_data: "5. By Target Data",
         nav_doc_label: "DOC",
         select_doc: "Select Doc...",
-        select_dataset: "Select Dataset..."
+        select_dataset: "Select Dataset...",
+        continental_zoom_label: "Continental Zoom:"
     }
 };
 
@@ -371,6 +381,11 @@ const FULL_NAMES = {
 let allCases = [];
 let currentFilteredCases = [];
 let currentVisibleCases = [];
+
+// Ticker State
+let suitTickerInterval, newsTickerInterval;
+let suitTickerCount = 10;
+let newsTickerCount = 10;
 
 // Sidebar Pagination State
 let sidebarAllCases = [];
@@ -744,6 +759,8 @@ function refreshVisualization() {
         const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
         const selectedStatuses = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
         updateVisualization(allCases, selectedStatuses);
+        updateSuitTicker();
+        updateNewsTicker();
     }
 }
 
@@ -795,6 +812,7 @@ function initMobileMenu() {
 }
 
 async function initApp() {
+    initTickers();
     await populateFileList();
     
     // Auto-visualize on initial load
@@ -1322,6 +1340,8 @@ async function handleVisualize() {
         populateSecondaryFilters(allCases);
 
         updateVisualization(allCases, selectedStatuses);
+        updateSuitTicker();
+        updateNewsTicker();
 
         // Close the modal if it was opened from the Load Dataset popup
         const datasetLoadModal = document.getElementById('dataset-load-modal');
@@ -2397,9 +2417,19 @@ function initMapControls() {
     const zoomIn = document.getElementById('zoom-in');
     const zoomOut = document.getElementById('zoom-out');
     const zoomReset = document.getElementById('zoom-reset');
+    const continentSelect = document.getElementById('continent-select');
     const box = document.getElementById('selection-box');
 
     if (!viewport || !zoomIn || !zoomOut || !zoomReset) return;
+
+    if (continentSelect) {
+        continentSelect.onchange = (e) => {
+            const continent = e.target.value;
+            if (continent) {
+                zoomToContinent(continent);
+            }
+        };
+    }
 
     // Zoom Buttons
     zoomIn.onclick = (e) => { e.stopPropagation(); updateTransform(0.2); };
@@ -2495,6 +2525,56 @@ function initMapControls() {
     };
 }
 
+function zoomToContinent(continent) {
+    const countries = CONTINENTS[continent];
+    if (!countries) return;
+
+    // Switch to World Map if not already there
+    const countrySelect = document.getElementById('country-select');
+    if (countrySelect && countrySelect.value !== 'WORLD') {
+        countrySelect.value = 'WORLD';
+        toggleMapDisplay('WORLD');
+        // Wait for map to be visible and initialized
+        setTimeout(() => performContinentalZoom(countries), 100);
+    } else {
+        performContinentalZoom(countries);
+    }
+}
+
+function performContinentalZoom(countries) {
+    const worldMap = document.getElementById('world-map');
+    if (!worldMap) return;
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let found = false;
+
+    countries.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBBox) {
+            const bbox = el.getBoundingClientRect();
+            if (bbox.width > 0 && bbox.height > 0) {
+                minX = Math.min(minX, bbox.left);
+                minY = Math.min(minY, bbox.top);
+                maxX = Math.max(maxX, bbox.right);
+                maxY = Math.max(maxY, bbox.bottom);
+                found = true;
+            }
+        }
+    });
+
+    if (found) {
+        const boxRect = {
+            left: minX,
+            top: minY,
+            right: maxX,
+            bottom: maxY,
+            width: maxX - minX,
+            height: maxY - minY
+        };
+        zoomToBox(boxRect);
+    }
+}
+
 function zoomToBox(boxRect) {
     const viewport = document.getElementById('map-viewport');
     if (!viewport) return;
@@ -2541,6 +2621,8 @@ function resetTransform() {
     currentScale = 1;
     translateX = 0;
     translateY = 0;
+    const continentSelect = document.getElementById('continent-select');
+    if (continentSelect) continentSelect.value = "";
     applyTransform();
 }
 
@@ -2983,4 +3065,161 @@ function renderUserToolsResults(cases, title) {
             paginationContainer.appendChild(createBtn('→', userToolsCurrentPage + 1));
         }
     }
+}
+
+// --- Live Ticker Functions ---
+
+function initTickers() {
+    const suitCountSelect = document.getElementById('suit-ticker-count');
+    const newsCountSelect = document.getElementById('news-ticker-count');
+
+    if (suitCountSelect) {
+        suitCountSelect.onchange = (e) => {
+            suitTickerCount = parseInt(e.target.value);
+            updateSuitTicker();
+        };
+    }
+    if (newsCountSelect) {
+        newsCountSelect.onchange = (e) => {
+            newsTickerCount = parseInt(e.target.value);
+            updateNewsTicker();
+        };
+    }
+}
+
+function updateSuitTicker() {
+    const list = document.getElementById('suit-ticker-list');
+    if (!list || !allCases || allCases.length === 0) return;
+
+    // Sort by file_date (latest first)
+    const sorted = [...allCases].sort((a, b) => {
+        const dateA = new Date(a.file_date || '1970-01-01');
+        const dateB = new Date(b.file_date || '1970-01-01');
+        return dateB - dateA;
+    });
+
+    const items = sorted.slice(0, suitTickerCount);
+    list.innerHTML = items.map(c => `
+        <li class="ticker-item" data-id="${c.system_id || c.id}">
+            <span class="item-icon">${getCaseIcon(c)}</span>
+            <span class="item-text">${c.case_name}</span>
+            <span class="item-date">${c.file_date || ''}</span>
+        </li>
+    `).join('');
+
+    // Attach click events
+    list.querySelectorAll('.ticker-item').forEach(el => {
+        el.onclick = () => showCaseDetailById(el.getAttribute('data-id'));
+    });
+
+    startTickerAnimation('suit-ticker-list');
+}
+
+function updateNewsTicker() {
+    const list = document.getElementById('news-ticker-list');
+    if (!list || !allCases || allCases.length === 0) return;
+
+    const latestNewsPerCase = [];
+    allCases.forEach(c => {
+        if (!c.remarks || !c.remarks.includes('##')) return;
+        const updates = c.remarks.split(/(?=##)/);
+        let latestUpdate = null;
+        
+        updates.forEach(update => {
+            // Check for 'Updated' or 'updated' in the status part
+            if (update.toLowerCase().includes('updated')) {
+                const lines = update.trim().split('\n');
+                if (lines.length < 1) return;
+                const headerLine = lines[0].replace('##', '').trim();
+                const parts = headerLine.split(',').map(p => p.trim());
+                const date = parts[1] || '';
+                const title = parts.slice(2).join(', ') || 'Update';
+                
+                if (date && (!latestUpdate || new Date(date) > new Date(latestUpdate.date))) {
+                    latestUpdate = {
+                        case_id: c.system_id || c.id,
+                        case_name: c.case_name,
+                        date: date,
+                        title: title,
+                        icon: getCaseIcon(c)
+                    };
+                }
+            }
+        });
+        
+        if (latestUpdate) {
+            latestNewsPerCase.push(latestUpdate);
+        }
+    });
+
+    // Sort cases by their latest news date (latest first)
+    latestNewsPerCase.sort((a, b) => {
+        const dateA = new Date(a.date || '1970-01-01');
+        const dateB = new Date(b.date || '1970-01-01');
+        return dateB - dateA;
+    });
+
+    const items = latestNewsPerCase.slice(0, newsTickerCount);
+    list.innerHTML = items.map(n => `
+        <li class="ticker-item" data-id="${n.case_id}">
+            <span class="item-icon">${n.icon}</span>
+            <span class="item-text"><b>[${n.date}]</b> ${n.title} - ${n.case_name}</span>
+        </li>
+    `).join('');
+
+    // Attach click events
+    list.querySelectorAll('.ticker-item').forEach(el => {
+        el.onclick = () => showCaseDetailById(el.getAttribute('data-id'));
+    });
+
+    startTickerAnimation('news-ticker-list');
+}
+
+function startTickerAnimation(listId) {
+    const list = document.getElementById(listId);
+    if (!list) return;
+
+    // Clear existing interval
+    if (listId === 'suit-ticker-list') {
+        if (suitTickerInterval) clearInterval(suitTickerInterval);
+    } else {
+        if (newsTickerInterval) clearInterval(newsTickerInterval);
+    }
+
+    const items = list.querySelectorAll('.ticker-item');
+    if (items.length <= 3) {
+        list.style.transform = 'translateY(0)';
+        return;
+    }
+
+    let currentIndex = 0;
+    const itemHeight = 40;
+    const scrollCount = items.length;
+
+    const animate = () => {
+        currentIndex++;
+        if (currentIndex > scrollCount - 3) {
+            // Smoothly wrap around
+            list.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+            list.style.transform = `translateY(-${currentIndex * itemHeight}px)`;
+            
+            setTimeout(() => {
+                list.style.transition = 'none';
+                list.style.transform = 'translateY(0)';
+                currentIndex = 0;
+            }, 500);
+        } else {
+            list.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+            list.style.transform = `translateY(-${currentIndex * itemHeight}px)`;
+        }
+    };
+
+    const interval = setInterval(animate, 3500);
+    if (listId === 'suit-ticker-list') suitTickerInterval = interval;
+    else newsTickerInterval = interval;
+}
+
+function showCaseDetailById(id) {
+    const c = allCases.find(x => (x.system_id || x.id) == id);
+    if (c) showCaseDetail(c);
 }
