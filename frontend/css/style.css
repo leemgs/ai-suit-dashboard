@@ -1429,6 +1429,12 @@ main {
     min-width: 50px;
 }
 
+.ticker-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .ticker-actions {
     display: flex;
     align-items: center;

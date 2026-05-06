@@ -3110,20 +3110,27 @@ function initTickers() {
     }
 
     // Close button logic with "Don't show again" support
-    if (suitCloseBtn) {
-        suitCloseBtn.onclick = () => {
-            if (suitHideForever && suitHideForever.checked) {
-                localStorage.setItem('hide-suit-ticker', 'true');
-            }
-            if (suitBox) suitBox.style.display = 'none';
+    const handleClose = (type) => {
+        const box = type === 'suit' ? suitBox : newsBox;
+        const cb = type === 'suit' ? suitHideForever : newsHideForever;
+        if (cb && cb.checked) {
+            localStorage.setItem(`hide-${type}-ticker`, 'true');
+        }
+        if (box) box.style.display = 'none';
+    };
+
+    if (suitCloseBtn) suitCloseBtn.onclick = () => handleClose('suit');
+    if (newsCloseBtn) newsCloseBtn.onclick = () => handleClose('news');
+
+    // Also close immediately if "Don't show again" is checked
+    if (suitHideForever) {
+        suitHideForever.onchange = () => {
+            if (suitHideForever.checked) handleClose('suit');
         };
     }
-    if (newsCloseBtn) {
-        newsCloseBtn.onclick = () => {
-            if (newsHideForever && newsHideForever.checked) {
-                localStorage.setItem('hide-news-ticker', 'true');
-            }
-            if (newsBox) newsBox.style.display = 'none';
+    if (newsHideForever) {
+        newsHideForever.onchange = () => {
+            if (newsHideForever.checked) handleClose('news');
         };
     }
 }
