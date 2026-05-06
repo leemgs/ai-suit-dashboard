@@ -2446,19 +2446,36 @@ function initMapControls() {
 
     // Mouse Wheel - Unified Pivot Zoom
     viewport.onwheel = (e) => {
+        // [FIX] Require Ctrl/Cmd key to zoom. This prevents accidental map zoom while scrolling the sidebar or page.
+        if (!e.ctrlKey && !e.metaKey) return; 
+
         e.preventDefault();
-        const factor = e.deltaY > 0 ? 0.9 : 1.1;
+        e.stopPropagation();
+
+        // [FIX] More consistent zoom factor across different devices/browsers
+        const delta = -e.deltaY;
+        const factor = Math.pow(1.1, Math.sign(delta) * 0.5); 
+        
         const oldScale = currentScale;
         currentScale = Math.min(Math.max(currentScale * factor, 0.5), 100);
 
         if (currentScale !== oldScale) {
             const vRect = viewport.getBoundingClientRect();
-            const mouseX = e.clientX - vRect.left;
-            const mouseY = e.clientY - vRect.top;
+            
+            // [FIX] Pivot point relative to viewport. 
+            // We clamp these to the viewport bounds to prevent the map from "flying away" 
+            // if the mouse is outside the viewport (e.g., in the sidebar).
+            let mouseX = e.clientX - vRect.left;
+            let mouseY = e.clientY - vRect.top;
+            
+            mouseX = Math.max(0, Math.min(vRect.width, mouseX));
+            mouseY = Math.max(0, Math.min(vRect.height, mouseY));
+
             const actualFactor = currentScale / oldScale;
 
             translateX = mouseX - (mouseX - translateX) * actualFactor;
             translateY = mouseY - (mouseY - translateY) * actualFactor;
+            
             applyTransform();
         }
     };
