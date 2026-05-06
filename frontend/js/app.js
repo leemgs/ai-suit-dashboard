@@ -25,7 +25,7 @@ const STATE_ABBR = {
 };
 
 const CONTINENTS = {
-    'AMERICAS': ['us', 'ca', 'mx', 'br', 'ar', 'cl', 'co', 'pe', 've', 'ec', 'gt', 'cu', 'ht', 'do', 'bo', 'py', 'uy', 'pr', 'ni', 'cr', 'pa', 'jm', 'tt', 'gy', 'sr'],
+    'AMERICAS': ['us', 'ca', 'mx', 'br', 'ar', 'cl', 'co', 'pe', 've', 'ec', 'bo', 'py', 'uy'],
     'EUROPE': ['gb', 'fr', 'de', 'it', 'es', 'nl', 'be', 'ch', 'at', 'se', 'no', 'fi', 'dk', 'ie', 'pt', 'gr', 'pl', 'cz', 'hu', 'ro', 'bg', 'sk', 'hr', 'si', 'ee', 'lv', 'lt', 'mt', 'cy', 'is', 'li', 'mc', 'sm', 'va', 'ad', 'me', 'rs', 'mk', 'al', 'ba', 'xk', 'md', 'ua', 'by', 'ru'],
     'MIDDLE EAST': ['sa', 'ae', 'il', 'ir', 'iq', 'jo', 'lb', 'sy', 'tr', 'ye', 'om', 'kw', 'qa', 'bh', 'ps', 'eg'],
     'ASIA PACIFIC': ['cn', 'jp', 'kr', 'au', 'nz', 'in', 'id', 'th', 'vn', 'ph', 'my', 'sg', 'pk', 'bd', 'lk', 'np', 'mm', 'kh', 'la', 'tw', 'hk', 'mo', 'kp', 'mn', 'uz', 'kz', 'tm', 'tj', 'kg', 'af', 'fj', 'pg', 'sb', 'vu', 'nc', 'pf', 'gu', 'as', 'mp', 'fm', 'mh', 'pw', 'ki', 'tv', 'nr', 'ws', 'to', 'ck', 'nu', 'tk', 'wf', 'nf'],
@@ -2568,10 +2568,10 @@ function zoomToContinent(continent) {
     refreshVisualization();
 
     // Wait for the map and labels to be fully rendered before performing the zoom
-    setTimeout(() => performContinentalZoom(countries), 300);
+    setTimeout(() => performContinentalZoom(countries, continent), 300);
 }
 
-function performContinentalZoom(countries) {
+function performContinentalZoom(countries, continent) {
     const worldMap = document.getElementById('world-map');
     if (!worldMap) return;
 
@@ -2602,11 +2602,17 @@ function performContinentalZoom(countries) {
             width: maxX - minX,
             height: maxY - minY
         };
-        zoomToBox(boxRect);
+        
+        // Special case: Americas is very tall, so we might want to zoom in a bit more
+        let padding = 0.9;
+        if (continent === 'AMERICAS') padding = 1.4; // Focused zoom for Americas
+        if (continent === 'EUROPE') padding = 1.1;   // Slightly tighter for Europe
+        
+        zoomToBox(boxRect, padding);
     }
 }
 
-function zoomToBox(boxRect) {
+function zoomToBox(boxRect, customPadding) {
     const viewport = document.getElementById('map-viewport');
     if (!viewport) return;
 
@@ -2614,7 +2620,8 @@ function zoomToBox(boxRect) {
     const screenCX = (boxRect.left + boxRect.right) / 2 - vRect.left;
     const screenCY = (boxRect.top + boxRect.bottom) / 2 - vRect.top;
 
-    const factor = Math.min(vRect.width / boxRect.width, vRect.height / boxRect.height) * 0.9;
+    const padding = customPadding || 0.9;
+    const factor = Math.min(vRect.width / boxRect.width, vRect.height / boxRect.height) * padding;
     
     const oldScale = currentScale;
     currentScale = Math.min(Math.max(currentScale * factor, 0.5), 100);
