@@ -145,7 +145,8 @@ const TRANSLATIONS = {
         nav_doc_label: "DOC",
         select_doc: "문서 선택...",
         select_dataset: "데이터셋 선택...",
-        continental_zoom_label: "대륙별줌인:"
+        continental_zoom_label: "대륙별줌인:",
+        hide_forever: "다시 보지 않기"
     },
     en: {
         nav_menu_label: "MENU",
@@ -259,7 +260,8 @@ const TRANSLATIONS = {
         nav_doc_label: "DOC",
         select_doc: "Select Doc...",
         select_dataset: "Select Dataset...",
-        continental_zoom_label: "Continental Zoom:"
+        continental_zoom_label: "Continental Zoom:",
+        hide_forever: "Don't show again"
     }
 };
 
@@ -3076,8 +3078,23 @@ function renderUserToolsResults(cases, title) {
 // --- Live Ticker Functions ---
 
 function initTickers() {
+    const suitBox = document.getElementById('suit-ticker-box');
+    const newsBox = document.getElementById('news-ticker-box');
+    
+    // Check localStorage for "Don't show again" settings
+    if (localStorage.getItem('hide-suit-ticker') === 'true') {
+        if (suitBox) suitBox.style.display = 'none';
+    }
+    if (localStorage.getItem('hide-news-ticker') === 'true') {
+        if (newsBox) newsBox.style.display = 'none';
+    }
+
     const suitCountSelect = document.getElementById('suit-ticker-count');
     const newsCountSelect = document.getElementById('news-ticker-count');
+    const suitCloseBtn = document.getElementById('suit-ticker-close');
+    const newsCloseBtn = document.getElementById('news-ticker-close');
+    const suitHideForever = document.getElementById('suit-ticker-hide-forever');
+    const newsHideForever = document.getElementById('news-ticker-hide-forever');
 
     if (suitCountSelect) {
         suitCountSelect.onchange = (e) => {
@@ -3089,6 +3106,24 @@ function initTickers() {
         newsCountSelect.onchange = (e) => {
             newsTickerCount = parseInt(e.target.value);
             updateNewsTicker();
+        };
+    }
+
+    // Close button logic with "Don't show again" support
+    if (suitCloseBtn) {
+        suitCloseBtn.onclick = () => {
+            if (suitHideForever && suitHideForever.checked) {
+                localStorage.setItem('hide-suit-ticker', 'true');
+            }
+            if (suitBox) suitBox.style.display = 'none';
+        };
+    }
+    if (newsCloseBtn) {
+        newsCloseBtn.onclick = () => {
+            if (newsHideForever && newsHideForever.checked) {
+                localStorage.setItem('hide-news-ticker', 'true');
+            }
+            if (newsBox) newsBox.style.display = 'none';
         };
     }
 }
