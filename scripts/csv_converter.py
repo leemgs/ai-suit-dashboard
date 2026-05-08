@@ -20,6 +20,21 @@ def convert_csv(input_path, output_path=None):
         # Use pandas to handle CSV complexity (quoting, etc.)
         df = pd.read_csv(input_path, skiprows=2).fillna("")
         df.columns = df.columns.str.strip()
+        
+        # Robust filtering: Ensure only rows with a valid case title are kept
+        # Identify title column (handles both before and after formats)
+        possible_titles = ["소송제목 (원고 v. 피고)*", "소송제목 (원고 v. 피고)", "Case Name"]
+        title_col = None
+        for pt in possible_titles:
+            if pt in df.columns:
+                title_col = pt
+                break
+        
+        if title_col:
+            initial_count = len(df)
+            df = df[df[title_col].astype(str).str.strip() != ""]
+            print(f"Filtered {initial_count} rows down to {len(df)} valid cases.")
+            
     except Exception as e:
         print(f"Error reading CSV with pandas: {e}")
         return

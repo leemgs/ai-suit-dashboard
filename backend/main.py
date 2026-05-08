@@ -191,6 +191,10 @@ def get_statistics(file_name: Optional[str] = Query(None)):
         if os.path.exists(csv_path):
             # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
             df = pd.read_csv(csv_path, skiprows=2).fillna("")
+            # Robust filtering: Ensure only rows with a valid case title are kept
+            title_col = find_col_in_df(["소송제목 (원고 v. 피고)*", "소송제목 (원고 v. 피고)", "Case Name"], df)
+            if title_col:
+                df = df[df[title_col].astype(str).str.strip() != ""]
         else:
             raise HTTPException(status_code=404, detail="File not found")
     else:
@@ -298,6 +302,10 @@ async def generate_report(request: dict):
         if os.path.exists(csv_path):
             # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
             df = pd.read_csv(csv_path, skiprows=2).fillna("")
+            # Filter empty rows
+            title_col_filter = find_col_in_df(["소송제목 (원고 v. 피고)*", "소송제목 (원고 v. 피고)", "Case Name"], df)
+            if title_col_filter:
+                df = df[df[title_col_filter].astype(str).str.strip() != ""]
         else:
             raise HTTPException(status_code=404, detail="File not found")
     else:

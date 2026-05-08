@@ -289,6 +289,12 @@ body.theme-pet #case-search, body.theme-illustration #case-search, body.theme-fa
     color: #1e293b !important;
 }
 
+body.theme-pet .btn-secondary, body.theme-illustration .btn-secondary, body.theme-fashion .btn-secondary, body.theme-ux .btn-secondary {
+    background: #f1f5f9 !important;
+    color: var(--text-main) !important;
+    border: 1px solid rgba(0,0,0,0.1) !important;
+}
+
 body.theme-black {
     --primary: #f59e0b;
     --primary-bright: #fbbf24;
@@ -2734,18 +2740,36 @@ main {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid var(--border);
+    position: relative;
+}
+
+/* Premium accent line under the header */
+.stats-header::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 4px;
 }
 
 .stats-header h2 {
-    font-size: 1.8rem;
+    font-size: 2.4rem;
     font-weight: 800;
-    background: linear-gradient(135deg, white 30%, var(--primary) 100%);
+    letter-spacing: -0.04em;
+    /* Removed 'white' from gradient to ensure visibility on light backgrounds */
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    /* Added drop-shadow for depth and to separate text from same-colored backgrounds */
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));
+    margin: 0;
 }
 
 .stats-grid {

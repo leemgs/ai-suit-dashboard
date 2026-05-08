@@ -34,11 +34,19 @@ def build_from_csv(file_path):
         return []
 
     # Mapping CSV columns to a structured format for the visualizer
-    # Updated to handle both "Before" and "After" formats (with asterisks and suffixes)
     processed_data = []
     for _, row in df.iterrows():
+        # Identify the case name and skip empty or invalid rows
+        # Many CSVs have trailing empty rows or multi-line descriptions that pandas might misinterpret as new rows
+        case_name = str(row.get("소송제목 (원고 v. 피고)*", row.get("소송제목 (원고 v. 피고)", ""))).strip()
+        system_id = str(row.get("System ID", "")).strip()
+        
+        # A valid case must have a title and usually a System ID
+        if not case_name or case_name.lower() == "unknown":
+            continue
+            
         case_data = {
-            "case_name": row.get("소송제목 (원고 v. 피고)*", row.get("소송제목 (원고 v. 피고)", "Unknown")),
+            "case_name": case_name,
             "file_date": row.get("소송제기일*", row.get("소송제기일", "Unknown")),
             "case_no": row.get("소송번호*", row.get("소송번호", "Unknown")),
             "plaintiff": row.get("원고", "Unknown"),
@@ -49,7 +57,7 @@ def build_from_csv(file_path):
             "reason": row.get("소송이유", row.get("Reason", row.get("Claim", "Unknown"))),
             "url": row.get("Tracker(업로드 시 제외)", row.get("Tracker", "")),
             "summary": row.get("개요 및 배경 (By Gauss)", ""),
-            "system_id": row.get("System ID", ""),
+            "system_id": system_id,
             "last_update": row.get("Last Update(업로드 시 제외)", row.get("Last Update", "")),
             "history": row.get("히스토리(업로드 시 제외)", row.get("히스토리", "")),
             "result": row.get("진행결과", ""),
