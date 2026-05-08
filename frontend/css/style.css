@@ -2767,12 +2767,12 @@ main {
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: 3000;
-    background: var(--bg-dark);
+    z-index: 9999; /* Ensure it is above the stats modal (usually 2000-3000) */
+    background: #020617 !important; /* Force opaque dark background */
     border: none;
-    border-radius: 0; /* Remove rounded corners in fullscreen */
+    border-radius: 0;
     box-shadow: none;
-    padding: 60px 40px 40px 40px;
+    padding: 80px 40px 40px 40px;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
