@@ -2760,16 +2760,16 @@ main {
     border-color: var(--primary-glow);
 }
 
-/* Fullscreen Expand Styles - Now 100% true fullscreen */
+/* Fullscreen Expand Styles - Clean Light Theme */
 .stats-card.expanded {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    z-index: 99999 !important; /* Extremely high z-index */
-    background: #020617 !important;
-    color: #f1f5f9 !important; /* Force light text color */
+    z-index: 99999 !important;
+    background: #f8fafc !important; /* Clean light gray/white */
+    color: #0f172a !important; /* Dark text */
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -2786,29 +2786,39 @@ main {
 .stats-card.expanded label,
 .stats-card.expanded .empty-msg,
 .stats-card.expanded .grid-lines span {
-    color: #f1f5f9 !important; /* Force light gray/white */
+    color: #0f172a !important; /* Force dark text */
 }
 
 .stats-card.expanded .trend-label small {
-    color: rgba(255, 255, 255, 0.6) !important;
+    color: #64748b !important; /* Muted slate for years */
 }
 
 .stats-card.expanded .stats-table td,
 .stats-card.expanded .stats-table th {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    color: #1e293b !important;
 }
 
 .stats-card.expanded .trend-val {
-    color: #a3e635 !important; /* Bright lime green for values */
+    color: #166534 !important; /* Deep forest green for readability on light bg */
     font-size: 1rem !important;
     font-weight: 800 !important;
 }
 
+.stats-card.expanded .grid-lines div {
+    border-top: 1px solid rgba(0, 0, 0, 0.08) !important; /* Darker grid lines for light bg */
+}
+
 .stats-card.expanded select,
 .stats-card.expanded input {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.stats-card.expanded .close-expand-btn {
     background: #1e293b !important;
-    color: #f1f5f9 !important;
-    border-color: #334155 !important;
+    color: #ffffff !important;
 }
 
 /* IMPORTANT: If any parent has transform, fixed positioning fails. 
