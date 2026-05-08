@@ -28,7 +28,7 @@ const CONTINENTS = {
     'AMERICAS': ['us', 'ca', 'mx', 'br', 'ar', 'cl', 'co', 'pe', 've', 'ec', 'bo', 'py', 'uy'],
     'EUROPE': ['gb', 'fr', 'de', 'it', 'es', 'nl', 'be', 'ch', 'at', 'se', 'no', 'fi', 'dk', 'ie', 'pt', 'gr', 'pl', 'cz', 'hu', 'ro', 'bg', 'sk', 'hr', 'si', 'ee', 'lv', 'lt', 'mt', 'cy', 'is', 'li', 'mc', 'sm', 'va', 'ad', 'me', 'rs', 'mk', 'al', 'ba', 'xk', 'md', 'ua', 'by', 'ru'],
     'MIDDLE EAST': ['sa', 'ae', 'il', 'ir', 'iq', 'jo', 'lb', 'sy', 'tr', 'ye', 'om', 'kw', 'qa', 'bh', 'ps', 'eg'],
-    'ASIA PACIFIC': ['cn', 'jp', 'kr', 'au', 'nz', 'in', 'id', 'th', 'vn', 'ph', 'my', 'sg', 'pk', 'bd', 'lk', 'np', 'mm', 'kh', 'la', 'tw', 'hk', 'mo', 'kp', 'mn', 'uz', 'kz', 'tm', 'tj', 'kg', 'af', 'fj', 'pg', 'sb', 'vu', 'nc', 'pf', 'gu', 'as', 'mp', 'fm', 'mh', 'pw', 'ki', 'tv', 'nr', 'ws', 'to', 'ck', 'nu', 'tk', 'wf', 'nf'],
+    'ASIA PACIFIC': ['cn', 'jp', 'kr', 'au', 'nz', 'in', 'id', 'th', 'vn', 'ph', 'my', 'sg', 'pk', 'bd', 'lk', 'np', 'mm', 'kh', 'la', 'tw', 'hk', 'mo', 'kp', 'mn', 'uz', 'kz', 'tm', 'tj', 'kg', 'af'],
     'AFRICA': ['za', 'eg', 'ng', 'ke', 'ma', 'dz', 'et', 'gh', 'tz', 'ug', 'ci', 'sn', 'cm', 'ao', 'zm', 'zw', 'tn', 'ly', 'sd', 'ss', 'er', 'dj', 'so', 'rw', 'bi', 'mg', 'mu', 'sc', 'km', 're', 'yt', 'bw', 'na', 'ls', 'sz', 'mz', 'mw', 'cd', 'cg', 'ga', 'gq', 'st', 'cf', 'td', 'ne', 'ml', 'bf', 'mr', 'gm', 'gn', 'sl', 'lr', 'tg', 'bj', 'cv', 'sh']
 };
 
@@ -1105,6 +1105,59 @@ async function loadStatistics() {
         renderStatsCard('stats-by-decision', stats.decision);
         renderStatsCard('stats-by-data', stats.target_data);
         
+        // Populate Trend Filters (Country and Period)
+        const trendCountrySelect = document.getElementById('trend-country-select');
+        const trendStartSelect = document.getElementById('trend-start-period');
+        const trendEndSelect = document.getElementById('trend-end-period');
+
+        if (trendCountrySelect && trendStartSelect && trendEndSelect) {
+            const countries = new Set();
+            const periods = new Set();
+
+            allCases.forEach(c => {
+                const country = (c.country || "").trim();
+                if (country && country.toLowerCase() !== 'unknown') countries.add(country);
+                
+                const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
+                const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
+                if (match) periods.add(`${match[1]}-${match[2]}`);
+            });
+            
+            const sortedCountries = Array.from(countries).sort();
+            const sortedPeriods = Array.from(periods).sort();
+            
+            // Populate Country
+            const curCountry = trendCountrySelect.value || 'all';
+            trendCountrySelect.innerHTML = '<option value="all">전체 (All)</option>';
+            sortedCountries.forEach(ctry => {
+                const opt = document.createElement('option');
+                opt.value = ctry; opt.textContent = ctry;
+                trendCountrySelect.appendChild(opt);
+            });
+            trendCountrySelect.value = curCountry;
+
+            // Populate Periods
+            const curStart = trendStartSelect.value || (sortedPeriods[0] || "");
+            const curEnd = trendEndSelect.value || (sortedPeriods[sortedPeriods.length - 1] || "");
+
+            [trendStartSelect, trendEndSelect].forEach(sel => {
+                sel.innerHTML = "";
+                sortedPeriods.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p; opt.textContent = p;
+                    sel.appendChild(opt);
+                });
+            });
+
+            trendStartSelect.value = curStart;
+            trendEndSelect.value = curEnd;
+            
+            const refreshTrend = () => renderTrendStats(allCases);
+            trendCountrySelect.onchange = refreshTrend;
+            trendStartSelect.onchange = refreshTrend;
+            trendEndSelect.onchange = refreshTrend;
+        }
+
         // Use the globally available allCases for trend calculation
         renderTrendStats(allCases);
         
@@ -2607,6 +2660,9 @@ function performContinentalZoom(countries, continent) {
         let padding = 0.9;
         if (continent === 'AMERICAS') padding = 1.4; // Focused zoom for Americas
         if (continent === 'EUROPE') padding = 1.1;   // Slightly tighter for Europe
+        if (continent === 'ASIA PACIFIC') padding = 0.75; // Wider view for Asia Pacific as requested
+        if (continent === 'MIDDLE EAST') padding = 1.5; // Very focused for Middle East
+        if (continent === 'AFRICA') padding = 1.1;      // Tighter for Africa
         
         zoomToBox(boxRect, padding);
     }
@@ -2932,44 +2988,85 @@ function populateSecondaryFilters(cases) {
  */
 function renderTrendStats(cases) {
     const card = document.getElementById('stats-by-trend');
+    const countryFilter = document.getElementById('trend-country-select');
+    const startFilter = document.getElementById('trend-start-period');
+    const endFilter = document.getElementById('trend-end-period');
+
     if (!card) return;
     const container = card.querySelector('.stats-content');
     if (!container) return;
     
+    let filteredCases = cases;
+    
+    // Apply Country Filter
+    if (countryFilter && countryFilter.value !== 'all') {
+        filteredCases = filteredCases.filter(c => (c.country || "").trim() === countryFilter.value);
+    }
+    
     const trend = {};
-    cases.forEach(c => {
-        const dateStr = c.filing_date || c.date_filed || '';
-        const match = dateStr.match(/^(\d{4})-(\d{2})/);
+    const startKey = startFilter ? startFilter.value : "";
+    const endKey = endFilter ? endFilter.value : "9999-99";
+
+    filteredCases.forEach(c => {
+        const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
+        const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
         if (match) {
             const key = `${match[1]}-${match[2]}`;
-            trend[key] = (trend[key] || 0) + 1;
+            // Apply Period Filter
+            if (key >= startKey && key <= endKey) {
+                trend[key] = (trend[key] || 0) + 1;
+            }
         }
     });
     
     const sortedKeys = Object.keys(trend).sort();
     if (sortedKeys.length === 0) {
-        container.innerHTML = '<p class="empty-msg">날짜 데이터가 부족하여 추이를 표시할 수 없습니다.</p>';
+        container.innerHTML = `<p class="empty-msg">${(localStorage.getItem('dashboard-lang') === 'en') ? 'No valid date data found.' : '데이터가 부족하여 추이를 표시할 수 없습니다.'}</p>`;
         return;
     }
     
-    const max = Math.max(...Object.values(trend));
+    const maxVal = Math.max(...Object.values(trend));
+    const yAxisMax = Math.ceil(maxVal / 5) * 5 || 5; // Round up to nearest 5 for Excel look
     
-    let html = '<div class="trend-chart">';
+    let html = `
+        <div class="excel-chart-container" style="position: relative; height: 240px; margin-top: 20px; border-left: 2px solid var(--border-bright); border-bottom: 2px solid var(--border-bright); padding-left: 10px;">
+            <!-- Grid Lines (Excel Style) -->
+            <div class="grid-lines" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; flex-direction: column; justify-content:建设; z-index: 0;">
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${yAxisMax}</span></div>
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.75)}</span></div>
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.5)}</span></div>
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.25)}</span></div>
+                <div style="flex: 1; position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">0</span></div>
+            </div>
+            
+            <div class="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: 12px; height: 100%; overflow-x: auto; position: relative; z-index: 1; padding-bottom: 35px; scrollbar-width: thin;">
+    `;
+    
     sortedKeys.forEach(key => {
         const count = trend[key];
-        const pct = Math.max((count / max) * 100, 5); 
+        const [year, month] = key.split('-');
+        const heightPct = (count / yAxisMax) * 100;
+        
         html += `
-            <div class="trend-item">
-                <div class="trend-bar-wrapper">
-                    <div class="trend-bar" style="height: ${pct}%" title="${key}: ${count} cases">
-                        <span class="trend-val">${count}</span>
+            <div class="excel-bar-item" style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end;">
+                <div class="bar-wrapper" style="width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px;">
+                    <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.3s;" title="${year}-${month}: ${count}건">
+                        <span style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 800; color: var(--text-main);">${count}</span>
                     </div>
                 </div>
-                <div class="trend-label">${key.split('-')[1]}<br><small>${key.split('-')[0]}</small></div>
+                <div class="label-wrapper" style="position: absolute; bottom: 0; text-align: center; width: 45px;">
+                    <div style="font-size: 0.65rem; color: var(--text-main); font-weight: 800;">${month}</div>
+                    <div style="font-size: 0.55rem; color: var(--text-muted); line-height: 1;">${year}</div>
+                </div>
             </div>
         `;
     });
-    html += '</div>';
+    
+    html += `
+            </div>
+        </div>
+        <p style="text-align: right; font-size: 0.65rem; color: var(--text-muted); margin-top: 10px;">* 소송제기일(Filing Date) 기준 월별 합계</p>
+    `;
     container.innerHTML = html;
 }
 /**
@@ -3323,4 +3420,61 @@ function startTickerAnimation(listId) {
 function showCaseDetailById(id) {
     const c = allCases.find(x => (x.system_id || x.id) == id);
     if (c) showCaseDetail(c);
+}
+
+// --- Statistics Expansion Logic ---
+
+/**
+ * Toggles a statistics card between grid view and fullscreen expanded view.
+ * @param {string} cardId - The ID of the card to expand.
+ */
+function toggleExpand(cardId) {
+    const card = document.getElementById(cardId);
+    const backdrop = document.getElementById('stats-expand-backdrop');
+    if (!card || !backdrop) return;
+
+    const isExpanded = card.classList.contains('expanded');
+    
+    // Close any other expanded cards first just in case
+    document.querySelectorAll('.stats-card.expanded').forEach(c => {
+        if (c !== card) c.classList.remove('expanded');
+    });
+    
+    if (!isExpanded) {
+        card.classList.add('expanded');
+        backdrop.style.display = 'block';
+        // Add close button to expanded view
+        if (!card.querySelector('.close-expand-btn')) {
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'btn-secondary close-expand-btn';
+            closeBtn.style.position = 'absolute';
+            closeBtn.style.top = '20px';
+            closeBtn.style.right = '20px';
+            closeBtn.textContent = '축소 (Minimize)';
+            closeBtn.onclick = (e) => {
+                e.stopPropagation();
+                closeAllExpanded();
+            };
+            card.appendChild(closeBtn);
+        }
+    } else {
+        card.classList.remove('expanded');
+        backdrop.style.display = 'none';
+        const closeBtn = card.querySelector('.close-expand-btn');
+        if (closeBtn) closeBtn.remove();
+    }
+}
+
+/**
+ * Closes all expanded statistics cards.
+ */
+function closeAllExpanded() {
+    const backdrop = document.getElementById('stats-expand-backdrop');
+    if (backdrop) backdrop.style.display = 'none';
+    
+    document.querySelectorAll('.stats-card.expanded').forEach(card => {
+        card.classList.remove('expanded');
+        const closeBtn = card.querySelector('.close-expand-btn');
+        if (closeBtn) closeBtn.remove();
+    });
 }

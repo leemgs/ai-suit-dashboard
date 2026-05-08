@@ -2760,6 +2760,80 @@ main {
     border-color: var(--primary-glow);
 }
 
+/* Fullscreen Expand Styles */
+.stats-card.expanded {
+    position: fixed;
+    top: 5%;
+    left: 5%;
+    width: 90%;
+    height: 90%;
+    z-index: 3000;
+    background: var(--bg-dark);
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 100px rgba(0,0,0,0.9);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.stats-card.expanded h3 {
+    font-size: 1.5rem;
+    margin-bottom: 25px;
+}
+
+.stats-card.expanded .stats-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stats-card.expanded .excel-chart-container {
+    height: 450px !important; /* Larger chart in expanded view */
+}
+
+.stats-card.expanded .excel-bar {
+    width: 40px !important; /* Wider bars in expanded view */
+}
+
+.stats-card.expanded .stats-table {
+    font-size: 1.1rem;
+}
+
+.expand-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: var(--text-muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.expand-btn:hover {
+    background: var(--primary);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Backdrop for expanded view */
+#stats-expand-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 2999;
+}
+
 .stats-card h3 {
     font-size: 1.1rem;
     font-weight: 700;

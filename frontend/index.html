@@ -364,32 +364,68 @@
                     <h2 data-i18n="stats_dashboard_title">📊 AI 소송 데이터 종합 통계</h2>
                     <button id="stats-close-btn" class="btn-secondary">닫기 (Close)</button>
                 </div>
-                <div class="stats-grid">
-                    <div id="stats-by-claim" class="stats-card">
-                        <h3 data-i18n="stats_claim">1. By Claim (청구 내용)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div id="stats-by-defendant" class="stats-card">
-                        <h3 data-i18n="stats_defendant">2. By Defendant (피고)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div id="stats-by-country" class="stats-card">
-                        <h3 data-i18n="stats_country">3. By Country (국가)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-            <div id="stats-by-decision" class="stats-card">
-                        <h3 data-i18n="stats_decision">4. By Decision (판결 결과)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div id="stats-by-data" class="stats-card">
-                        <h3 data-i18n="stats_target_data">5. By Target Data (학습 데이터)</h3>
-                        <div class="stats-content"></div>
-                    </div>
-                    <div id="stats-by-trend" class="stats-card">
-                        <h3 data-i18n="stats_trend">6. Litigation Trend (시기별 추이)</h3>
-                        <div class="stats-content"></div>
+                <div class="stats-dashboard">
+                    <div class="stats-grid">
+                        <div id="stats-by-claim" class="stats-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 data-i18n="stats_claim" style="margin: 0;">1. 청구 내용별</h3>
+                                <button class="expand-btn" onclick="toggleExpand('stats-by-claim')" title="확대하여 보기">⛶</button>
+                            </div>
+                            <div class="stats-content"></div>
+                        </div>
+                        <div id="stats-by-defendant" class="stats-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 data-i18n="stats_defendant" style="margin: 0;">2. 피고별</h3>
+                                <button class="expand-btn" onclick="toggleExpand('stats-by-defendant')" title="확대하여 보기">⛶</button>
+                            </div>
+                            <div class="stats-content"></div>
+                        </div>
+                        <div id="stats-by-country" class="stats-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 data-i18n="stats_country" style="margin: 0;">3. 국가별</h3>
+                                <button class="expand-btn" onclick="toggleExpand('stats-by-country')" title="확대하여 보기">⛶</button>
+                            </div>
+                            <div class="stats-content"></div>
+                        </div>
+                        <div id="stats-by-decision" class="stats-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 data-i18n="stats_status" style="margin: 0;">4. 판결 결과별</h3>
+                                <button class="expand-btn" onclick="toggleExpand('stats-by-decision')" title="확대하여 보기">⛶</button>
+                            </div>
+                            <div class="stats-content"></div>
+                        </div>
+                        <div id="stats-by-data" class="stats-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 data-i18n="stats_data" style="margin: 0;">5. 학습 데이터별</h3>
+                                <button class="expand-btn" onclick="toggleExpand('stats-by-data')" title="확대하여 보기">⛶</button>
+                            </div>
+                            <div class="stats-content"></div>
+                        </div>
+                        <div id="stats-by-trend" class="stats-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 data-i18n="stats_trend" style="margin: 0;">6. Litigation Trend (시기별 추이)</h3>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="trend-filter-group" style="display: flex; align-items: center; gap: 15px;">
+                                        <div style="display: flex; align-items: center; gap: 5px;">
+                                            <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800;">국가별:</label>
+                                            <select id="trend-country-select" style="min-width: 100px; height: 28px; font-size: 0.7rem; border-radius: 6px;"></select>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 5px;">
+                                            <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800;">기간:</label>
+                                            <select id="trend-start-period" style="min-width: 85px; height: 28px; font-size: 0.7rem; border-radius: 6px;"></select>
+                                            <span style="color: var(--text-muted);">~</span>
+                                            <select id="trend-end-period" style="min-width: 85px; height: 28px; font-size: 0.7rem; border-radius: 6px;"></select>
+                                        </div>
+                                    </div>
+                                    <button class="expand-btn" onclick="toggleExpand('stats-by-trend')" title="확대하여 보기">⛶</button>
+                                </div>
+                            </div>
+                            <div class="stats-content"></div>
+                        </div>
                     </div>
                 </div>
+                <!-- Expanded View Backdrop -->
+                <div id="stats-expand-backdrop" onclick="closeAllExpanded()"></div>
             </div>
 
             <!-- User Tools View Container -->
