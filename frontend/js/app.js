@@ -332,16 +332,86 @@ const CATEGORY_KEYWORDS = {
 };
 
 const CATEGORY_ICONS = {
-    "Authors/Books": "📚",
-    "Music/Recordings": "🎵",
-    "Visual Art": "🎨",
-    "Video/Film": "🎬",
-    "Voice/Likeness": "👤",
-    "News": "📰",
-    "Publishers": "🏢",
-    "Code/Software": "💻",
-    "Other": "📦"
+    claim: {
+        "Direct copyright": "⚖️",
+        "Vicarious infringement": "🤝",
+        "Contributory infringement": "🔗",
+        "Inducement": "📢",
+        "DMCA": "📜",
+        "Latham Act": "™️",
+        "Sate law claims": "🏛️",
+        "기타": "🔹"
+    },
+    defendant: {
+        "OpenAI": "🤖",
+        "Meta": "♾️",
+        "Alphabet(Google)": "🔍",
+        "Google": "🔍",
+        "Microsoft": "💻",
+        "Anthropic": "🧬",
+        "Nvidia": "🎮",
+        "Apple": "🍎",
+        "Perplexity": "🌀",
+        "Stability AI": "🎨",
+        "Adobe": "🖍️",
+        "Suno": "🎵",
+        "Databricks": "🧱",
+        "Runway AI": "📽️",
+        "Uncharted Labs (Udio)": "📻",
+        "기타": "🏢"
+    },
+    country: {
+        "미국": "🇺🇸", "US": "🇺🇸", "United States": "🇺🇸",
+        "독일": "🇩🇪", "Germany": "🇩🇪",
+        "캐나다": "🇨🇦", "Canada": "🇨🇦",
+        "한국": "🇰🇷", "Korea": "🇰🇷", "South Korea": "🇰🇷",
+        "영국": "🇬🇧", "UK": "🇬🇧", "United Kingdom": "🇬🇧",
+        "인도": "🇮🇳", "India": "🇮🇳",
+        "일본": "🇯🇵", "Japan": "🇯🇵",
+        "이탈리아": "🇮🇹", "Italy": "🇮🇹",
+        "프랑스": "🇫🇷", "France": "🇫🇷",
+        "브라질": "🇧🇷", "Brazil": "🇧🇷",
+        "헝가리": "🇭🇺", "Hungary": "🇭🇺",
+        "덴마크": "🇩🇰", "Denmark": "🇩🇰"
+    },
+    decision: {
+        "소 제기됨": "📁",
+        "준비중": "⏳",
+        "사건 종결": "✅",
+        "판결 선고": "🔨",
+        "항소 제기됨": "⤴️",
+        "2심 진행중": "⚖️",
+        "1심 진행중": "⚖️"
+    },
+    target_data: {
+        "Authors/Books": "📚",
+        "Music/Recordings": "🎶",
+        "Visual Art": "🖼️",
+        "Video/Film": "🎬",
+        "Voice/Likeness": "🗣️",
+        "News": "📰",
+        "Publishers": "📇",
+        "Code/Software": "💻",
+        "Other": "📁"
+    }
 };
+
+function getCategoryIcon(type, key) {
+    if (!CATEGORY_ICONS[type]) return "🔹";
+    const cleanKey = key.trim();
+    if (CATEGORY_ICONS[type][cleanKey]) return CATEGORY_ICONS[type][cleanKey];
+    for (const [k, v] of Object.entries(CATEGORY_ICONS[type])) {
+        if (k.toLowerCase() === cleanKey.toLowerCase()) return v;
+    }
+    if (type === 'defendant') {
+        if (cleanKey.toLowerCase().includes('openai')) return "🤖";
+        if (cleanKey.toLowerCase().includes('meta')) return "♾️";
+        if (cleanKey.toLowerCase().includes('microsoft')) return "💻";
+        if (cleanKey.toLowerCase().includes('google') || cleanKey.toLowerCase().includes('alphabet')) return "🔍";
+    }
+    return "🔹";
+}
+
 
 const FULL_NAMES = {
     // US States
@@ -759,17 +829,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error("World map initialization failed:", err);
     }
 
-    // 3. Data Initialization
+    // 3. Data Initialization Sequence
     try {
+        // A. Load File List first
+        await populateFileList();
+        
+        // B. Perform Initial Visualization (fetches allCases)
+        await handleVisualize();
+        
+        // C. Initialize App (Listeners, Language, Tickers)
         await initApp();
+        
     } catch (err) {
-        console.error("Application initialization failed:", err);
+        console.error("Dashboard initialization failed:", err);
     }
     
-    // 4. US labels & Initial Refresh
+    // 4. Final UI Adjustments
     setTimeout(() => {
         try {
             initUSLabels();
+            // Final refresh to ensure everything is in sync
             refreshVisualization();
         } catch (e) {}
     }, 200);
@@ -835,10 +914,7 @@ function initMobileMenu() {
 
 async function initApp() {
     initTickers();
-    await populateFileList();
-    
-    // Auto-visualize on initial load
-    await handleVisualize();
+    // Initial data load will be triggered by setLanguage() or after initApp() completes
 
     // Dataset Visualization Trigger
     const visualizeBtn = document.getElementById('visualize-btn');
@@ -1001,9 +1077,9 @@ async function initApp() {
             e.target.style.display = 'none';
         }
     });
-
-// Case Detail View Back Button - Moved to top of DOMContentLoaded
 }
+
+
 
 let appVersionData = { version: 'unknown', commit: 'unknown' };
 
@@ -1119,23 +1195,35 @@ async function loadStatistics() {
         renderStatsCard('stats-by-decision', stats.decision);
         renderStatsCard('stats-by-data', stats.target_data);
         
+        initStatsDashboard(allCases);
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+function initStatsDashboard(cases) {
+    if (!cases || cases.length === 0) return;
+    
+    try {
         // Populate Trend Filters (Country and Period)
         const trendCountrySelect = document.getElementById('trend-country-select');
         const trendStartInput = document.getElementById('trend-start-period');
         const trendEndInput = document.getElementById('trend-end-period');
 
         if (trendCountrySelect && trendStartInput && trendEndInput) {
-            const countries = new Set();
-            const periods = [];
 
-            allCases.forEach(c => {
-                const country = (c.country || "").trim();
-                if (country && country.toLowerCase() !== 'unknown') countries.add(country);
-                
-                const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
-                const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
-                if (match) periods.push(`${match[1]}-${match[2]}`);
-            });
+        const countries = new Set();
+        const periods = [];
+
+        cases.forEach(c => {
+            const country = (c.country || "").trim();
+            if (country && country.toLowerCase() !== 'unknown') countries.add(country);
+            
+            const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
+            const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
+            if (match) periods.push(`${match[1]}-${match[2]}`);
+        });
+
             
             const sortedCountries = Array.from(countries).sort();
             periods.sort();
@@ -1216,7 +1304,9 @@ async function loadStatistics() {
     }
 }
 
+
 function renderStatsCard(containerId, statsObj) {
+
     const card = document.getElementById(containerId);
     if (!card) return;
     const container = card.querySelector('.stats-content');
@@ -1254,10 +1344,15 @@ function renderStatsCard(containerId, statsObj) {
     for (const [key, val] of Object.entries(data)) {
         const percentage = (val / max) * 100;
         const escapedKey = key.replace(/'/g, "\\'");
+        const icon = getCategoryIcon(type, key);
+        
         html += `
             <tr>
                 <td>
-                    <div style="margin-bottom: 4px;">${key}</div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                        <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.9rem;">${icon}</span>
+                        <div style="font-weight: 500;">${key}</div>
+                    </div>
                     <div class="stats-bar-bg"><div class="stats-bar-fill" style="width: ${percentage}%"></div></div>
                 </td>
                 <td style="font-weight: 700; vertical-align: top; padding-top: 12px; white-space: nowrap;">
@@ -1266,6 +1361,7 @@ function renderStatsCard(containerId, statsObj) {
             </tr>
         `;
     }
+
     
     html += '</tbody></table>';
     container.innerHTML = html;
@@ -2191,7 +2287,7 @@ function getCaseIcon(c) {
         }
     }
 
-    const icon = CATEGORY_ICONS[matchedCategory] || "📦";
+    const icon = (CATEGORY_ICONS.target_data && CATEGORY_ICONS.target_data[matchedCategory]) || "📦";
     
     // Return icon wrapped in a styled span for a badge-like look
     return `<span class="case-category-icon" title="${matchedCategory}">${icon}</span>`;
