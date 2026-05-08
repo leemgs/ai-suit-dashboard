@@ -300,7 +300,7 @@ const COUNTRY_MAP = {
     '호주': 'au', 'AUSTRALIA': 'au',
     '스위스': 'ch', 'SWITZERLAND': 'ch'
 };
-
+let trendZoomLevel = 1.0;
 
 
 const COUNTRY_LABEL_OVERRIDE = {
@@ -1185,7 +1185,28 @@ async function loadStatistics() {
             }
             if (trendStackCategory) trendStackCategory.onchange = refreshTrend;
 
+            // Zoom Controls
+            const btnZoomIn = document.getElementById('trend-zoom-in');
+            const btnZoomOut = document.getElementById('trend-zoom-out');
+            const btnZoomReset = document.getElementById('trend-zoom-reset');
+
+            if (btnZoomIn) btnZoomIn.onclick = () => {
+                trendZoomLevel = Math.min(trendZoomLevel + 0.25, 3.0);
+                if (btnZoomReset) btnZoomReset.textContent = Math.round(trendZoomLevel * 100) + '%';
+                refreshTrend();
+            };
+            if (btnZoomOut) btnZoomOut.onclick = () => {
+                trendZoomLevel = Math.max(trendZoomLevel - 0.25, 0.25);
+                if (btnZoomReset) btnZoomReset.textContent = Math.round(trendZoomLevel * 100) + '%';
+                refreshTrend();
+            };
+            if (btnZoomReset) btnZoomReset.onclick = () => {
+                trendZoomLevel = 1.0;
+                btnZoomReset.textContent = '100%';
+                refreshTrend();
+            };
         }
+
 
         // Use the globally available allCases for trend calculation
         renderTrendStats(allCases);
@@ -3037,8 +3058,42 @@ function renderTrendStats(cases) {
         filteredCases = filteredCases.filter(c => (c.country || '').trim() === countryFilter.value);
     }
     
+    // 1. Identify valid categories (Top N) to match the statistical cards
+    const groupCounts = {};
+    filteredCases.forEach(c => {
+        let rawVal = 'N/A';
+        if (stackCategory === 'claim') {
+            const v = (c.reason || "").toLowerCase();
+            for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS.claim)) {
+                if (keywords.some(kw => v.includes(kw.toLowerCase()))) { rawVal = catName; break; }
+            }
+        } else if (stackCategory === 'target_data') {
+            const v = (c.target_data || "").toLowerCase();
+            for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS.target_data)) {
+                if (keywords.some(kw => v.includes(kw.toLowerCase()))) { rawVal = catName; break; }
+            }
+        } else if (stackCategory === 'defendant') {
+            rawVal = (c.defendant || 'N/A').split(/[;,]/)[0].trim();
+        } else if (stackCategory === 'country') {
+            rawVal = (c.country || 'N/A');
+        } else if (stackCategory === 'decision') {
+            rawVal = (c.status || 'N/A');
+        }
+        if (rawVal && rawVal !== 'N/A') groupCounts[rawVal] = (groupCounts[rawVal] || 0) + 1;
+    });
+
+    const limits = { claim: 7, defendant: 15, country: 12, decision: 7, target_data: 9 };
+    const limit = limits[stackCategory] || 15;
+    
+    const topGroups = Object.entries(groupCounts)
+        .sort((a,b) => b[1] - a[1])
+        .slice(0, limit)
+        .map(([name]) => name);
+    const validGroups = new Set(topGroups);
+
     const trend = {};
     const trendCases = {}; 
+
     const startKey = startFilter ? startFilter.value : '';
     const endKey = endFilter ? endFilter.value : '9999-99';
 
@@ -3089,8 +3144,9 @@ function renderTrendStats(cases) {
     `;
     
     const linePoints = [];
-    const barWidth = isExpanded ? 70 : 45;
-    const barGap = isExpanded ? 8 : 6;
+    const barWidth = (isExpanded ? 70 : 45) * trendZoomLevel;
+    const barGap = (isExpanded ? 8 : 6) * trendZoomLevel;
+
     
     let runningTotal = 0;
     const runningTrend = {};
@@ -3139,14 +3195,11 @@ function renderTrendStats(cases) {
             }
 
             allCasesSoFar.forEach(c => {
-                let val = 'Other';
-                if (stackCategory === 'claim') val = (c.reason || 'N/A').split(/[;,]/)[0].trim();
-                else if (stackCategory === 'defendant') val = (c.defendant || 'N/A').split(/[;,]/)[0].trim();
-                else if (stackCategory === 'country') val = (c.country || 'N/A');
-                else if (stackCategory === 'decision') val = (c.status || 'N/A');
-                else if (stackCategory === 'target_data') val = (c.target_data || 'N/A');
+                let val = getTrendGroupValue(c, stackCategory, lang, validGroups);
                 subGroups[val] = (subGroups[val] || 0) + 1;
             });
+
+
 
 
             const sortedSubs = Object.entries(subGroups).sort((a, b) => b[1] - a[1]);
@@ -3191,12 +3244,13 @@ function renderTrendStats(cases) {
                 <div class="bar-wrapper" style="width: 100%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-bottom: 5px; overflow: visible; border-radius: 2px 2px 0 0;">
                     ${barInnerHtml}
                 </div>
-                <a href="javascript:void(0)" class="stats-count-link" style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: ${isExpanded ? '0.9rem' : '0.75rem'}; font-weight: 800; white-space: nowrap; z-index: 100;" onclick="event.stopPropagation(); handleTrendClick(this.closest('.excel-bar-item'))">${displayTotal}</a>
+                <a href="javascript:void(0)" class="stats-count-link" style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.9 : 0.75) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 800; white-space: nowrap; z-index: 100;" onclick="event.stopPropagation(); handleTrendClick(this.closest('.excel-bar-item'))">${displayTotal}</a>
 
                 <div class="label-wrapper" style="position: absolute; bottom: 5px; text-align: center; width: ${barWidth}px; pointer-events: none;">
-                    <div style="font-size: ${isExpanded ? '0.85rem' : '0.75rem'}; color: inherit; font-weight: 800;">${month}</div>
-                    <div style="font-size: ${isExpanded ? '0.75rem' : '0.65rem'}; color: inherit; opacity: 0.9; line-height: 1.2; font-weight: 800; margin-top: 2px;">${year}</div>
+                    <div style="font-size: ${(isExpanded ? 0.85 : 0.75) * Math.max(0.6, trendZoomLevel)}rem; color: inherit; font-weight: 800;">${month}</div>
+                    <div style="font-size: ${(isExpanded ? 0.75 : 0.65) * Math.max(0.5, trendZoomLevel)}rem; color: inherit; opacity: 0.9; line-height: 1.2; font-weight: 800; margin-top: 2px;">${year}</div>
                 </div>
+
             </div>
         `;
     });
@@ -3229,23 +3283,24 @@ function renderTrendStats(cases) {
         const legendContainer = document.getElementById('trend-legend');
         const allCats = new Set();
         filteredCases.forEach(c => {
-            let val = 'Other';
-            if (stackCategory === 'claim') val = (c.reason || 'N/A').split(/[;,]/)[0].trim();
-            else if (stackCategory === 'defendant') val = (c.defendant || 'N/A').split(/[;,]/)[0].trim();
-            else if (stackCategory === 'country') val = (c.country || 'N/A');
-            else if (stackCategory === 'decision') val = (c.status || 'N/A');
-            else if (stackCategory === 'target_data') val = (c.target_data || 'N/A');
+            let val = getTrendGroupValue(c, stackCategory, lang);
             allCats.add(val);
         });
 
+
         
-        const sortedCats = Array.from(allCats).sort().slice(0, 15);
+        const sortedCats = Array.from(allCats).sort((a, b) => {
+            if (a === '기타' || a === 'Other') return 1;
+            if (b === '기타' || b === 'Other') return -1;
+            return a.localeCompare(b);
+        });
         legendContainer.innerHTML = sortedCats.map((cat, idx) => `
             <div style="display: flex; align-items: center; gap: 6px;">
                 <div style="width: 12px; height: 12px; border-radius: 3px; background: ${PALETTE[idx % PALETTE.length]};"></div>
                 <span style="font-size: ${isExpanded ? '0.8rem' : '0.65rem'}; color: var(--text-muted);">${cat}</span>
             </div>
         `).join('');
+
     }
 
     // Removed old sync logic since SVG is now inside scroll area
@@ -3254,7 +3309,36 @@ function renderTrendStats(cases) {
 
 
 
+function getTrendGroupValue(c, type, lang, validGroups) {
+    let val = 'N/A';
+    if (type === 'claim') {
+        const v = (c.reason || "").toLowerCase();
+        for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS.claim)) {
+            if (keywords.some(kw => v.includes(kw.toLowerCase()))) { val = catName; break; }
+        }
+    } else if (type === 'target_data') {
+        const v = (c.target_data || "").toLowerCase();
+        for (const [catName, keywords] of Object.entries(CATEGORY_KEYWORDS.target_data)) {
+            if (keywords.some(kw => v.includes(kw.toLowerCase()))) { val = catName; break; }
+        }
+    } else if (type === 'defendant') {
+        val = (c.defendant || 'N/A').split(/[;,]/)[0].trim();
+    } else if (type === 'country') {
+        val = (c.country || 'N/A');
+    } else if (type === 'decision') {
+        val = (c.status || 'N/A');
+    }
+
+    if (validGroups && !validGroups.has(val)) {
+        return (lang === 'en') ? 'Other' : '기타';
+    }
+    if (val === 'N/A') return (lang === 'en') ? 'Other' : '기타';
+    return val;
+}
+
+
 function handleTrendClick(el) {
+
     const period = el.getAttribute('data-period');
     const ids = el.getAttribute('data-ids');
     const count = el.getAttribute('data-count');
