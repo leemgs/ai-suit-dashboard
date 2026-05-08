@@ -3087,6 +3087,46 @@ function showTrendCasesPopup(period, ids) {
     showCasesPopup(title, filtered);
 }
 /**
+ * Generic function to show a list of cases in a modal popup.
+ * @param {string} titleText - Title for the modal
+ * @param {Array} filteredCases - List of case objects to display
+ */
+function showCasesPopup(titleText, filteredCases) {
+    const modal = document.getElementById('case-list-modal');
+    const title = document.getElementById('modal-list-title');
+    const content = document.getElementById('modal-list-content');
+
+    if (modal && title && content) {
+        title.textContent = titleText;
+        content.innerHTML = '';
+        
+        if (filteredCases.length === 0) {
+            content.innerHTML = '<p style="padding: 20px; color: var(--text-muted);">해당 조건의 소송 데이터가 없습니다.</p>';
+        } else {
+            filteredCases.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'modal-case-item';
+                item.innerHTML = `
+                    <h4>${c.case_name || 'Untitled Case'}</h4>
+                    <div class="modal-case-meta">
+                        <span>📅 ${c.file_date || 'Unknown'}</span>
+                        <span>📍 ${c.country || 'Unknown'}</span>
+                        <span class="badge ${getStatusKey(c.status)}">${c.status || 'Unknown'}</span>
+                    </div>
+                `;
+                item.onclick = () => {
+                    closeAllModals();
+                    showCaseDetail(c);
+                };
+                content.appendChild(item);
+            });
+        }
+        
+        modal.style.display = 'flex';
+    }
+}
+
+/**
  * Renders case list results within the User Tools view instead of a modal.
  */
 // Pagination State for User Tools
