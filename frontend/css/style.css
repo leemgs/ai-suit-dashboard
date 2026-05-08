@@ -2760,21 +2760,31 @@ main {
     border-color: var(--primary-glow);
 }
 
-/* Fullscreen Expand Styles */
+/* Fullscreen Expand Styles - Now 100% true fullscreen */
 .stats-card.expanded {
     position: fixed;
-    top: 5%;
-    left: 5%;
-    width: 90%;
-    height: 90%;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     z-index: 3000;
     background: var(--bg-dark);
-    border: 2px solid var(--primary);
-    box-shadow: 0 0 100px rgba(0,0,0,0.9);
-    padding: 40px;
+    border: none;
+    border-radius: 0; /* Remove rounded corners in fullscreen */
+    box-shadow: none;
+    padding: 60px 40px 40px 40px;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+}
+
+.stats-card.expanded .trend-chart-scroll {
+    padding-bottom: 50px; /* More space for labels in fullscreen */
+}
+
+.stats-card.expanded select, .stats-card.expanded input {
+    height: 36px;
+    font-size: 0.9rem;
 }
 
 .stats-card.expanded h3 {

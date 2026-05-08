@@ -1107,12 +1107,12 @@ async function loadStatistics() {
         
         // Populate Trend Filters (Country and Period)
         const trendCountrySelect = document.getElementById('trend-country-select');
-        const trendStartSelect = document.getElementById('trend-start-period');
-        const trendEndSelect = document.getElementById('trend-end-period');
+        const trendStartInput = document.getElementById('trend-start-period');
+        const trendEndInput = document.getElementById('trend-end-period');
 
-        if (trendCountrySelect && trendStartSelect && trendEndSelect) {
+        if (trendCountrySelect && trendStartInput && trendEndInput) {
             const countries = new Set();
-            const periods = new Set();
+            const periods = [];
 
             allCases.forEach(c => {
                 const country = (c.country || "").trim();
@@ -1120,11 +1120,11 @@ async function loadStatistics() {
                 
                 const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
                 const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
-                if (match) periods.add(`${match[1]}-${match[2]}`);
+                if (match) periods.push(`${match[1]}-${match[2]}`);
             });
             
             const sortedCountries = Array.from(countries).sort();
-            const sortedPeriods = Array.from(periods).sort();
+            periods.sort();
             
             // Populate Country
             const curCountry = trendCountrySelect.value || 'all';
@@ -1136,26 +1136,26 @@ async function loadStatistics() {
             });
             trendCountrySelect.value = curCountry;
 
-            // Populate Periods
-            const curStart = trendStartSelect.value || (sortedPeriods[0] || "");
-            const curEnd = trendEndSelect.value || (sortedPeriods[sortedPeriods.length - 1] || "");
-
-            [trendStartSelect, trendEndSelect].forEach(sel => {
-                sel.innerHTML = "";
-                sortedPeriods.forEach(p => {
-                    const opt = document.createElement('option');
-                    opt.value = p; opt.textContent = p;
-                    sel.appendChild(opt);
-                });
-            });
-
-            trendStartSelect.value = curStart;
-            trendEndSelect.value = curEnd;
+            // Set Min/Max and Initial Values for Month Inputs
+            if (periods.length > 0) {
+                const minPeriod = periods[0];
+                const maxPeriod = periods[periods.length - 1];
+                
+                trendStartInput.min = minPeriod;
+                trendStartInput.max = maxPeriod;
+                trendEndInput.min = minPeriod;
+                trendEndInput.max = maxPeriod;
+                
+                if (!trendStartInput.value) trendStartInput.value = minPeriod;
+                if (!trendEndInput.value) trendEndInput.value = maxPeriod;
+            }
             
             const refreshTrend = () => renderTrendStats(allCases);
             trendCountrySelect.onchange = refreshTrend;
-            trendStartSelect.onchange = refreshTrend;
-            trendEndSelect.onchange = refreshTrend;
+            trendStartInput.ononinput = refreshTrend; // Some browsers use oninput
+            trendStartInput.onchange = refreshTrend;
+            trendEndInput.oninput = refreshTrend;
+            trendEndInput.onchange = refreshTrend;
         }
 
         // Use the globally available allCases for trend calculation
@@ -3448,20 +3448,24 @@ function toggleExpand(cardId) {
             const closeBtn = document.createElement('button');
             closeBtn.className = 'btn-secondary close-expand-btn';
             closeBtn.style.position = 'absolute';
-            closeBtn.style.top = '20px';
-            closeBtn.style.right = '20px';
-            closeBtn.textContent = '축소 (Minimize)';
+            closeBtn.style.top = '15px';
+            closeBtn.style.right = '40px';
+            closeBtn.style.zIndex = '3100';
+            closeBtn.innerHTML = '✕ 축소 (Minimize)';
             closeBtn.onclick = (e) => {
                 e.stopPropagation();
                 closeAllExpanded();
             };
             card.appendChild(closeBtn);
         }
+        // Disable body scroll when expanded
+        document.body.style.overflow = 'hidden';
     } else {
         card.classList.remove('expanded');
         backdrop.style.display = 'none';
         const closeBtn = card.querySelector('.close-expand-btn');
         if (closeBtn) closeBtn.remove();
+        document.body.style.overflow = '';
     }
 }
 
@@ -3477,4 +3481,5 @@ function closeAllExpanded() {
         const closeBtn = card.querySelector('.close-expand-btn');
         if (closeBtn) closeBtn.remove();
     });
+    document.body.style.overflow = '';
 }
