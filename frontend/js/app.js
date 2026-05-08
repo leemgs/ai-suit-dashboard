@@ -3004,6 +3004,7 @@ function renderTrendStats(cases) {
     }
     
     const trend = {};
+    const trendCases = {}; // Store cases for each period key
     const startKey = startFilter ? startFilter.value : "";
     const endKey = endFilter ? endFilter.value : "9999-99";
 
@@ -3012,9 +3013,10 @@ function renderTrendStats(cases) {
         const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
         if (match) {
             const key = `${match[1]}-${match[2]}`;
-            // Apply Period Filter
             if (key >= startKey && key <= endKey) {
                 trend[key] = (trend[key] || 0) + 1;
+                if (!trendCases[key]) trendCases[key] = [];
+                trendCases[key].push(c);
             }
         }
     });
@@ -3047,16 +3049,19 @@ function renderTrendStats(cases) {
         const [year, month] = key.split('-');
         const heightPct = (count / yAxisMax) * 100;
         
+        // Prepare case IDs for click handler
+        const caseIds = trendCases[key].map(c => c.system_id || c.id).join(',');
+        
         html += `
-            <div class="excel-bar-item" style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end;">
+            <div class="excel-bar-item" style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer;" onclick="showTrendCasesPopup('${key}', '${caseIds}')">
                 <div class="bar-wrapper" style="width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px;">
-                    <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.3s;" title="${year}-${month}: ${count}건">
-                        <span style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 800; color: var(--text-main);">${count}</span>
+                    <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;" title="${year}-${month}: ${count}건 (클릭하여 리스트 보기)">
+                        <span style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 800; color: #0f172a;">${count}</span>
                     </div>
                 </div>
                 <div class="label-wrapper" style="position: absolute; bottom: 0; text-align: center; width: 45px;">
-                    <div style="font-size: 0.65rem; color: var(--text-main); font-weight: 800;">${month}</div>
-                    <div style="font-size: 0.55rem; color: var(--text-muted); line-height: 1;">${year}</div>
+                    <div style="font-size: 0.65rem; color: #0f172a; font-weight: 800;">${month}</div>
+                    <div style="font-size: 0.55rem; color: #64748b; line-height: 1;">${year}</div>
                 </div>
             </div>
         `;
@@ -3068,6 +3073,18 @@ function renderTrendStats(cases) {
         <p style="text-align: right; font-size: 0.65rem; color: var(--text-muted); margin-top: 10px;">* 소송제기일(Filing Date) 기준 월별 합계</p>
     `;
     container.innerHTML = html;
+}
+
+/**
+ * Shows a popup with cases for a specific trend period.
+ * @param {string} period - YYYY-MM
+ * @param {string} ids - Comma separated system IDs
+ */
+function showTrendCasesPopup(period, ids) {
+    const idList = ids.split(',');
+    const filtered = allCases.filter(c => idList.includes((c.system_id || c.id).toString()));
+    const title = `${period} 소송 현황 (${filtered.length}건)`;
+    showCasesPopup(title, filtered);
 }
 /**
  * Renders case list results within the User Tools view instead of a modal.
