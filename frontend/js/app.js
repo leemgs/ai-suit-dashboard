@@ -3050,18 +3050,21 @@ function renderTrendStats(cases) {
         const heightPct = (count / yAxisMax) * 100;
         
         // Prepare case IDs for click handler
-        const caseIds = trendCases[key].map(c => c.system_id || c.id).join(',');
+        const periodCases = trendCases[key] || [];
+        const caseIds = periodCases.map(c => c.system_id || c.id).join(',');
         
         html += `
-            <div class="excel-bar-item" style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer;" onclick="showTrendCasesPopup('${key}', '${caseIds}')">
+            <div class="excel-bar-item" style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer;" 
+                 onclick="event.stopPropagation(); showTrendCasesPopup('${key}', '${caseIds}')">
                 <div class="bar-wrapper" style="width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px;">
-                    <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;" title="${year}-${month}: ${count}건 (클릭하여 리스트 보기)">
-                        <span style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 800; color: #0f172a;">${count}</span>
+                    <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;" 
+                         title="${year}-${month}: ${count}건 (클릭하여 리스트 보기)">
+                        <span style="position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 800; color: inherit; white-space: nowrap; pointer-events: none;">${count}</span>
                     </div>
                 </div>
-                <div class="label-wrapper" style="position: absolute; bottom: 0; text-align: center; width: 45px;">
-                    <div style="font-size: 0.65rem; color: #0f172a; font-weight: 800;">${month}</div>
-                    <div style="font-size: 0.55rem; color: #64748b; line-height: 1;">${year}</div>
+                <div class="label-wrapper" style="position: absolute; bottom: 0; text-align: center; width: 45px; pointer-events: none;">
+                    <div style="font-size: 0.65rem; color: inherit; font-weight: 800;">${month}</div>
+                    <div style="font-size: 0.55rem; color: inherit; opacity: 0.7; line-height: 1;">${year}</div>
                 </div>
             </div>
         `;
