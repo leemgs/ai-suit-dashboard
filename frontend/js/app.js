@@ -3442,6 +3442,7 @@ function toggleExpand(cardId) {
     
     if (!isExpanded) {
         card.classList.add('expanded');
+        document.body.classList.add('stats-card-expanded');
         backdrop.style.display = 'block';
         // Add close button to expanded view
         if (!card.querySelector('.close-expand-btn')) {
@@ -3450,7 +3451,7 @@ function toggleExpand(cardId) {
             closeBtn.style.position = 'absolute';
             closeBtn.style.top = '15px';
             closeBtn.style.right = '40px';
-            closeBtn.style.zIndex = '3100';
+            closeBtn.style.zIndex = '100000';
             closeBtn.innerHTML = '✕ 축소 (Minimize)';
             closeBtn.onclick = (e) => {
                 e.stopPropagation();
@@ -3462,6 +3463,7 @@ function toggleExpand(cardId) {
         document.body.style.overflow = 'hidden';
     } else {
         card.classList.remove('expanded');
+        document.body.classList.remove('stats-card-expanded');
         backdrop.style.display = 'none';
         const closeBtn = card.querySelector('.close-expand-btn');
         if (closeBtn) closeBtn.remove();
@@ -3481,5 +3483,6 @@ function closeAllExpanded() {
         const closeBtn = card.querySelector('.close-expand-btn');
         if (closeBtn) closeBtn.remove();
     });
+    document.body.classList.remove('stats-card-expanded');
     document.body.style.overflow = '';
 }

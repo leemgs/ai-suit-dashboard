@@ -2762,24 +2762,68 @@ main {
 
 /* Fullscreen Expand Styles - Now 100% true fullscreen */
 .stats-card.expanded {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 9999; /* Ensure it is above the stats modal (usually 2000-3000) */
-    background: #020617 !important; /* Force opaque dark background */
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 80px 40px 40px 40px;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 99999 !important; /* Extremely high z-index */
+    background: #020617 !important;
+    color: #f1f5f9 !important; /* Force light text color */
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 80px 40px 40px 40px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+}
+
+.stats-card.expanded h3, 
+.stats-card.expanded .stats-table, 
+.stats-card.expanded .trend-label,
+.stats-card.expanded .trend-label span,
+.stats-card.expanded label,
+.stats-card.expanded .empty-msg,
+.stats-card.expanded .grid-lines span {
+    color: #f1f5f9 !important; /* Force light gray/white */
+}
+
+.stats-card.expanded .trend-label small {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.stats-card.expanded .stats-table td,
+.stats-card.expanded .stats-table th {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.stats-card.expanded .trend-val {
+    color: #a3e635 !important; /* Bright lime green for values */
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+}
+
+.stats-card.expanded select,
+.stats-card.expanded input {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+}
+
+/* IMPORTANT: If any parent has transform, fixed positioning fails. 
+   We must disable transform on parents when any card is expanded. */
+.stats-card-expanded .stats-modal-content,
+.stats-card-expanded .stats-grid,
+.stats-card-expanded .stats-dashboard,
+.stats-card-expanded .modal-content {
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
 }
 
 .stats-card.expanded .trend-chart-scroll {
-    padding-bottom: 50px; /* More space for labels in fullscreen */
+    padding-bottom: 50px;
 }
 
 .stats-card.expanded select, .stats-card.expanded input {
