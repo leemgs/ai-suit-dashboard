@@ -2986,6 +2986,7 @@ function populateSecondaryFilters(cases) {
 /**
  * Renders chronological litigation trend in statistics view.
  */
+
 function renderTrendStats(cases) {
     const card = document.getElementById('stats-by-trend');
     const countryFilter = document.getElementById('trend-country-select');
@@ -2997,22 +2998,20 @@ function renderTrendStats(cases) {
     if (!container) return;
     
     let filteredCases = cases;
-    
-    // Apply Country Filter
     if (countryFilter && countryFilter.value !== 'all') {
-        filteredCases = filteredCases.filter(c => (c.country || "").trim() === countryFilter.value);
+        filteredCases = filteredCases.filter(c => (c.country || '').trim() === countryFilter.value);
     }
     
     const trend = {};
-    const trendCases = {}; // Store cases for each period key
-    const startKey = startFilter ? startFilter.value : "";
-    const endKey = endFilter ? endFilter.value : "9999-99";
+    const trendCases = {}; 
+    const startKey = startFilter ? startFilter.value : '';
+    const endKey = endFilter ? endFilter.value : '9999-99';
 
     filteredCases.forEach(c => {
         const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
         const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
         if (match) {
-            const key = `${match[1]}-${match[2]}`;
+            const key = match[1] + '-' + match[2];
             if (key >= startKey && key <= endKey) {
                 trend[key] = (trend[key] || 0) + 1;
                 if (!trendCases[key]) trendCases[key] = [];
@@ -3028,19 +3027,17 @@ function renderTrendStats(cases) {
     }
     
     const maxVal = Math.max(...Object.values(trend));
-    const yAxisMax = Math.ceil(maxVal / 5) * 5 || 5; // Round up to nearest 5 for Excel look
+    const yAxisMax = Math.ceil(maxVal / 5) * 5 || 5; 
     
     let html = `
         <div class="excel-chart-container" style="position: relative; height: 240px; margin-top: 20px; border-left: 2px solid var(--border-bright); border-bottom: 2px solid var(--border-bright); padding-left: 10px;">
-            <!-- Grid Lines (Excel Style) -->
-            <div class="grid-lines" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; flex-direction: column; justify-content:建设; z-index: 0;">
+            <div class="grid-lines" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between; z-index: 0;">
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${yAxisMax}</span></div>
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.75)}</span></div>
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.5)}</span></div>
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.25)}</span></div>
                 <div style="flex: 1; position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">0</span></div>
             </div>
-            
             <div class="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: 12px; height: 100%; overflow-x: auto; position: relative; z-index: 1; padding-bottom: 35px; scrollbar-width: thin;">
     `;
     
@@ -3048,14 +3045,15 @@ function renderTrendStats(cases) {
         const count = trend[key];
         const [year, month] = key.split('-');
         const heightPct = (count / yAxisMax) * 100;
-        
-        // Prepare case IDs for click handler
         const periodCases = trendCases[key] || [];
-        const caseIds = periodCases.map(c => c.system_id || c.id).join(',');
+        const caseIds = periodCases.map(c => String(c.system_id || c.id)).join(',');
         
         html += `
-            <div class="excel-bar-item" style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer;" 
-                 onclick="event.stopPropagation(); showTrendCasesPopup('${key}', '${caseIds}')">
+            <div class="excel-bar-item" 
+                 style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer;" 
+                 data-period="${key}" 
+                 data-ids="${caseIds}"
+                 onclick="event.stopPropagation(); handleTrendClick(this)">
                 <div class="bar-wrapper" style="width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px;">
                     <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;" 
                          title="${year}-${month}: ${count}건 (클릭하여 리스트 보기)">
@@ -3078,77 +3076,44 @@ function renderTrendStats(cases) {
     container.innerHTML = html;
 }
 
-/**
- * Shows a popup with cases for a specific trend period.
- * @param {string} period - YYYY-MM
- * @param {string} ids - Comma separated system IDs
- */
-function showTrendCasesPopup(period, ids) {
-    const idList = ids.split(',');
-    const filtered = allCases.filter(c => idList.includes((c.system_id || c.id).toString()));
-    const title = `${period} 소송 현황 (${filtered.length}건)`;
-    showCasesPopup(title, filtered);
+function handleTrendClick(el) {
+    const period = el.getAttribute('data-period');
+    const ids = el.getAttribute('data-ids');
+    showTrendCasesPopup(period, ids);
 }
-/**
- * Generic function to show a list of cases in a modal popup.
- * @param {string} titleText - Title for the modal
- * @param {Array} filteredCases - List of case objects to display
- */
+
+function showTrendCasesPopup(period, ids) {
+    if (!ids) return;
+    const idList = ids.split(',');
+    const filtered = allCases.filter(c => idList.includes(String(c.system_id || c.id)));
+    showCasesPopup(period + ' 소송 현황 (' + filtered.length + '건)', filtered);
+}
+
 function showCasesPopup(titleText, filteredCases) {
     const modal = document.getElementById('case-list-modal');
     const title = document.getElementById('modal-list-title');
     const content = document.getElementById('modal-list-content');
-
     if (modal && title && content) {
         title.textContent = titleText;
         content.innerHTML = '';
-        
         if (filteredCases.length === 0) {
             content.innerHTML = '<p style="padding: 20px; color: var(--text-muted);">해당 조건의 소송 데이터가 없습니다.</p>';
         } else {
             filteredCases.forEach(c => {
                 const item = document.createElement('div');
                 item.className = 'modal-case-item';
-                item.innerHTML = `
-                    <h4>${c.case_name || 'Untitled Case'}</h4>
-                    <div class="modal-case-meta">
-                        <span>📅 ${c.file_date || 'Unknown'}</span>
-                        <span>📍 ${c.country || 'Unknown'}</span>
-                        <span class="badge ${getStatusKey(c.status)}">${c.status || 'Unknown'}</span>
-                    </div>
-                `;
+                item.innerHTML = '<h4>' + (c.case_name || 'Untitled Case') + '</h4><div class="modal-case-meta"><span>📅 ' + (c.file_date || 'Unknown') + '</span><span>📍 ' + (c.country || 'Unknown') + '</span><span class="badge ' + getStatusKey(c.status) + '">' + (c.status || 'Unknown') + '</span></div>';
                 item.onclick = () => {
-                    closeAllModals();
+                    if (typeof closeAllModals === 'function') closeAllModals();
+                    else modal.style.display = 'none';
                     showCaseDetail(c);
                 };
                 content.appendChild(item);
             });
         }
-        
         modal.style.display = 'flex';
     }
 }
-
-/**
- * Renders case list results within the User Tools view instead of a modal.
- */
-// Pagination State for User Tools
-let userToolsCurrentData = [];
-let userToolsCurrentPage = 1;
-let userToolsPageSize = 15;
-let userToolsCurrentTitle = "";
-
-document.addEventListener('DOMContentLoaded', () => {
-    const pageSizeSelect = document.getElementById('user-tools-page-size');
-    if (pageSizeSelect) {
-        pageSizeSelect.addEventListener('change', (e) => {
-            userToolsPageSize = parseInt(e.target.value);
-            userToolsCurrentPage = 1;
-            renderUserToolsResults(userToolsCurrentData, userToolsCurrentTitle);
-        });
-    }
-});
-
 function renderUserToolsResults(cases, title) {
     const resultsArea = document.getElementById('user-tools-results-area');
     const settingsArea = document.getElementById('user-tools-settings-area');
