@@ -828,8 +828,17 @@ main {
     width: 4px;
     height: 18px;
     background: var(--primary);
-    border-radius: 4px;
+    border-radius: 2px;
 }
+
+#list-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--text-main);
+}
+
 
 /* Status Count Badges Grid */
 .status-count-badges {
@@ -2854,16 +2863,92 @@ main {
 }
 
 .stats-card.expanded .excel-chart-container {
-    height: 450px !important; /* Larger chart in expanded view */
+    height: 550px !important; 
+    margin-top: 50px !important;
 }
 
 .stats-card.expanded .excel-bar {
-    width: 40px !important; /* Wider bars in expanded view */
+    width: 35px !important; 
 }
 
-.stats-card.expanded .stats-table {
-    font-size: 1.1rem;
+.stats-card.expanded .excel-bar-item {
+    flex: 0 0 70px !important;
 }
+
+.stats-card.expanded .label-wrapper {
+    width: 70px !important;
+}
+
+
+/* Trend Filter Styles */
+.trend-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trend-filter-item label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.trend-filter-item select, .trend-filter-item input {
+    min-width: 80px;
+    height: 26px;
+    font-size: 0.65rem;
+    border-radius: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0 5px;
+}
+
+.trend-filter-item.period-filter input {
+    width: 100px;
+}
+
+.stats-card.expanded .trend-filter-item label {
+    font-size: 0.85rem;
+    color: var(--text-main);
+}
+
+.stats-card.expanded .trend-filter-item select, 
+.stats-card.expanded .trend-filter-item input {
+    height: 32px;
+    font-size: 0.85rem;
+}
+
+/* Axis Labels */
+.axis-label-y {
+    position: absolute;
+    left: -45px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.axis-label-x {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.stats-card.expanded .axis-label-y,
+.stats-card.expanded .axis-label-x {
+    font-size: 0.85rem;
+    color: var(--text-main);
+}
+
 
 .expand-btn {
     background: rgba(255,255,255,0.1);

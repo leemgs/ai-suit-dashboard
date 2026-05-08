@@ -405,16 +405,34 @@
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                                 <h3 data-i18n="stats_trend" style="margin: 0;">6. Litigation Trend (시기별 추이)</h3>
                                 <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="trend-filter-group" style="display: flex; align-items: center; gap: 15px;">
-                                        <div style="display: flex; align-items: center; gap: 5px;">
-                                            <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800;">국가별:</label>
-                                            <select id="trend-country-select" style="min-width: 100px; height: 28px; font-size: 0.7rem; border-radius: 6px;"></select>
+                                    <div class="trend-filter-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+                                        <div class="trend-filter-item">
+                                            <label data-i18n="trend_type">유형:</label>
+                                            <select id="trend-chart-type">
+                                                <option value="single" selected>단일그래프</option>
+                                                <option value="stacked">누적그래프</option>
+                                            </select>
                                         </div>
-                                        <div style="display: flex; align-items: center; gap: 5px;">
-                                            <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800;">기간:</label>
-                                            <input type="month" id="trend-start-period" style="width: 130px; height: 28px; font-size: 0.75rem; border-radius: 6px; background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); padding: 0 5px;">
-                                            <span style="color: var(--text-muted);">~</span>
-                                            <input type="month" id="trend-end-period" style="width: 130px; height: 28px; font-size: 0.75rem; border-radius: 6px; background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); padding: 0 5px;">
+                                        <div id="trend-stack-group" class="trend-filter-item" style="display: none;">
+                                            <label data-i18n="trend_stack">누적대상:</label>
+                                            <select id="trend-stack-category">
+                                                <option value="claim" selected>1. 청구 내용별</option>
+                                                <option value="defendant">2. 피고별</option>
+                                                <option value="country">3. 국가별</option>
+                                                <option value="decision">4. 판결 결과별</option>
+                                                <option value="target_data">5. 학습 데이터별</option>
+                                            </select>
+
+                                        </div>
+                                        <div class="trend-filter-item">
+                                            <label data-i18n="trend_country">국가별:</label>
+                                            <select id="trend-country-select"></select>
+                                        </div>
+                                        <div class="trend-filter-item period-filter">
+                                            <label data-i18n="trend_period">기간:</label>
+                                            <input type="month" id="trend-start-period">
+                                            <span>~</span>
+                                            <input type="month" id="trend-end-period">
                                         </div>
                                     </div>
                                     <button class="expand-btn" onclick="event.stopPropagation(); toggleExpand('stats-by-trend')" title="확대하여 보기">⛶</button>

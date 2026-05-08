@@ -149,8 +149,15 @@ const TRANSLATIONS = {
         hide_forever: "다시 보지 않기",
         ticker_restore_label: "5. 티커 표시 설정 초기화 (Restore Tickers)",
         ticker_restore_desc: "숨겨진 실시간 티커(Live Tickers)를 다시 표시합니다.",
-        btn_restore: "표시 설정 초기화 (Restore)"
+        btn_restore: "표시 설정 초기화 (Restore)",
+        trend_type: "유형:",
+        trend_stack: "누적대상:",
+        trend_country: "국가별:",
+        trend_period: "기간:",
+        axis_y_cases: "소송 건수",
+        axis_x_time: "시기"
     },
+
     en: {
         nav_menu_label: "MENU",
         nav_dataset_label: "DATASET",
@@ -197,7 +204,14 @@ const TRANSLATIONS = {
         summary_text_world: "Currently, a total of <b>{total}</b> litigation cases have been aggregated globally. The top countries are <b>{top3}</b>.",
         summary_text_us: "Currently, a total of <b>{total}</b> litigation cases have been aggregated in the US. The top regions are <b>{top3}</b>.",
         close: "Close",
+        trend_type: "Type:",
+        trend_stack: "Stack By:",
+        trend_country: "Country:",
+        trend_period: "Period:",
+        axis_y_cases: "Cases",
+        axis_x_time: "Time",
         share_info_label: "US Cases / Global Total (Share)",
+
         user_tools_title: "🔍 User Tools",
         search_defendant_label: "1. Search by Defendant",
         search_target_label: "2. Search by Target Data",
@@ -1150,12 +1164,27 @@ async function loadStatistics() {
                 if (!trendEndInput.value) trendEndInput.value = maxPeriod;
             }
             
+            const trendChartType = document.getElementById('trend-chart-type');
+            const trendStackCategory = document.getElementById('trend-stack-category');
+            const trendStackGroup = document.getElementById('trend-stack-group');
+
             const refreshTrend = () => renderTrendStats(allCases);
             trendCountrySelect.onchange = refreshTrend;
-            trendStartInput.ononinput = refreshTrend; // Some browsers use oninput
+            trendStartInput.oninput = refreshTrend; 
             trendStartInput.onchange = refreshTrend;
             trendEndInput.oninput = refreshTrend;
             trendEndInput.onchange = refreshTrend;
+
+            if (trendChartType) {
+                trendChartType.onchange = (e) => {
+                    if (trendStackGroup) {
+                        trendStackGroup.style.display = e.target.value === 'stacked' ? 'flex' : 'none';
+                    }
+                    refreshTrend();
+                };
+            }
+            if (trendStackCategory) trendStackCategory.onchange = refreshTrend;
+
         }
 
         // Use the globally available allCases for trend calculation
@@ -1567,7 +1596,8 @@ function renderSidebar(cases, customTitle) {
             title.innerHTML = customTitle;
         } else {
             const baseTitle = TRANSLATIONS[lang].case_details_title || 'Case Details';
-            title.textContent = `${baseTitle} (${filteredCases.length})`;
+            title.innerHTML = `${baseTitle} <span style="font-size: 0.85em; opacity: 0.8; font-weight: 700;">(${filteredCases.length})</span>`;
+
         }
     }
 
@@ -2992,10 +3022,15 @@ function renderTrendStats(cases) {
     const countryFilter = document.getElementById('trend-country-select');
     const startFilter = document.getElementById('trend-start-period');
     const endFilter = document.getElementById('trend-end-period');
+    const chartType = document.getElementById('trend-chart-type')?.value || 'single';
+    const stackCategory = document.getElementById('trend-stack-category')?.value || 'reason';
 
     if (!card) return;
     const container = card.querySelector('.stats-content');
     if (!container) return;
+
+    const isExpanded = card.classList.contains('expanded');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
     
     let filteredCases = cases;
     if (countryFilter && countryFilter.value !== 'all') {
@@ -3029,8 +3064,19 @@ function renderTrendStats(cases) {
     const maxVal = Math.max(...Object.values(trend));
     const yAxisMax = Math.ceil(maxVal / 5) * 5 || 5; 
     
+    // Color Palette for Stacking
+    const PALETTE = [
+        '#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', 
+        '#8b5cf6', '#f43f5e', '#06b6d4', '#84cc16', '#fb923c'
+    ];
+
+    const chartHeight = isExpanded ? 550 : 260;
+    const paddingBottom = isExpanded ? 60 : 45;
+
     let html = `
-        <div class="excel-chart-container" style="position: relative; height: 240px; margin-top: 20px; border-left: 2px solid var(--border-bright); border-bottom: 2px solid var(--border-bright); padding-left: 10px;">
+        <div class="excel-chart-container" style="position: relative; height: ${chartHeight}px; margin-top: 30px; border-left: 2px solid var(--border-bright); border-bottom: 2px solid var(--border-bright); padding-left: 10px;">
+            <div class="axis-label-y">${TRANSLATIONS[lang].axis_y_cases || '소송 건수'}</div>
+            <div class="axis-label-x">${TRANSLATIONS[lang].axis_x_time || '시기'}</div>
             <div class="grid-lines" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between; z-index: 0;">
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${yAxisMax}</span></div>
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.75)}</span></div>
@@ -3038,56 +3084,191 @@ function renderTrendStats(cases) {
                 <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMax * 0.25)}</span></div>
                 <div style="flex: 1; position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">0</span></div>
             </div>
-            <div class="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: 12px; height: 100%; overflow-x: auto; position: relative; z-index: 1; padding-bottom: 35px; scrollbar-width: thin;">
+            
+            <div class="trend-chart-scroll" id="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: ${isExpanded ? 8 : 6}px; height: 100%; overflow-x: auto; position: relative; z-index: 2; padding-bottom: ${paddingBottom}px; scrollbar-width: thin;">
     `;
     
-    sortedKeys.forEach(key => {
-        const count = trend[key];
+    const linePoints = [];
+    const barWidth = isExpanded ? 70 : 45;
+    const barGap = isExpanded ? 8 : 6;
+    
+    let runningTotal = 0;
+    const runningTrend = {};
+    if (chartType === 'stacked') {
+        sortedKeys.forEach(key => {
+            runningTotal += trend[key];
+            runningTrend[key] = runningTotal;
+        });
+    }
+
+    const yAxisMaxFinal = chartType === 'stacked' ? Math.ceil(runningTotal / 5) * 5 || 5 : yAxisMax;
+
+    // Update Grid Lines if cumulative
+    if (chartType === 'stacked') {
+        const gridLines = container.querySelector('.grid-lines');
+        if (gridLines) {
+            gridLines.innerHTML = `
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${yAxisMaxFinal}</span></div>
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMaxFinal * 0.75)}</span></div>
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMaxFinal * 0.5)}</span></div>
+                <div style="flex: 1; border-top: 1px solid rgba(255,255,255,0.05); position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${Math.round(yAxisMaxFinal * 0.25)}</span></div>
+                <div style="flex: 1; position: relative;"><span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">0</span></div>
+            `;
+        }
+    }
+
+    sortedKeys.forEach((key, idx) => {
+        const monthlyTotal = trend[key];
+        const displayTotal = chartType === 'stacked' ? runningTrend[key] : monthlyTotal;
         const [year, month] = key.split('-');
-        const heightPct = (count / yAxisMax) * 100;
+        const heightPct = (displayTotal / yAxisMaxFinal) * 100;
         const periodCases = trendCases[key] || [];
-        const caseIds = periodCases.map(c => String(c.system_id || c.id)).join(',');
+        
+        // Prepare Line Points
+        const xPos = idx * (barWidth + barGap) + (barWidth / 2);
+        const yPos = chartHeight - paddingBottom - (heightPct / 100) * (chartHeight - paddingBottom);
+        linePoints.push(`${xPos},${yPos}`);
+
+        let barInnerHtml = '';
+        if (chartType === 'stacked') {
+            const subGroups = {};
+            const allCasesSoFar = [];
+            for(let i=0; i<=idx; i++) {
+                const k = sortedKeys[i];
+                if (trendCases[k]) allCasesSoFar.push(...trendCases[k]);
+            }
+
+            allCasesSoFar.forEach(c => {
+                let val = 'Other';
+                if (stackCategory === 'claim') val = (c.reason || 'N/A').split(/[;,]/)[0].trim();
+                else if (stackCategory === 'defendant') val = (c.defendant || 'N/A').split(/[;,]/)[0].trim();
+                else if (stackCategory === 'country') val = (c.country || 'N/A');
+                else if (stackCategory === 'decision') val = (c.status || 'N/A');
+                else if (stackCategory === 'target_data') val = (c.target_data || 'N/A');
+                subGroups[val] = (subGroups[val] || 0) + 1;
+            });
+
+
+            const sortedSubs = Object.entries(subGroups).sort((a, b) => b[1] - a[1]);
+            sortedSubs.forEach(([name, count], sIdx) => {
+                const sHeightPct = (count / displayTotal) * 100;
+                const color = PALETTE[sIdx % PALETTE.length];
+                barInnerHtml += `
+                    <div class="bar-segment" 
+                         style="height: ${sHeightPct}%; width: 100%; background: ${color}; border-top: 1px solid rgba(255,255,255,0.1);" 
+                         title="${name}: ${count}건 (누적)">
+                    </div>`;
+            });
+        } else {
+            barInnerHtml = `
+                <div class="excel-bar" style="height: 100%; width: ${isExpanded ? 35 : 22}px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;">
+                    <a href="javascript:void(0)" class="stats-count-link" style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: ${isExpanded ? '0.9rem' : '0.75rem'}; font-weight: 800; white-space: nowrap; z-index: 100;" onclick="event.stopPropagation(); handleTrendClick(this.closest('.excel-bar-item'))">${displayTotal}</a>
+                </div>`;
+        }
+        
+        // For cumulative, when clicking a bar, do we show cases of that month or all cases so far?
+        // User clicked "2024-11" and expected cases. 
+        // If it's a cumulative chart, clicking 2024-11 usually shows all cases up to 2024-11.
+        let caseIds;
+        if (chartType === 'stacked') {
+            const allCasesSoFar = [];
+            for(let i=0; i<=idx; i++) {
+                const k = sortedKeys[i];
+                if (trendCases[k]) allCasesSoFar.push(...trendCases[k]);
+            }
+            caseIds = allCasesSoFar.map(c => String(c.system_id || c.id)).join(',');
+        } else {
+            caseIds = periodCases.map(c => String(c.system_id || c.id)).join(',');
+        }
         
         html += `
             <div class="excel-bar-item" 
-                 style="flex: 0 0 45px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer;" 
+                 style="flex: 0 0 ${barWidth}px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; position: relative;" 
                  data-period="${key}" 
                  data-ids="${caseIds}"
+                 data-count="${displayTotal}"
                  onclick="event.stopPropagation(); handleTrendClick(this)">
-                <div class="bar-wrapper" style="width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px;">
-                    <div class="excel-bar" style="height: ${heightPct}%; width: 22px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;" 
-                         title="${year}-${month}: ${count}건 (클릭하여 리스트 보기)">
-                        <span style="position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 800; color: inherit; white-space: nowrap; pointer-events: none;">${count}</span>
-                    </div>
+                <div class="bar-wrapper" style="width: 100%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-bottom: 5px; overflow: visible; border-radius: 2px 2px 0 0;">
+                    ${barInnerHtml}
                 </div>
-                <div class="label-wrapper" style="position: absolute; bottom: 0; text-align: center; width: 45px; pointer-events: none;">
-                    <div style="font-size: 0.65rem; color: inherit; font-weight: 800;">${month}</div>
-                    <div style="font-size: 0.55rem; color: inherit; opacity: 0.7; line-height: 1;">${year}</div>
+                <a href="javascript:void(0)" class="stats-count-link" style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: ${isExpanded ? '0.9rem' : '0.75rem'}; font-weight: 800; white-space: nowrap; z-index: 100;" onclick="event.stopPropagation(); handleTrendClick(this.closest('.excel-bar-item'))">${displayTotal}</a>
+
+                <div class="label-wrapper" style="position: absolute; bottom: 5px; text-align: center; width: ${barWidth}px; pointer-events: none;">
+                    <div style="font-size: ${isExpanded ? '0.85rem' : '0.75rem'}; color: inherit; font-weight: 800;">${month}</div>
+                    <div style="font-size: ${isExpanded ? '0.75rem' : '0.65rem'}; color: inherit; opacity: 0.9; line-height: 1.2; font-weight: 800; margin-top: 2px;">${year}</div>
                 </div>
             </div>
         `;
     });
     
+    // Add SVG for Line Chart overlay INSIDE the scroll area
+    const linePath = linePoints.length > 1 ? `<polyline points="${linePoints.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="${isExpanded ? 5 : 3}" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5));" />` : '';
+    const points = linePoints.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="${isExpanded ? 6 : 4}" fill="white" stroke="#f59e0b" stroke-width="2" />`).join('');
+
+    const svgHtml = `
+        <svg class="trend-line-overlay" style="position: absolute; top: 0; left: 0; width: ${sortedKeys.length * (barWidth + barGap)}px; height: 100%; pointer-events: none; z-index: 10;">
+            ${linePath}
+            ${points}
+        </svg>
+    `;
+
+    html += svgHtml;
+
     html += `
             </div>
         </div>
-        <p style="text-align: right; font-size: 0.65rem; color: var(--text-muted); margin-top: 10px;">* 소송제기일(Filing Date) 기준 월별 합계</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+            <div id="trend-legend" style="display: ${chartType === 'stacked' ? 'flex' : 'none'}; flex-wrap: wrap; gap: 15px; max-width: 80%;"></div>
+            <p style="text-align: right; font-size: 0.65rem; color: var(--text-muted); margin: 0;">* ${lang === 'ko' ? '소송제기일(Filing Date) 기준 월별 합계' : 'Monthly totals based on Filing Date'}</p>
+        </div>
     `;
     container.innerHTML = html;
+
+    // Render Legend if stacked
+    if (chartType === 'stacked') {
+        const legendContainer = document.getElementById('trend-legend');
+        const allCats = new Set();
+        filteredCases.forEach(c => {
+            let val = 'Other';
+            if (stackCategory === 'claim') val = (c.reason || 'N/A').split(/[;,]/)[0].trim();
+            else if (stackCategory === 'defendant') val = (c.defendant || 'N/A').split(/[;,]/)[0].trim();
+            else if (stackCategory === 'country') val = (c.country || 'N/A');
+            else if (stackCategory === 'decision') val = (c.status || 'N/A');
+            else if (stackCategory === 'target_data') val = (c.target_data || 'N/A');
+            allCats.add(val);
+        });
+
+        
+        const sortedCats = Array.from(allCats).sort().slice(0, 15);
+        legendContainer.innerHTML = sortedCats.map((cat, idx) => `
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <div style="width: 12px; height: 12px; border-radius: 3px; background: ${PALETTE[idx % PALETTE.length]};"></div>
+                <span style="font-size: ${isExpanded ? '0.8rem' : '0.65rem'}; color: var(--text-muted);">${cat}</span>
+            </div>
+        `).join('');
+    }
+
+    // Removed old sync logic since SVG is now inside scroll area
 }
+
+
+
 
 function handleTrendClick(el) {
     const period = el.getAttribute('data-period');
     const ids = el.getAttribute('data-ids');
-    showTrendCasesPopup(period, ids);
+    const count = el.getAttribute('data-count');
+    showTrendCasesPopup(period, ids, count);
 }
 
-function showTrendCasesPopup(period, ids) {
+function showTrendCasesPopup(period, ids, count) {
     if (!ids) return;
     const idList = ids.split(',');
     const filtered = allCases.filter(c => idList.includes(String(c.system_id || c.id)));
-    showCasesPopup(period + ' 소송 현황 (' + filtered.length + '건)', filtered);
+    const title = period + ' 소송 현황 (' + (count || filtered.length) + '건)';
+    showCasesPopup(title, filtered);
 }
+
 
 function showCasesPopup(titleText, filteredCases) {
     const modal = document.getElementById('case-list-modal');
