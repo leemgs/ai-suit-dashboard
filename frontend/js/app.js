@@ -2823,7 +2823,7 @@ function performContinentalZoom(countries, continent) {
         let padding = 0.9;
         if (continent === 'AMERICAS') padding = 1.4; // Focused zoom for Americas
         if (continent === 'EUROPE') padding = 1.1;   // Slightly tighter for Europe
-        if (continent === 'ASIA PACIFIC') padding = 0.75; // Wider view for Asia Pacific as requested
+        if (continent === 'ASIA PACIFIC') padding = 1.3; // Focused zoom for Asia Pacific to exclude Europe
         if (continent === 'MIDDLE EAST') padding = 1.5; // Very focused for Middle East
         if (continent === 'AFRICA') padding = 1.1;      // Tighter for Africa
         
