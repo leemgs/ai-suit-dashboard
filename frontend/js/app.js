@@ -28,7 +28,7 @@ const CONTINENTS = {
     'AMERICAS': ['us', 'ca', 'mx', 'br', 'ar', 'cl', 'co', 'pe', 've', 'ec', 'bo', 'py', 'uy'],
     'EUROPE': ['gb', 'fr', 'de', 'it', 'es', 'nl', 'be', 'ch', 'at', 'se', 'no', 'fi', 'dk', 'ie', 'pt', 'gr', 'pl', 'cz', 'hu', 'ro', 'bg', 'sk', 'hr', 'si', 'ee', 'lv', 'lt', 'mt', 'cy', 'is', 'li', 'mc', 'sm', 'va', 'ad', 'me', 'rs', 'mk', 'al', 'ba', 'xk', 'md', 'ua', 'by', 'ru'],
     'MIDDLE EAST': ['sa', 'ae', 'il', 'ir', 'iq', 'jo', 'lb', 'sy', 'tr', 'ye', 'om', 'kw', 'qa', 'bh', 'ps', 'eg'],
-    'ASIA PACIFIC': ['cn', 'jp', 'kr', 'au', 'nz', 'in', 'id', 'th', 'vn', 'ph', 'my', 'sg', 'pk', 'bd', 'lk', 'np', 'mm', 'kh', 'la', 'tw', 'hk', 'mo', 'kp', 'mn', 'uz', 'kz', 'tm', 'tj', 'kg', 'af'],
+    'ASIA PACIFIC': ['cn', 'jp', 'kr', 'in', 'id', 'th', 'vn', 'ph', 'my', 'sg', 'tw', 'hk', 'mo', 'au'],
     'AFRICA': ['za', 'eg', 'ng', 'ke', 'ma', 'dz', 'et', 'gh', 'tz', 'ug', 'ci', 'sn', 'cm', 'ao', 'zm', 'zw', 'tn', 'ly', 'sd', 'ss', 'er', 'dj', 'so', 'rw', 'bi', 'mg', 'mu', 'sc', 'km', 're', 'yt', 'bw', 'na', 'ls', 'sz', 'mz', 'mw', 'cd', 'cg', 'ga', 'gq', 'st', 'cf', 'td', 'ne', 'ml', 'bf', 'mr', 'gm', 'gn', 'sl', 'lr', 'tg', 'bj', 'cv', 'sh']
 };
 
