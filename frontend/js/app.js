@@ -37,8 +37,8 @@ const TRANSLATIONS = {
         nav_menu_label: "메뉴",
         nav_dataset_label: "데이터셋",
         btn_load_dataset: "📁 데이터셋 불러오기",
-        nav_user_tools_label: "사용자 도구",
-        btn_user_tools: "🛠️ 사용자 도구",
+        nav_user_tools_label: "환경설정",
+        btn_user_tools: "🛠️ 환경설정",
         nav_region_label: "지역",
         region_us: "국가: US (미국)",
         region_world: "국가: 전세계 (Global)",
@@ -80,7 +80,7 @@ const TRANSLATIONS = {
         summary_text_us: "현재 미국 내 총 <b>{total}건</b>의 소송이 집계되었습니다. 가장 많은 소송이 진행 중인 지역은 <b>{top3}</b> 등입니다.",
         close: "닫기 (Close)",
         share_info_label: "미국건수/전세계건수 (점유율)",
-        user_tools_title: "🔍 사용자 도구 (User Tools)",
+        user_tools_title: "🛠️ 환경설정 (Settings)",
         search_defendant_label: "1. 피고별 소송 조회",
         search_target_label: "2. 대상 데이터별 소송 조회",
         search_status_label: "3. 소송 상태별 조회",
@@ -162,8 +162,8 @@ const TRANSLATIONS = {
         nav_menu_label: "MENU",
         nav_dataset_label: "DATASET",
         btn_load_dataset: "📁 Load Dataset",
-        nav_user_tools_label: "USER TOOLS",
-        btn_user_tools: "🛠️ User Tools",
+        nav_user_tools_label: "SETTINGS",
+        btn_user_tools: "🛠️ Settings",
         nav_region_label: "REGION",
         region_us: "Country: US (USA)",
         region_world: "Country: Global",
@@ -212,7 +212,7 @@ const TRANSLATIONS = {
         axis_x_time: "Time",
         share_info_label: "US Cases / Global Total (Share)",
 
-        user_tools_title: "🔍 User Tools",
+        user_tools_title: "🛠️ Settings",
         search_defendant_label: "1. Search by Defendant",
         search_target_label: "2. Search by Target Data",
         search_status_label: "3. Search by Status",
@@ -499,22 +499,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     const openSearchToolsBtn = document.getElementById('open-search-tools-btn');
     if (openSearchToolsBtn) {
         openSearchToolsBtn.onclick = () => {
-            document.getElementById('map-viewport').style.display = 'none';
-            document.querySelector('.sidebar').style.display = 'none';
-            document.getElementById('status-display').style.display = 'none';
-            document.getElementById('stats-container').style.display = 'none';
-            document.getElementById('user-tools-view').style.display = 'block';
-            document.getElementById('user-tools-settings-area').style.display = 'block';
-            document.getElementById('user-tools-results-area').style.display = 'none';
+            const overlay = document.getElementById('user-tools-overlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+                // Stop map/sidebar from being hidden if you want to keep them in background
+                // but usually we hide them to focus. Let's keep existing behavior of hiding background elements:
+                document.getElementById('map-viewport').style.display = 'none';
+                document.querySelector('.sidebar').style.display = 'none';
+                document.getElementById('status-display').style.display = 'none';
+                document.getElementById('stats-container').style.display = 'none';
+                
+                document.getElementById('user-tools-view').style.display = 'block';
+                document.getElementById('user-tools-settings-area').style.display = 'block';
+                document.getElementById('user-tools-results-area').style.display = 'none';
+            }
         };
     }
 
     const userToolsCloseBtn = document.getElementById('user-tools-close-btn');
-    if (userToolsCloseBtn) {
-        userToolsCloseBtn.onclick = () => {
-            ensureMapView();
-            refreshVisualization();
+    const userToolsCloseBtnTop = document.getElementById('user-tools-close-btn-top');
+    const userToolsOverlay = document.getElementById('user-tools-overlay');
+
+    const closeSettings = () => {
+        if (userToolsOverlay) userToolsOverlay.style.display = 'none';
+        ensureMapView();
+        refreshVisualization();
+    };
+
+    if (userToolsCloseBtn) userToolsCloseBtn.onclick = closeSettings;
+    if (userToolsCloseBtnTop) userToolsCloseBtnTop.onclick = closeSettings;
+
+    if (userToolsOverlay) {
+        userToolsOverlay.onclick = (e) => {
+            if (e.target === userToolsOverlay) {
+                closeSettings();
+            }
         };
+        // Prevent closing when clicking inside the view
+        const userToolsView = document.getElementById('user-tools-view');
+        if (userToolsView) {
+            userToolsView.onclick = (e) => e.stopPropagation();
+        }
     }
 
     const detailBackBtn = document.getElementById('detail-back-btn');
@@ -798,23 +823,44 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const performSearch = () => {
+            const lang = localStorage.getItem('dashboard-lang') || 'ko';
             const query = datasetQueryInput.value.trim().toLowerCase();
             if (!query) {
-                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터셋 이름을 입력해주세요.</p>";
+                datasetSearchResults.innerHTML = `<p class='empty-msg'>${lang === 'ko' ? '데이터셋 이름을 입력해주세요.' : 'Please enter a dataset name.'}</p>`;
                 return;
             }
             
             if (!allCases || allCases.length === 0) {
-                datasetSearchResults.innerHTML = "<p class='empty-msg'>데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.</p>";
+                datasetSearchResults.innerHTML = `<p class='empty-msg'>${lang === 'ko' ? '데이터가 로드되지 않았습니다. 지도를 먼저 갱신해주세요.' : 'Data not loaded. Please refresh map first.'}</p>`;
                 return;
             }
+
+            if (executeDatasetSearchBtn) {
+                executeDatasetSearchBtn.innerHTML = `<span class="loader"></span> ${lang === 'ko' ? '조회 중...' : 'Searching...'}`;
+                executeDatasetSearchBtn.disabled = true;
+            }
             
+            // Search across multiple relevant fields for a better user experience
             datasetSearchCurrentData = allCases.filter(c => {
-                const targetData = (c.target_data || "").toLowerCase();
-                return targetData.includes(query);
+                const searchFields = [
+                    c.target_data, c['Target Data'], c['데이터셋'],
+                    c.case_name, c.case_name_ko, c['Case Name'],
+                    c.plaintiff, c['원고'],
+                    c.defendant, c['피고']
+                ];
+                
+                return searchFields.some(field => 
+                    field && String(field).toLowerCase().includes(query)
+                );
             });
+
             datasetSearchCurrentPage = 1;
             renderDatasetSearchResults();
+
+            if (executeDatasetSearchBtn) {
+                executeDatasetSearchBtn.innerHTML = lang === 'ko' ? '조회' : 'View';
+                executeDatasetSearchBtn.disabled = false;
+            }
         };
 
         if (executeDatasetSearchBtn) executeDatasetSearchBtn.onclick = performSearch;
@@ -858,7 +904,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 function refreshVisualization() {
     if (allCases.length > 0) {
         const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
-        const selectedStatuses = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+        let selectedStatuses = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+        
+        // Default to all statuses if the dropdown is missing or no selection made
+        if (selectedStatuses.length === 0) {
+            selectedStatuses = ['ready', 'started', 'first', 'second', 'judgment', 'appeal', 'closed'];
+        }
+        
         updateVisualization(allCases, selectedStatuses);
         updateSuitTicker();
         updateNewsTicker();
@@ -924,6 +976,33 @@ async function initApp() {
         };
     }
 
+    // Status Filter Dropdown Toggle
+    const statusToggleBtn = document.getElementById('status-toggle-btn');
+    const statusDropdown = document.getElementById('status-dropdown');
+    if (statusToggleBtn && statusDropdown) {
+        statusToggleBtn.onclick = (e) => {
+            e.stopPropagation();
+            const isVisible = statusDropdown.style.display === 'block';
+            statusDropdown.style.display = isVisible ? 'none' : 'block';
+            statusToggleBtn.classList.toggle('active', !isVisible);
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!statusToggleBtn.contains(e.target) && !statusDropdown.contains(e.target)) {
+                statusDropdown.style.display = 'none';
+                statusToggleBtn.classList.remove('active');
+            }
+        });
+
+        // Update text when checkboxes change
+        statusDropdown.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                updateToggleBtnText();
+                refreshVisualization();
+            });
+        });
+    }
+
     
     // Search Functionality
     const searchInput = document.getElementById('case-search');
@@ -939,54 +1018,6 @@ async function initApp() {
         applyFiltersBtn.onclick = () => {
             ensureMapView();
             refreshVisualization();
-        };
-    }
-
-    // Individual Tool Handlers (Independent search, now inline results)
-    const viewDefendantBtn = document.getElementById('view-defendant-list');
-    if (viewDefendantBtn) {
-        viewDefendantBtn.onclick = () => {
-            const def = document.getElementById('defendant-select').value;
-            userToolsCurrentPage = 1; // Reset to page 1
-            if (def === 'all') {
-                renderUserToolsResults(allCases, "전체 소송 (All Cases)");
-            } else {
-                const filtered = allCases.filter(c => c.defendant && c.defendant.includes(def));
-                renderUserToolsResults(filtered, `피고: ${def}`);
-            }
-        };
-    }
-
-    const viewTargetBtn = document.getElementById('view-target-list');
-    if (viewTargetBtn) {
-        viewTargetBtn.onclick = () => {
-            const target = document.getElementById('target-data-select').value;
-            userToolsCurrentPage = 1; // Reset to page 1
-            if (target === 'all') {
-                renderUserToolsResults(allCases, "전체 소송 (All Cases)");
-            } else {
-                const filtered = allCases.filter(c => {
-                    const keywords = CATEGORY_KEYWORDS.target_data[target] || [];
-                    const content = ((c.target_data || '') + ' ' + (c.summary || '') + ' ' + (c.case_name || '')).toLowerCase();
-                    return keywords.some(k => content.includes(k.toLowerCase()));
-                });
-                renderUserToolsResults(filtered, `대상: ${target}`);
-            }
-        };
-    }
-
-    const viewStatusBtn = document.getElementById('view-status-list');
-    if (viewStatusBtn) {
-        viewStatusBtn.onclick = () => {
-            userToolsCurrentPage = 1; // Reset to page 1
-            // Use checkboxes from User Tools
-            const selectedStatuses = Array.from(document.querySelectorAll('#user-tools-view #status-dropdown input[type="checkbox"]:checked')).map(cb => cb.value);
-            const filtered = allCases.filter(c => {
-                const s = (c.status || '').toLowerCase();
-                const key = getStatusKey(s);
-                return selectedStatuses.includes(key);
-            });
-            renderUserToolsResults(filtered, "선택된 소송 상태 결과");
         };
     }
 
@@ -1018,7 +1049,6 @@ async function initApp() {
         // Refresh UI components that use currentLang
         updateToggleBtnText();
         if (allCases && allCases.length > 0) {
-            populateSecondaryFilters(allCases);
             updateStatusFilters(allCases);
         }
         
@@ -1121,7 +1151,7 @@ async function openDocModal(type) {
     if (helpContentPlaceholder) {
         helpContentPlaceholder.innerHTML = '<p><span class="loader"></span> Loading documentation...</p>';
         try {
-            let filePath = type === 'api' ? '/doc/api_guide.md' : '/doc/user_guide.md';
+            let filePath = type === 'api' ? 'doc/api_guide.md' : 'doc/user_guide.md';
             if (lang === 'en') {
                 filePath = filePath.replace('.md', '_en.md');
             }
@@ -1516,12 +1546,18 @@ async function populateFileList() {
 }
 
 async function handleVisualize() {
-    const fileName = document.getElementById('csv-select').value;
-    const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
-    const selectedStatuses = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
-    
     const lang = localStorage.getItem('dashboard-lang') || 'ko';
-    if (selectedStatuses.length === 0) {
+    const fileNameElement = document.getElementById('csv-select');
+    if (!fileNameElement) return;
+    const fileName = fileNameElement.value;
+    
+    const checkboxes = document.querySelectorAll('#status-dropdown input[type="checkbox"]');
+    let selectedStatuses = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+    
+    // Default to all statuses if no checkboxes found (UI removed)
+    if (checkboxes.length === 0) {
+        selectedStatuses = ['ready', 'started', 'first', 'second', 'judgment', 'appeal', 'closed'];
+    } else if (selectedStatuses.length === 0) {
         alert(TRANSLATIONS[lang].alert_select_status);
         return;
     }
@@ -1529,9 +1565,12 @@ async function handleVisualize() {
     const url = fileName ? `/api/cases?file_name=${fileName}` : '/api/cases';
     
     const btn = document.getElementById('visualize-btn');
-    const originalText = btn.textContent;
-    btn.innerHTML = `<span class="loader"></span> ${TRANSLATIONS[lang].updating}`;
-    btn.disabled = true;
+    let originalText = "";
+    if (btn) {
+        originalText = btn.textContent;
+        btn.innerHTML = `<span class="loader"></span> ${TRANSLATIONS[lang].updating}`;
+        btn.disabled = true;
+    }
 
     try {
         const response = await fetch(url);
@@ -1543,9 +1582,6 @@ async function handleVisualize() {
         const result = await response.json();
         allCases = result.data || [];
         
-        // POPULATE DYNAMIC FILTERS (Defendant, Target Data)
-        populateSecondaryFilters(allCases);
-
         updateVisualization(allCases, selectedStatuses);
         updateSuitTicker();
         updateNewsTicker();
@@ -1557,8 +1593,10 @@ async function handleVisualize() {
         console.error("Error fetching case data:", err);
         alert(TRANSLATIONS[lang].error_fetch_data + ": " + err.message);
     } finally {
-        btn.textContent = originalText;
-        btn.disabled = false;
+        if (btn) {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
     }
 }
 
@@ -1579,35 +1617,13 @@ function updateVisualization(cases, selectedStatuses) {
     // Update the dropdown counts based on the current region view
     updateStatusFilterCounts(cases, countryType);
 
-    const defSelect = document.getElementById('defendant-select');
-    const targetSelect = document.getElementById('target-data-select');
-    const chipContainer = document.getElementById('user-tools-status-chips');
-    
-    const selectedDef = defSelect ? defSelect.value : 'all';
-    const selectedTarget = targetSelect ? targetSelect.value : 'all';
-    const selectedChips = chipContainer ? Array.from(chipContainer.querySelectorAll('.status-chip.active')).map(c => c.getAttribute('data-value')) : ['all'];
-
     const filtered = cases.filter(c => {
         if (!c.status) return false;
         const key = getStatusKey(c.status);
         
-        // 1. Status Filter (Combined: Header checkboxes OR User Tools chips)
-        // If 'all' is selected in chips, we rely on header checkboxes. 
-        // If specific chips are selected, they must match.
-        const statusMatch = selectedChips.includes('all') ? selectedStatuses.includes(key) : selectedChips.includes(key);
+        // Status Filter
+        const statusMatch = selectedStatuses.includes(key);
         if (!statusMatch) return false;
-
-        // 2. Defendant Filter
-        if (selectedDef !== 'all') {
-            if (!c.defendant || !c.defendant.includes(selectedDef)) return false;
-        }
-
-        // 3. Target Data Filter
-        if (selectedTarget !== 'all') {
-            const keywords = CATEGORY_KEYWORDS.target_data[selectedTarget] || [];
-            const txt = (c.target_data || "").toLowerCase();
-            if (!keywords.some(kw => txt.includes(kw))) return false;
-        }
 
         return true;
     });
@@ -3086,49 +3102,6 @@ function updateStatusFilterCounts(cases, countryType) {
 /**
  * Populates Defendant and Target Data filter dropdowns based on current dataset.
  */
-function populateSecondaryFilters(cases) {
-    const defSelect = document.getElementById('defendant-select');
-    const targetSelect = document.getElementById('target-data-select');
-    const lang = localStorage.getItem('dashboard-lang') || 'ko';
-    
-    if (defSelect) {
-        const defs = {};
-        cases.forEach(c => {
-            if (c.defendant) {
-                const d = c.defendant.split(/[;,]/)[0].trim(); 
-                defs[d] = (defs[d] || 0) + 1;
-            }
-        });
-        
-        const sortedDefs = Object.entries(defs).sort((a,b) => b[1] - a[1]).slice(0, 30);
-        
-        const currentVal = defSelect.value;
-        defSelect.innerHTML = `<option value="all">${TRANSLATIONS[lang].defendant_all}</option>`;
-        sortedDefs.forEach(([name, count]) => {
-            const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = `${name} (${count})`;
-            defSelect.appendChild(opt);
-        });
-        if (Array.from(defSelect.options).some(o => o.value === currentVal)) {
-            defSelect.value = currentVal;
-        }
-    }
-    
-    if (targetSelect) {
-        const currentVal = targetSelect.value;
-        targetSelect.innerHTML = `<option value="all">${TRANSLATIONS[lang].target_all}</option>`;
-        Object.keys(CATEGORY_KEYWORDS.target_data).forEach(cat => {
-            const opt = document.createElement('option');
-            opt.value = cat;
-            opt.textContent = cat;
-            targetSelect.appendChild(opt);
-        });
-        if (Array.from(targetSelect.options).some(o => o.value === currentVal)) {
-            targetSelect.value = currentVal;
-        }
-    }
-}
 
 /**
  * Renders chronological litigation trend in statistics view.
@@ -3187,7 +3160,6 @@ function renderTrendStats(cases) {
         .map(([name]) => name);
     const validGroups = new Set(topGroups);
 
-
     const trend = {};
     const trendCases = {}; 
 
@@ -3207,12 +3179,10 @@ function renderTrendStats(cases) {
         }
     });
     
-    // 1. Generate Continuous Timeline
     const fullTimeline = [];
     if (startKey && endKey) {
         let cur = new Date(startKey + '-01');
         const last = new Date(endKey + '-01');
-        // Limit to 10 years to prevent infinite loops/too much data
         let safety = 0;
         while (cur <= last && safety < 120) {
             const y = cur.getFullYear();
@@ -3221,72 +3191,69 @@ function renderTrendStats(cases) {
             cur.setMonth(cur.getMonth() + 1);
             safety++;
         }
-
     }
     
     const sortedKeys = fullTimeline.length > 0 ? fullTimeline : Object.keys(trend).sort();
     if (sortedKeys.length === 0) {
-        container.innerHTML = `<p class="empty-msg">${(localStorage.getItem('dashboard-lang') === 'en') ? 'No valid date data found.' : '데이터가 부족하여 추이를 표시할 수 없습니다.'}</p>`;
+        container.innerHTML = `<p class="empty-msg">${(lang === 'en') ? 'No valid date data found.' : '데이터가 부족하여 추이를 표시할 수 없습니다.'}</p>`;
         return;
     }
     
     let runningTotal = 0;
-
-
     const runningTrend = {};
     sortedKeys.forEach(key => {
         runningTotal += (trend[key] || 0);
         runningTrend[key] = runningTotal;
     });
 
-
-    const yAxisMaxFinal = chartType === 'stacked' ? Math.ceil(runningTotal / 5) * 5 || 5 : Math.ceil(Math.max(...Object.values(trend)) / 5) * 5 || 5;
+    // Optimize Y-axis Max to reduce whitespace
+    const maxVal = chartType === 'stacked' ? runningTotal : Math.max(...Object.values(trend));
+    let yAxisMaxFinal;
+    if (maxVal <= 10) yAxisMaxFinal = Math.ceil(maxVal * 1.1) || 5;
+    else if (maxVal <= 50) yAxisMaxFinal = Math.ceil(maxVal / 5) * 5 + 5;
+    else yAxisMaxFinal = Math.ceil(maxVal / 10) * 10 + 10;
     
     const chartHeight = isExpanded ? 550 : 260;
     const paddingBottom = isExpanded ? 60 : 45;
     const barAreaHeight = chartHeight - paddingBottom;
 
-    // Build Grid Lines with correct scale
+    // Build Grid Lines (5 levels)
     let gridLinesHtml = '';
-    for (let i = 0; i <= 4; i++) {
-        const labelVal = Math.round((yAxisMaxFinal / 4) * (4 - i));
+    const stepCount = 5;
+    for (let i = 0; i <= stepCount; i++) {
+        const labelVal = Math.round((yAxisMaxFinal / stepCount) * (stepCount - i));
+        const topPos = (i / stepCount) * 100;
         gridLinesHtml += `
-            <div style="flex: 1; border-top: ${i < 4 ? '1px solid rgba(255,255,255,0.05)' : 'none'}; position: relative;">
-                <span style="position: absolute; left: -35px; top: -8px; font-size: 0.6rem; color: var(--text-muted);">${labelVal}</span>
+            <div style="position: absolute; width: 100%; top: ${topPos}%; border-top: 1px dashed rgba(255,255,255,${i === stepCount ? '0.2' : '0.08'}); z-index: 1;">
+                <span style="position: absolute; left: -40px; top: -8px; font-size: 0.65rem; font-weight: 700; color: var(--text-muted); width: 35px; text-align: right;">${labelVal}</span>
             </div>`;
     }
 
     let html = `
-        <div class="excel-chart-container" style="position: relative; height: ${chartHeight}px; margin-top: 30px; border-left: 2px solid var(--border-bright); border-bottom: 2px solid var(--border-bright); padding-left: 10px;">
-            <div class="axis-label-y">${TRANSLATIONS[lang].axis_y_cases || '소송 건수'}</div>
-            <div class="axis-label-x">${TRANSLATIONS[lang].axis_x_time || '시기'}</div>
-            <div class="grid-lines" style="position: absolute; width: 100%; height: ${barAreaHeight}px; top: 0; left: 0; display: flex; flex-direction: column; z-index: 0;">
+        <div class="excel-chart-container" style="position: relative; height: ${chartHeight}px; margin-top: 40px; border-left: 2px solid var(--border); border-bottom: 2px solid var(--border); padding-left: 5px;">
+            <div class="axis-label-y" style="left: -60px;">${TRANSLATIONS[lang].axis_y_cases || '소송 건수'}</div>
+            <div class="axis-label-x" style="bottom: -50px;">${TRANSLATIONS[lang].axis_x_time || '시기'}</div>
+            <div class="grid-lines-container" style="position: absolute; width: 100%; height: ${barAreaHeight}px; top: 0; left: 0; pointer-events: none;">
                 ${gridLinesHtml}
             </div>
             
-            <div class="trend-chart-scroll" id="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: ${(isExpanded ? 8 : 6) * trendZoomLevel}px; height: 100%; overflow-x: auto; position: relative; z-index: 2; padding-bottom: ${paddingBottom}px; scrollbar-width: thin;">
-
+            <div class="trend-chart-scroll" id="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: ${(isExpanded ? 12 : 8) * trendZoomLevel}px; height: 100%; overflow-x: auto; position: relative; z-index: 2; padding-bottom: ${paddingBottom}px; scrollbar-width: thin; padding-left: 10px;">
     `;
+
     const PALETTE = [
         '#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', 
         '#8b5cf6', '#f43f5e', '#06b6d4', '#84cc16', '#fb923c'
     ];
 
-    const barWidth = (isExpanded ? 70 : 45) * trendZoomLevel;
-    const barGap = (isExpanded ? 8 : 6) * trendZoomLevel;
-
+    const barWidth = (isExpanded ? 60 : 36) * trendZoomLevel;
 
     sortedKeys.forEach((key, idx) => {
         const monthlyTotal = trend[key] || 0;
         const displayTotal = chartType === 'stacked' ? (runningTrend[key] || 0) : monthlyTotal;
-
         const [year, month] = key.split('-');
         const heightPct = (displayTotal / yAxisMaxFinal) * 100;
         const periodCases = trendCases[key] || [];
         
-
-
-
         let barInnerHtml = '';
         if (chartType === 'stacked') {
             const subGroups = {};
@@ -3295,121 +3262,59 @@ function renderTrendStats(cases) {
                 const k = sortedKeys[i];
                 if (trendCases[k]) allCasesSoFar.push(...trendCases[k]);
             }
-
             allCasesSoFar.forEach(c => {
                 let val = getTrendGroupValue(c, stackCategory, lang, validGroups, topGroups);
-
                 subGroups[val] = (subGroups[val] || 0) + 1;
             });
-
-
-
-
             const sortedSubs = Object.entries(subGroups).sort((a, b) => b[1] - a[1]);
             sortedSubs.forEach(([name, count], sIdx) => {
                 const sHeightPct = (count / displayTotal) * 100;
                 const color = PALETTE[sIdx % PALETTE.length];
-                barInnerHtml += `
-                    <div class="bar-segment" 
-                         style="height: ${sHeightPct}%; width: 100%; background: ${color}; border-top: 1px solid rgba(255,255,255,0.1);" 
-                         title="${name}: ${count}건 (누적)">
-                    </div>`;
+                barInnerHtml += `<div class="bar-segment" style="height: ${sHeightPct}%; width: 100%; background: ${color}; border-top: 1px solid rgba(255,255,255,0.15); transition: all 0.3s;" title="${name}: ${count}건 (누적)"></div>`;
             });
         } else {
-            barInnerHtml = `
-                <div class="excel-bar" style="height: 100%; width: ${isExpanded ? 35 : 22}px; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid var(--primary-bright); border-radius: 2px 2px 0 0; position: relative; transition: all 0.2s;">
-                </div>`;
+            barInnerHtml = `<div class="excel-bar" style="height: 100%; width: 100%; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px 6px 0 0; position: relative; transition: all 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2);"></div>`;
         }
 
-        
-        // For cumulative, when clicking a bar, do we show cases of that month or all cases so far?
-        // User clicked "2024-11" and expected cases. 
-        // If it's a cumulative chart, clicking 2024-11 usually shows all cases up to 2024-11.
-        let caseIds;
-        if (chartType === 'stacked') {
-            const allCasesSoFar = [];
-            for(let i=0; i<=idx; i++) {
-                const k = sortedKeys[i];
-                if (trendCases[k]) allCasesSoFar.push(...trendCases[k]);
-            }
-            caseIds = allCasesSoFar.map(c => String(c.system_id || c.id)).join(',');
-        } else {
-            caseIds = periodCases.map(c => String(c.system_id || c.id)).join(',');
-        }
+        let caseIds = (chartType === 'stacked') 
+            ? Array.from({length: idx + 1}, (_, i) => trendCases[sortedKeys[i]] || []).flat().map(c => String(c.system_id || c.id)).join(',')
+            : periodCases.map(c => String(c.system_id || c.id)).join(',');
         
         html += `
             <div class="excel-bar-item" 
                  style="flex: 0 0 ${barWidth}px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; position: relative;" 
-                 data-period="${key}" 
-                 data-period-display="${month} ${year}"
-                 data-ids="${caseIds}"
-                 data-count="${displayTotal}"
+                 data-period="${key}" data-ids="${caseIds}" data-count="${displayTotal}"
                  onclick="event.stopPropagation(); handleTrendClick(this)">
-                
-                <!-- Bar Container (Sync with Y-Axis) -->
                 <div style="width: 100%; height: ${barAreaHeight}px; position: absolute; bottom: ${paddingBottom}px; left: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none;">
-                    <div class="bar-wrapper" style="width: 100%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-bottom: 0; overflow: visible; border-radius: 2px 2px 0 0; pointer-events: auto;">
+                    <div class="bar-wrapper" style="width: 70%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; pointer-events: auto; border-radius: 6px 6px 0 0; overflow: hidden;">
                         ${barInnerHtml}
-                        <a href="javascript:void(0)" class="stats-count-link" style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.9 : 0.75) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 800; white-space: nowrap; z-index: 100;" onclick="event.stopPropagation(); handleTrendClick(this.closest('.excel-bar-item'))">${displayTotal}</a>
+                        <div class="bar-value-label" style="position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.9 : 0.7) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 800; color: var(--text-main); white-space: nowrap; z-index: 10;">${displayTotal}</div>
                     </div>
                 </div>
-
-                <div class="label-wrapper" style="position: absolute; bottom: 5px; text-align: center; width: ${barWidth}px; pointer-events: none;">
-                    <div style="font-size: ${(isExpanded ? 0.85 : 0.75) * Math.max(0.6, trendZoomLevel)}rem; color: inherit; font-weight: 800;">${month}</div>
-                    <div style="font-size: ${(isExpanded ? 0.75 : 0.65) * Math.max(0.5, trendZoomLevel)}rem; color: inherit; opacity: 0.9; line-height: 1.2; font-weight: 800; margin-top: 2px;">${year}</div>
+                <div class="label-wrapper" style="position: absolute; bottom: 8px; text-align: center; width: ${barWidth}px; pointer-events: none;">
+                    <div style="font-size: ${(isExpanded ? 0.8 : 0.6) * Math.max(0.7, trendZoomLevel)}rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">${month}</div>
+                    <div style="font-size: ${(isExpanded ? 0.7 : 0.55) * Math.max(0.6, trendZoomLevel)}rem; color: var(--text-muted); opacity: 0.7; font-weight: 500; margin-top: 2px;">${year}</div>
                 </div>
-
-            </div>
-        `;
-
+            </div>`;
     });
-    
 
-
-
-    html += `
-            </div>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
-            <div id="trend-legend" style="display: ${chartType === 'stacked' ? 'flex' : 'none'}; flex-wrap: wrap; gap: 15px; max-width: 80%;"></div>
-            <p style="text-align: right; font-size: 0.65rem; color: var(--text-muted); margin: 0;">* ${lang === 'ko' ? '소송제기일(Filing Date) 기준 월별 합계' : 'Monthly totals based on Filing Date'}</p>
-        </div>
-    `;
+    html += `</div></div><div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;"><div id="trend-legend" style="display: ${chartType === 'stacked' ? 'flex' : 'none'}; flex-wrap: wrap; gap: 15px; max-width: 80%;"></div><p style="text-align: right; font-size: 0.65rem; color: var(--text-muted); margin: 0;">* ${lang === 'ko' ? '소송제기일(Filing Date) 기준 월별 합계' : 'Monthly totals based on Filing Date'}</p></div>`;
     container.innerHTML = html;
     
-    // Auto-scroll to the latest data (rightmost)
     const scrollArea = container.querySelector('#trend-chart-scroll');
-    if (scrollArea) {
-        scrollArea.scrollLeft = scrollArea.scrollWidth;
-    }
+    if (scrollArea) scrollArea.scrollLeft = scrollArea.scrollWidth;
 
-    // Render Legend if stacked
     if (chartType === 'stacked') {
         const legendContainer = document.getElementById('trend-legend');
         const allCats = new Set();
-        filteredCases.forEach(c => {
-            let val = getTrendGroupValue(c, stackCategory, lang, validGroups, topGroups);
-
-            allCats.add(val);
-        });
-
-
-        
-        const sortedCats = Array.from(allCats).sort((a, b) => {
-            if (a === '기타' || a === 'Other') return 1;
-            if (b === '기타' || b === 'Other') return -1;
-            return a.localeCompare(b);
-        });
+        filteredCases.forEach(c => allCats.add(getTrendGroupValue(c, stackCategory, lang, validGroups, topGroups)));
+        const sortedCats = Array.from(allCats).sort((a, b) => (a === '기타' || a === 'Other') ? 1 : (b === '기타' || b === 'Other') ? -1 : a.localeCompare(b));
         legendContainer.innerHTML = sortedCats.map((cat, idx) => `
             <div style="display: flex; align-items: center; gap: 6px;">
                 <div style="width: 12px; height: 12px; border-radius: 3px; background: ${PALETTE[idx % PALETTE.length]};"></div>
                 <span style="font-size: ${isExpanded ? '0.8rem' : '0.65rem'}; color: var(--text-muted);">${cat}</span>
-            </div>
-        `).join('');
-
+            </div>`).join('');
     }
-
-    // Removed old sync logic since SVG is now inside scroll area
 }
 
 

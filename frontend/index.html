@@ -32,10 +32,6 @@
                 <button id="open-dataset-modal-btn" class="visualize-btn" data-i18n="btn_load_dataset">📁 데이터셋 불러오기</button>
             </div>
             <div class="control-group">
-                <label data-i18n="nav_user_tools_label">USER TOOLS</label>
-                <button id="open-search-tools-btn" class="visualize-btn" data-i18n="btn_user_tools">🔍 사용자 도구</button>
-            </div>
-            <div class="control-group">
                 <label data-i18n="nav_dataset_search_label">DATASET SEARCH</label>
                 <button id="header-dataset-search-btn" class="visualize-btn" data-i18n="btn_dataset_search">데이터셋 소송 조회</button>
             </div>
@@ -46,6 +42,10 @@
             <div class="control-group">
                 <label data-i18n="nav_relation_label">RELATION</label>
                 <button id="lineage-btn" class="visualize-btn" onclick="window.open('lineage.html', '_blank')" data-i18n="btn_lineage">Lineage</button>
+            </div>
+            <div class="control-group">
+                <label data-i18n="nav_user_tools_label">환경설정</label>
+                <button id="open-search-tools-btn" class="visualize-btn" data-i18n="btn_user_tools">🛠️ 환경설정</button>
             </div>
 
             <!-- Spacer to push next items to the right -->
@@ -452,71 +452,30 @@
                 <div id="stats-expand-backdrop" onclick="closeAllExpanded()"></div>
             </div>
 
-            <!-- User Tools View Container -->
-            <div id="user-tools-view" class="stats-container" style="display: none; padding: 40px; overflow-y: auto;">
-                <div class="stats-header">
-                    <h2 data-i18n="user_tools_title">🔍 사용자 도구 (User Tools)</h2>
-                    <button id="user-tools-close-btn" class="btn-secondary" data-i18n="close">닫기 (Close)</button>
-                </div>
+            <!-- Settings (환경설정) View -->
+            <div id="user-tools-overlay" class="modal-overlay">
+                <div id="user-tools-view" class="modal inner-modal user-tools-modal-content">
+                    <button class="modal-close-top" id="user-tools-close-btn-top">&times;</button>
+                    <div class="detail-header">
+                        <h2 data-i18n="user_tools_title">🛠️ 환경설정 (Settings)</h2>
+                    </div>
 
-                <div id="user-tools-settings-area">
-                    <div class="user-tools-settings-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                        <div class="setting-item tool-card">
+                    <div id="user-tools-settings-area" class="modal-body">
+                        <!-- Dashboard Settings (Restore Tickers) -->
+                        <div class="setting-item tool-card" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); padding: 25px; border-radius: 20px; display: flex; flex-direction: column; gap: 15px;">
                             <div class="tool-content">
-                                <label data-i18n="search_defendant_label">1. 피고별 소송 조회 (Search by Defendant)</label>
-                                <select id="defendant-select">
-                                    <option value="all" data-i18n="defendant_all">피고: 전체</option>
-                                </select>
+                                <label data-i18n="ticker_restore_label" style="font-size: 1.1rem; font-weight: 700; color: var(--primary); display: block;">1. 티커 표시 설정 초기화 (Restore Tickers)</label>
+                                <p style="font-size: 0.95rem; color: var(--text-dim); line-height: 1.6; margin: 10px 0 20px 0;" data-i18n="ticker_restore_desc">숨겨진 실시간 티커(Live Tickers)를 다시 표시합니다.</p>
                             </div>
-                            <button id="view-defendant-list" class="visualize-btn" data-i18n="btn_view">조회 (View)</button>
-                        </div>
-
-                        <div class="setting-item tool-card">
-                            <div class="tool-content">
-                                <label data-i18n="search_target_label">2. 대상 데이터별 소송 조회 (Search by Target Data)</label>
-                                <select id="target-data-select">
-                                    <option value="all" data-i18n="target_all">대상: 전체</option>
-                                </select>
-                            </div>
-                            <button id="view-target-list" class="visualize-btn" data-i18n="btn_view">조회 (View)</button>
+                            <button id="restore-tickers-btn" class="visualize-btn" style="width: 100%; padding: 12px;" data-i18n="btn_restore">표시 설정 초기화 (Restore)</button>
                         </div>
                     </div>
 
-                    <div class="setting-item tool-card" style="margin-top: 20px;">
-                        <div class="tool-content">
-                            <label data-i18n="search_status_label">3. 소송 상태별 조회 (Search by Status)</label>
-                            <div class="status-filter-container-modal">
-                                <button type="button" id="status-toggle-btn-modal" class="status-toggle-btn" style="width: 100%; text-align: left; padding: 12px; border-radius: 8px;" data-i18n="nav_status_label">소송 상태: 전체</button>
-                                <div id="status-dropdown" class="status-dropdown-modal" style="position: static; width: 100%; border: none; box-shadow: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px;">
-                                    <label><input type="checkbox" value="ready" checked> <span data-i18n="st_ready">준비 중</span></label>
-                                    <label><input type="checkbox" value="started" checked> <span data-i18n="st_started">소 제기됨</span></label>
-                                    <label><input type="checkbox" value="first" checked> <span data-i18n="st_first">1심 진행중</span></label>
-                                    <label><input type="checkbox" value="second" checked> <span data-i18n="st_second">2심 진행중</span></label>
-                                    <label><input type="checkbox" value="judgment" checked> <span data-i18n="st_judgment">판결 선고</span></label>
-                                    <label><input type="checkbox" value="appeal" checked> <span data-i18n="st_appeal">항소 제기됨</span></label>
-                                    <label><input type="checkbox" value="closed" checked> <span data-i18n="st_closed">사건 종결</span></label>
-                                </div>
-                            </div>
-                        </div>
-                        <button id="view-status-list" class="visualize-btn" style="margin-top: 15px; align-self: flex-end;" data-i18n="btn_view">조회 (View)</button>
-                    </div>
-
-                    <!-- Dashboard Settings (Restore Tickers) -->
-                    <div class="setting-item tool-card" style="margin-top: 20px;">
-                        <div class="tool-content">
-                            <label data-i18n="ticker_restore_label">4. 티커 표시 설정 초기화 (Restore Tickers)</label>
-                            <p style="font-size: 0.8rem; color: var(--text-dim);" data-i18n="ticker_restore_desc">숨겨진 실시간 티커(Live Tickers)를 다시 표시합니다.</p>
-                        </div>
-                        <button id="restore-tickers-btn" class="visualize-btn" data-i18n="btn_restore">표시 설정 초기화 (Restore)</button>
-                    </div>
-
-                    <hr style="border: 0.5px solid var(--border); margin: 30px 0;">
-
-                    <div class="setting-action" style="margin-top: 40px; text-align: center; border-top: 1px solid var(--border); padding-top: 30px;">
-                        <p style="font-size: 0.9rem; color: var(--text-dim); margin-bottom: 20px;" data-i18n="apply_to_map_label">위의 설정값들을 지도 히트맵에 한꺼번에 반영하려면 아래 버튼을 누르세요.</p>
-                        <button id="apply-filters-btn" class="visualize-btn" style="width: 300px; padding: 18px; background: var(--success); color: white; border: none; border-radius: 12px; font-weight: bold; font-size: 1.2rem; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);" data-i18n="btn_apply_to_map">✅ 지도 필터 적용 (Apply to Map)</button>
+                    <div class="modal-actions" style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 20px;">
+                        <button id="user-tools-close-btn" class="btn-secondary" data-i18n="close">닫기 (Close)</button>
                     </div>
                 </div>
+            </div>
 
                 <div id="user-tools-results-area" style="display: none;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
