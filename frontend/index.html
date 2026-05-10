@@ -407,6 +407,13 @@
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <div class="trend-filter-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
                                         <div class="trend-filter-item">
+                                            <label data-i18n="trend_unit">단위:</label>
+                                            <select id="trend-view-unit">
+                                                <option value="month" selected data-i18n="trend_unit_month">월별</option>
+                                                <option value="year" data-i18n="trend_unit_year">연도별</option>
+                                            </select>
+                                        </div>
+                                        <div class="trend-filter-item">
                                             <label data-i18n="trend_type">유형:</label>
                                             <select id="trend-chart-type">
                                                 <option value="single" selected>단일그래프</option>

@@ -56,6 +56,26 @@ GEMINI_API_KEY="your_actual_api_key" docker-compose -f docker/docker-compose.yml
 ```
 *   **접속 주소**: `http://localhost:8007`
 
+#### ⚠️ Troubleshooting: docker-compose client version error
+실행 시 `client version 1.43 is too old. Minimum supported API version is 1.44` 오류가 발생한다면, 구형 `docker-compose` 바이너리를 최신 버전으로 업데이트해야 합니다. (Docker Engine v29.1.3 이상은 API 1.44를 요구하지만, 구형 `docker-compose`는 API 1.43까지만 지원하기 때문에 발생하는 문제입니다.)
+
+아래 명령어로 로컬 환경(`~/bin`)에 최신 버전을 다운로드하여 해결할 수 있습니다:
+
+```bash
+# 로컬 바이너리 디렉토리에 최신 버전 다운로드 및 실행 권한 부여
+mkdir -p ~/bin
+curl -SL https://github.com/docker/compose/releases/download/v5.1.3/docker-compose-linux-x86_64 -o ~/bin/docker-compose
+chmod +x ~/bin/docker-compose
+
+# 쉘 명령어 경로 캐시 초기화
+hash -r
+```
+
+**(Optional)** If you want to update the system-wide binary so the fix applies permanently for all users, you can overwrite the old installation using `sudo`:
+```bash
+sudo mv ~/bin/docker-compose /usr/local/bin/docker-compose
+```
+
 ### 4.2 로컬 개발 환경에서 실행
 ```bash
 # 1. 패키지 설치

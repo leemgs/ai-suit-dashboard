@@ -150,6 +150,9 @@ const TRANSLATIONS = {
         ticker_restore_label: "5. 티커 표시 설정 초기화 (Restore Tickers)",
         ticker_restore_desc: "숨겨진 실시간 티커(Live Tickers)를 다시 표시합니다.",
         btn_restore: "표시 설정 초기화 (Restore)",
+        trend_unit: "단위:",
+        trend_unit_month: "월별",
+        trend_unit_year: "연도별",
         trend_type: "유형:",
         trend_stack: "누적대상:",
         trend_country: "국가별:",
@@ -204,6 +207,9 @@ const TRANSLATIONS = {
         summary_text_world: "Currently, a total of <b>{total}</b> litigation cases have been aggregated globally. The top countries are <b>{top3}</b>.",
         summary_text_us: "Currently, a total of <b>{total}</b> litigation cases have been aggregated in the US. The top regions are <b>{top3}</b>.",
         close: "Close",
+        trend_unit: "Unit:",
+        trend_unit_month: "Monthly",
+        trend_unit_year: "Yearly",
         trend_type: "Type:",
         trend_stack: "Stack By:",
         trend_country: "Country:",
@@ -1282,6 +1288,7 @@ function initStatsDashboard(cases) {
                 if (!trendEndInput.value) trendEndInput.value = maxPeriod;
             }
             
+            const trendViewUnit = document.getElementById('trend-view-unit');
             const trendChartType = document.getElementById('trend-chart-type');
             const trendStackCategory = document.getElementById('trend-stack-category');
             const trendStackGroup = document.getElementById('trend-stack-group');
@@ -1292,6 +1299,7 @@ function initStatsDashboard(cases) {
             trendStartInput.onchange = refreshTrend;
             trendEndInput.oninput = refreshTrend;
             trendEndInput.onchange = refreshTrend;
+            if (trendViewUnit) trendViewUnit.onchange = refreshTrend;
 
             if (trendChartType) {
                 trendChartType.onchange = (e) => {
@@ -3112,6 +3120,7 @@ function renderTrendStats(cases) {
     const countryFilter = document.getElementById('trend-country-select');
     const startFilter = document.getElementById('trend-start-period');
     const endFilter = document.getElementById('trend-end-period');
+    const viewUnit = document.getElementById('trend-view-unit')?.value || 'month';
     const chartType = document.getElementById('trend-chart-type')?.value || 'single';
     const stackCategory = document.getElementById('trend-stack-category')?.value || 'reason';
 
@@ -3170,8 +3179,18 @@ function renderTrendStats(cases) {
         const dateStr = (c.file_date || c.filing_date || c.date_filed || '').toString().trim();
         const match = dateStr.match(/^(\d{4})[./-]?(\d{2})/);
         if (match) {
-            const key = match[1] + '-' + match[2];
-            if (key >= startKey && key <= endKey) {
+            const y = match[1];
+            const m = match[2];
+            const key = viewUnit === 'year' ? y : (y + '-' + m);
+            
+            let isInRange = false;
+            if (viewUnit === 'year') {
+                isInRange = key >= startKey.substring(0,4) && key <= endKey.substring(0,4);
+            } else {
+                isInRange = key >= startKey && key <= endKey;
+            }
+
+            if (isInRange) {
                 trend[key] = (trend[key] || 0) + 1;
                 if (!trendCases[key]) trendCases[key] = [];
                 trendCases[key].push(c);
@@ -3181,15 +3200,23 @@ function renderTrendStats(cases) {
     
     const fullTimeline = [];
     if (startKey && endKey) {
-        let cur = new Date(startKey + '-01');
-        const last = new Date(endKey + '-01');
-        let safety = 0;
-        while (cur <= last && safety < 120) {
-            const y = cur.getFullYear();
-            const m = (cur.getMonth() + 1).toString().padStart(2, '0');
-            fullTimeline.push(`${y}-${m}`);
-            cur.setMonth(cur.getMonth() + 1);
-            safety++;
+        if (viewUnit === 'year') {
+            let startY = parseInt(startKey.substring(0,4));
+            let endY = parseInt(endKey.substring(0,4));
+            for (let y = startY; y <= endY; y++) {
+                fullTimeline.push(y.toString());
+            }
+        } else {
+            let cur = new Date(startKey + '-01');
+            const last = new Date(endKey + '-01');
+            let safety = 0;
+            while (cur <= last && safety < 120) {
+                const y = cur.getFullYear();
+                const m = (cur.getMonth() + 1).toString().padStart(2, '0');
+                fullTimeline.push(`${y}-${m}`);
+                cur.setMonth(cur.getMonth() + 1);
+                safety++;
+            }
         }
     }
     
@@ -3250,9 +3277,19 @@ function renderTrendStats(cases) {
     sortedKeys.forEach((key, idx) => {
         const monthlyTotal = trend[key] || 0;
         const displayTotal = chartType === 'stacked' ? (runningTrend[key] || 0) : monthlyTotal;
-        const [year, month] = key.split('-');
         const heightPct = (displayTotal / yAxisMaxFinal) * 100;
         const periodCases = trendCases[key] || [];
+
+        let labelTop = '';
+        let labelBottom = '';
+        if (viewUnit === 'year') {
+            labelTop = key; // Year
+            labelBottom = '';
+        } else {
+            const parts = key.split('-');
+            labelTop = parts[1] || '';
+            labelBottom = parts[0] || '';
+        }
         
         let barInnerHtml = '';
         if (chartType === 'stacked') {
@@ -3286,14 +3323,14 @@ function renderTrendStats(cases) {
                  data-period="${key}" data-ids="${caseIds}" data-count="${displayTotal}"
                  onclick="event.stopPropagation(); handleTrendClick(this)">
                 <div style="width: 100%; height: ${barAreaHeight}px; position: absolute; bottom: ${paddingBottom}px; left: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none;">
+                    <div class="bar-value-label" style="position: absolute; bottom: calc(${heightPct}% + 4px); left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.9 : 0.7) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 800; color: var(--text-main); white-space: nowrap; z-index: 10;">${displayTotal}</div>
                     <div class="bar-wrapper" style="width: 70%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; pointer-events: auto; border-radius: 6px 6px 0 0; overflow: hidden;">
                         ${barInnerHtml}
-                        <div class="bar-value-label" style="position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.9 : 0.7) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 800; color: var(--text-main); white-space: nowrap; z-index: 10;">${displayTotal}</div>
                     </div>
                 </div>
                 <div class="label-wrapper" style="position: absolute; bottom: 8px; text-align: center; width: ${barWidth}px; pointer-events: none;">
-                    <div style="font-size: ${(isExpanded ? 0.8 : 0.6) * Math.max(0.7, trendZoomLevel)}rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">${month}</div>
-                    <div style="font-size: ${(isExpanded ? 0.7 : 0.55) * Math.max(0.6, trendZoomLevel)}rem; color: var(--text-muted); opacity: 0.7; font-weight: 500; margin-top: 2px;">${year}</div>
+                    <div style="font-size: ${(isExpanded ? 0.8 : 0.6) * Math.max(0.7, trendZoomLevel)}rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">${labelTop}</div>
+                    <div style="font-size: ${(isExpanded ? 0.7 : 0.55) * Math.max(0.6, trendZoomLevel)}rem; color: var(--text-muted); opacity: 0.7; font-weight: 500; margin-top: 2px;">${labelBottom}</div>
                 </div>
             </div>`;
     });
