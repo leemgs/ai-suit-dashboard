@@ -158,7 +158,14 @@ const TRANSLATIONS = {
         trend_country: "국가별:",
         trend_period: "기간:",
         axis_y_cases: "소송 건수",
-        axis_x_time: "시기"
+        axis_x_time: "시기",
+        nav_radar_label: "레이더",
+        btn_radar: "🛰️ 리스크 레이더 (Alpha)",
+        radar_title: "🛰️ AI 리스크 레이더 (AI Risk Radar)",
+        radar_potential_risks: "⚠️ 삼성 AI 제품/서비스별 잠재적 소송 리스크",
+        radar_checklist: "✅ 사업부별 사전 체크리스트 & 유의사항",
+        radar_select_region: "🌍 타겟 출시 국가 선택:",
+        radar_readiness: "출시 준비도 (Readiness):"
     },
 
     en: {
@@ -287,7 +294,14 @@ const TRANSLATIONS = {
         hide_forever: "Don't show again",
         ticker_restore_label: "5. Dashboard Settings",
         ticker_restore_desc: "Restore hidden Live Tickers to the dashboard.",
-        btn_restore: "Restore Tickers"
+        btn_restore: "Restore Tickers",
+        nav_radar_label: "RADAR",
+        btn_radar: "🛰️ Risk Radar (Alpha)",
+        radar_title: "🛰️ AI Risk Radar",
+        radar_potential_risks: "⚠️ Potential Litigation Risks by Product/Service",
+        radar_checklist: "✅ Pre-launch Checklist & Precautions by Division",
+        radar_select_region: "🌍 Select Target Launch Region:",
+        radar_readiness: "Launch Readiness:"
     }
 };
 
@@ -500,6 +514,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     const datasetLoadModal = document.getElementById('dataset-load-modal');
     if (openDatasetModalBtn && datasetLoadModal) {
         openDatasetModalBtn.onclick = () => { datasetLoadModal.style.display = 'flex'; };
+    }
+
+    const openRadarBtn = document.getElementById('open-radar-btn');
+    if (openRadarBtn) {
+        openRadarBtn.onclick = () => {
+            const overlay = document.getElementById('radar-overlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+                // Hide background to focus on radar
+                document.getElementById('map-viewport').style.display = 'none';
+                document.querySelector('.sidebar').style.display = 'none';
+                document.getElementById('status-display').style.display = 'none';
+                document.getElementById('stats-container').style.display = 'none';
+                
+                initRadarContent();
+            }
+        };
+    }
+
+    const radarCloseBtn = document.getElementById('radar-close-btn');
+    const radarCloseBtnTop = document.getElementById('radar-close-btn-top');
+    const radarOverlay = document.getElementById('radar-overlay');
+
+    const closeRadar = () => {
+        if (radarOverlay) radarOverlay.style.display = 'none';
+        ensureMapView();
+    };
+
+    if (radarCloseBtn) radarCloseBtn.onclick = closeRadar;
+    if (radarCloseBtnTop) radarCloseBtnTop.onclick = closeRadar;
+    
+    if (radarOverlay) {
+        radarOverlay.onclick = (e) => {
+            if (e.target === radarOverlay) closeRadar();
+        };
     }
 
     const openSearchToolsBtn = document.getElementById('open-search-tools-btn');
@@ -2266,6 +2315,9 @@ function ensureMapView() {
 
     if (statsContainer) statsContainer.style.display = 'none';
     if (userToolsView) userToolsView.style.display = 'none';
+    const radarOverlay = document.getElementById('radar-overlay');
+    if (radarOverlay) radarOverlay.style.display = 'none';
+    
     if (mapViewport) mapViewport.style.display = 'block';
     if (sidebar) sidebar.style.display = 'flex';
     if (statusDisplay) statusDisplay.style.display = 'block';
@@ -3272,6 +3324,25 @@ function renderTrendStats(cases) {
         '#8b5cf6', '#f43f5e', '#06b6d4', '#84cc16', '#fb923c'
     ];
 
+    let sortedCats = [];
+    let catColorMap = {};
+    if (chartType === 'stacked') {
+        const allCats = new Set();
+        filteredCases.forEach(c => allCats.add(getTrendGroupValue(c, stackCategory, lang, validGroups, topGroups)));
+        sortedCats = Array.from(allCats).sort((a, b) => {
+            // Sort 'Other'/'기타' to the end, then sort by total counts globally so larger items get consistent top colors
+            if (a === '기타' || a === 'Other') return 1;
+            if (b === '기타' || b === 'Other') return -1;
+            const countA = groupCounts[a] || 0;
+            const countB = groupCounts[b] || 0;
+            if (countB !== countA) return countB - countA;
+            return a.localeCompare(b);
+        });
+        sortedCats.forEach((cat, idx) => {
+            catColorMap[cat] = PALETTE[idx % PALETTE.length];
+        });
+    }
+
     const barWidth = (isExpanded ? 60 : 36) * trendZoomLevel;
 
     sortedKeys.forEach((key, idx) => {
@@ -3306,7 +3377,7 @@ function renderTrendStats(cases) {
             const sortedSubs = Object.entries(subGroups).sort((a, b) => b[1] - a[1]);
             sortedSubs.forEach(([name, count], sIdx) => {
                 const sHeightPct = (count / displayTotal) * 100;
-                const color = PALETTE[sIdx % PALETTE.length];
+                const color = catColorMap[name] || PALETTE[0];
                 barInnerHtml += `<div class="bar-segment" style="height: ${sHeightPct}%; width: 100%; background: ${color}; border-top: 1px solid rgba(255,255,255,0.15); transition: all 0.3s;" title="${name}: ${count}건 (누적)"></div>`;
             });
         } else {
@@ -3343,12 +3414,9 @@ function renderTrendStats(cases) {
 
     if (chartType === 'stacked') {
         const legendContainer = document.getElementById('trend-legend');
-        const allCats = new Set();
-        filteredCases.forEach(c => allCats.add(getTrendGroupValue(c, stackCategory, lang, validGroups, topGroups)));
-        const sortedCats = Array.from(allCats).sort((a, b) => (a === '기타' || a === 'Other') ? 1 : (b === '기타' || b === 'Other') ? -1 : a.localeCompare(b));
-        legendContainer.innerHTML = sortedCats.map((cat, idx) => `
+        legendContainer.innerHTML = sortedCats.map((cat) => `
             <div style="display: flex; align-items: center; gap: 6px;">
-                <div style="width: 12px; height: 12px; border-radius: 3px; background: ${PALETTE[idx % PALETTE.length]};"></div>
+                <div style="width: 12px; height: 12px; border-radius: 3px; background: ${catColorMap[cat]};"></div>
                 <span style="font-size: ${isExpanded ? '0.8rem' : '0.65rem'}; color: var(--text-muted);">${cat}</span>
             </div>`).join('');
     }
@@ -3837,4 +3905,220 @@ function closeAllExpanded() {
     });
     document.body.classList.remove('stats-card-expanded');
     document.body.style.overflow = '';
+}
+
+/**
+ * Initialize AI Risk Radar Content
+ * Tailored for Samsung Electronics Business Divisions
+ */
+function initRadarContent(region = 'ALL') {
+    const riskList = document.getElementById('radar-risk-list');
+    const checklistContent = document.getElementById('radar-checklist-content');
+    const lang = localStorage.getItem('dashboard-lang') || 'ko';
+
+    if (!riskList || !checklistContent) return;
+
+    // 1. Potential Risks Data with Geo-tags
+    const allRisks = [
+        {
+            title: lang === 'ko' ? '생성형 AI 학습 데이터 저작권 (Training Data)' : 'Generative AI Training Data Copyright',
+            desc: lang === 'ko' ? 'NYT vs OpenAI 소송과 유사하게, 삼성 자체 LLM(Gauss 등) 학습 시 뉴스, 도서 등 저작물 무단 사용에 따른 저작권 침해 리스크' : 'Risk of copyright infringement for unauthorized use of news/books for internal LLM (Gauss, etc.) training, similar to NYT vs OpenAI.',
+            level: 'high',
+            tags: ['Gauss', 'Copyright', 'LLM', 'Legal'],
+            regions: ['ALL', 'US', 'EU', 'KR'],
+            relatedCases: lang === 'ko' ? 'New York Times v. OpenAI, Getty Images v. Stability AI' : 'New York Times v. OpenAI, Getty Images v. Stability AI'
+        },
+        {
+            title: lang === 'ko' ? '생체 정보(Biometrics) 프라이버시 리스크' : 'Biometric Privacy (BIPA) Risks',
+            desc: lang === 'ko' ? '갤럭시 AI의 실시간 번역, 온디바이스 얼굴/음성 인식 기능이 미국 일리노이주 BIPA법 등 글로벌 생체정보 보호법 위반 소지' : 'Galaxy AI features like Live Translate, face/voice recognition may violate global biometric privacy laws like Illinois BIPA.',
+            level: 'high',
+            tags: ['Galaxy AI', 'Privacy', 'BIPA', 'Compliance'],
+            regions: ['ALL', 'US'],
+            relatedCases: lang === 'ko' ? 'Texas v. Meta (Face Recognition), Class Actions on Voice Data' : 'Texas v. Meta (Face Recognition), Class Actions on Voice Data'
+        },
+        {
+            title: lang === 'ko' ? 'AI 할루시네이션(환각) 및 제조물 책임' : 'AI Hallucination & Product Liability',
+            desc: lang === 'ko' ? '빅스비나 스마트싱스 AI가 사용자에게 잘못된 의학적/기술적 조언을 제공하여 발생할 수 있는 사고 및 제조물 책임(PL) 리스크' : 'Product Liability (PL) risk if Bixby or SmartThings AI provides incorrect medical/technical advice leading to user accidents.',
+            level: 'medium',
+            tags: ['Bixby', 'SmartThings', 'Liability'],
+            regions: ['ALL', 'US', 'EU', 'KR'],
+            relatedCases: lang === 'ko' ? 'Walters v. OpenAI (명예훼손), Air Canada Chatbot Case' : 'Walters v. OpenAI (Defamation), Air Canada Chatbot Case'
+        },
+        {
+            title: lang === 'ko' ? 'AI 생성 콘텐츠의 저작권 및 워터마크 의무' : 'AI Content Copyright & Watermarking',
+            desc: lang === 'ko' ? '갤럭시 S 시리즈의 생성형 편집 기능을 통해 수정된 이미지에 대한 투명성 공지 및 워터마크 강제화 미준수 시 법적 분쟁 가능성' : 'Potential legal disputes if transparency notices or watermarking for images modified by Galaxy S-series Generative Edit are not strictly followed.',
+            level: 'medium',
+            tags: ['Generative Edit', 'Transparency', 'IP'],
+            regions: ['ALL', 'EU', 'US'],
+            relatedCases: lang === 'ko' ? 'Thaler v. Perlmutter (AI 저작물 불인정 판결)' : 'Thaler v. Perlmutter (AI Authorship Denial)'
+        },
+        {
+            title: lang === 'ko' ? 'EU AI Act 준수 및 고위험 AI 분류' : 'EU AI Act Compliance & High-Risk AI',
+            desc: lang === 'ko' ? '유럽 시장 출시 예정인 AI 기반 의료 기기나 보안 솔루션이 고위험 AI로 분류될 경우의 엄격한 기술 문서 및 사후 모니터링 의무' : 'Strict technical documentation and post-market monitoring duties if AI-based medical or security solutions for EU market are classified as High-Risk AI.',
+            level: 'high',
+            tags: ['EU AI Act', 'Medical AI', 'Security'],
+            regions: ['ALL', 'EU'],
+            relatedCases: lang === 'ko' ? 'EU 규제 당국 조사 사례 (Clearview AI 과징금 등)' : 'EU Regulatory Investigations (e.g. Clearview AI fines)'
+        },
+        {
+            title: lang === 'ko' ? '영업비밀 및 임직원 데이터 유출' : 'Trade Secret & Internal Data Leak',
+            desc: lang === 'ko' ? '임직원이 외부 퍼블릭 AI 사용 중 회사의 소스코드나 영업비밀을 입력하여 발생하는 정보 유출 및 지식재산권 상실 리스크' : 'Risk of data breach and loss of IP if employees input source code or trade secrets into public AI models.',
+            level: 'medium',
+            tags: ['Security', 'Trade Secret', 'HR'],
+            regions: ['ALL', 'US', 'EU', 'KR'],
+            relatedCases: lang === 'ko' ? 'Samsung 자체 데이터 유출 사례 (과거 ChatGPT 도입 초기)' : 'Internal Data Leak Incidents (e.g. early ChatGPT adoption)'
+        }
+    ];
+
+    const risks = region === 'ALL' ? allRisks : allRisks.filter(r => r.regions.includes(region) || r.regions.includes('ALL'));
+
+    // 2. Checklist Data
+    const checklists = [
+        {
+            dept: lang === 'ko' ? 'MX (Mobile eXperience) 사업부' : 'MX (Mobile eXperience) Division',
+            icon: '📱',
+            items: lang === 'ko' ? 
+                ['갤럭시 AI 기능별 데이터 수집/처리 동의 프로세스 점검', '생성형 편집 기능 사용 시 메타데이터 및 워터마크 자동 삽입 검증', '온디바이스 AI 처리 비중 확대를 통한 프라이버시 강화'] : 
+                ['Review data consent process for each Galaxy AI feature', 'Verify auto-insertion of watermarks in Generative Edit', 'Enhance privacy by increasing on-device AI processing share']
+        },
+        {
+            dept: lang === 'ko' ? 'VD (Visual Display) / 가전 사업부' : 'VD (Visual Display) & Digital Appliances',
+            icon: '📺',
+            items: lang === 'ko' ? 
+                ['스마트 TV/냉장고 AI 카메라/마이크 사용 알림 및 프라이버시 셔터 확인', 'AI 추천 시스템의 알고리즘 투명성 및 설명 가능성 확보', '가전용 AI 서비스의 오작동 대비 안전 가드레일 설계'] : 
+                ['Check camera/mic usage notifications and privacy shutters', 'Ensure algorithm transparency and explainability for AI recommendations', 'Design safety guardrails against AI service malfunctions']
+        },
+        {
+            dept: lang === 'ko' ? 'DS (Device Solutions) 사업부' : 'DS (Device Solutions) Division',
+            icon: '💾',
+            items: lang === 'ko' ? 
+                ['반도체 설계 보조 AI 사용 시 보안망 분리 및 데이터 휘발성 보장', 'AI 반도체 칩셋 내 보안 구역(Secure Element) 통한 생체정보 보호', '공정 최적화 AI 모델의 영업비밀 보호 및 접근 제어'] : 
+                ['Ensure network isolation and data volatility when using AI for chip design', 'Protect biometric data via Secure Element in AI chipsets', 'Enforce access control for trade secrets in manufacturing AI models']
+        },
+        {
+            dept: lang === 'ko' ? '법무 및 컴플라이언스 팀' : 'Legal & Compliance Team',
+            icon: '⚖️',
+            items: lang === 'ko' ? 
+                ['글로벌 AI 규제(EU AI Act, 미국 행정명령) 상시 모니터링', 'AI 서비스 약관 내 면책 조항 및 책임 소재 명확화', '학습 데이터 구매 시 저작권 보증 및 구상권 조항 검토'] : 
+                ['Monitor global AI regulations (EU AI Act, US Exec Order)', 'Clarify liability and disclaimers in AI service terms', 'Review copyright warranties and indemnity in data purchase contracts']
+        }
+    ];
+
+    // Render Risks
+    riskList.innerHTML = risks.map(r => `
+        <div class="radar-card">
+            <div class="radar-card-header">
+                <span class="radar-card-title">${r.title}</span>
+                <span class="risk-level risk-${r.level}">${r.level.toUpperCase()}</span>
+            </div>
+            <div class="radar-card-desc">
+                ${r.desc}
+                <br>
+                <span style="color: var(--primary-bright); font-size: 0.85em; display: inline-block; margin-top: 5px;">
+                    (*관련 소송사건: ${r.relatedCases})
+                </span>
+            </div>
+            <div class="radar-card-tags">
+                ${r.tags.map(t => `<span class="radar-tag">#${t}</span>`).join('')}
+            </div>
+        </div>
+    `).join('');
+
+    // Render Checklist with Interactive Radio Buttons
+    let globalItemIndex = 0;
+    checklistContent.innerHTML = checklists.map((c, deptIndex) => `
+        <div class="radar-section-item">
+            <div class="radar-card-header" style="margin-bottom: 10px;">
+                <span class="radar-card-title" style="color: var(--primary-bright); display: flex; align-items: center; gap: 8px;">
+                    <span>${c.icon}</span> ${c.dept}
+                </span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${c.items.map(item => {
+                    const idx = globalItemIndex++;
+                    return `
+                    <div class="checklist-item" id="checklist-item-${idx}">
+                        <div class="checklist-header">
+                            <div class="checklist-icon">🔹</div>
+                            <div class="checklist-info">
+                                <p>${item}</p>
+                            </div>
+                        </div>
+                        <div class="checklist-controls">
+                            <label><input type="radio" name="chk-${idx}" value="pass" onchange="updateChecklistProgress(this, ${idx})"> <span>✅ ${lang === 'ko' ? '적합' : 'Pass'}</span></label>
+                            <label><input type="radio" name="chk-${idx}" value="fail" onchange="updateChecklistProgress(this, ${idx})"> <span>❌ ${lang === 'ko' ? '부적합' : 'Fail'}</span></label>
+                            <label><input type="radio" name="chk-${idx}" value="na" onchange="updateChecklistProgress(this, ${idx})"> <span>➖ ${lang === 'ko' ? '해당없음' : 'N/A'}</span></label>
+                        </div>
+                    </div>
+                `;
+                }).join('')}
+            </div>
+        </div>
+    `).join('<div style="height: 20px;"></div>');
+    
+    // Bind Region Selector Event once
+    const countrySelect = document.getElementById('radar-country-select');
+    if (countrySelect && !countrySelect.hasAttribute('data-bound')) {
+        countrySelect.setAttribute('data-bound', 'true');
+        countrySelect.onchange = (e) => {
+            initRadarContent(e.target.value);
+        };
+    }
+    
+    // Reset Progress
+    updateGlobalProgress();
+}
+
+/**
+ * Updates the visual state of a checklist item when a radio button is selected
+ */
+window.updateChecklistProgress = function(radioElem, idx) {
+    const itemDiv = document.getElementById(`checklist-item-${idx}`);
+    if (itemDiv) {
+        itemDiv.classList.remove('status-pass', 'status-fail', 'status-na');
+        if (radioElem.value === 'pass') itemDiv.classList.add('status-pass');
+        else if (radioElem.value === 'fail') itemDiv.classList.add('status-fail');
+        else if (radioElem.value === 'na') itemDiv.classList.add('status-na');
+    }
+    updateGlobalProgress();
+};
+
+/**
+ * Calculates the total readiness score and updates the progress bar
+ */
+function updateGlobalProgress() {
+    const allRadios = document.querySelectorAll('.checklist-controls input[type="radio"]:checked');
+    const totalItems = document.querySelectorAll('.checklist-item').length;
+    
+    if (totalItems === 0) return;
+
+    let passed = 0;
+    let failed = 0;
+    
+    allRadios.forEach(r => {
+        if (r.value === 'pass' || r.value === 'na') passed++;
+        if (r.value === 'fail') failed++;
+    });
+
+    const progressPercent = Math.round((passed / totalItems) * 100);
+    
+    const fill = document.getElementById('radar-progress-fill');
+    const text = document.getElementById('radar-progress-text');
+    
+    if (fill && text) {
+        fill.style.width = `${progressPercent}%`;
+        text.textContent = `${progressPercent}%`;
+        
+        if (progressPercent === 100 && failed === 0) {
+            fill.style.background = 'var(--success)';
+            text.style.color = 'var(--success)';
+            text.textContent = '100% (출시 가능)';
+        } else if (failed > 0) {
+            fill.style.background = 'var(--error)';
+            text.style.color = 'var(--error)';
+        } else {
+            fill.style.background = 'var(--primary-bright)';
+            text.style.color = 'var(--primary-bright)';
+        }
+    }
 }

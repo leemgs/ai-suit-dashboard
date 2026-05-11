@@ -44,6 +44,10 @@
                 <button id="lineage-btn" class="visualize-btn" onclick="window.open('lineage.html', '_blank')" data-i18n="btn_lineage">Lineage</button>
             </div>
             <div class="control-group">
+                <label data-i18n="nav_radar_label">레이더</label>
+                <button id="open-radar-btn" class="visualize-btn" data-i18n="btn_radar">🛰️ 리스크 레이더 (Alpha)</button>
+            </div>
+            <div class="control-group">
                 <label data-i18n="nav_user_tools_label">환경설정</label>
                 <button id="open-search-tools-btn" class="visualize-btn" data-i18n="btn_user_tools">🛠️ 환경설정</button>
             </div>
@@ -480,6 +484,59 @@
 
                     <div class="modal-actions" style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 20px;">
                         <button id="user-tools-close-btn" class="btn-secondary" data-i18n="close">닫기 (Close)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Radar (리스크 레이더) View -->
+            <div id="radar-overlay" class="modal-overlay">
+                <div id="radar-view" class="modal inner-modal radar-modal-content">
+                    <button class="modal-close-top" id="radar-close-btn-top">&times;</button>
+                    <div class="detail-header">
+                        <h2 data-i18n="radar_title">🛰️ AI 리스크 레이더 (AI Risk Radar)</h2>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="radar-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid var(--border);">
+                            <div class="radar-region-select" style="display: flex; align-items: center; gap: 15px;">
+                                <label style="font-weight: 700; color: var(--text-main);" data-i18n="radar_select_region">🌍 타겟 출시 국가 선택:</label>
+                                <select id="radar-country-select" class="btn-secondary" style="padding: 8px 15px; font-size: 0.95rem; min-width: 200px;">
+                                    <option value="ALL">전체 (Global)</option>
+                                    <option value="US" selected>미국 (USA)</option>
+                                    <option value="EU">유럽 연합 (EU)</option>
+                                    <option value="KR">한국 (South Korea)</option>
+                                </select>
+                            </div>
+                            <div class="radar-progress" style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-weight: 700; color: var(--text-dim);" data-i18n="radar_readiness">출시 준비도 (Readiness):</span>
+                                <div class="progress-bar-bg" style="width: 150px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden;">
+                                    <div id="radar-progress-fill" style="width: 0%; height: 100%; background: var(--primary-bright); transition: width 0.3s ease;"></div>
+                                </div>
+                                <span id="radar-progress-text" style="font-weight: 800; color: var(--primary-bright);">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="radar-container">
+                            <!-- Left: Potential Risks -->
+                            <div class="radar-section">
+                                <h3 data-i18n="radar_potential_risks">⚠️ 삼성 AI 제품/서비스별 잠재적 소송 리스크</h3>
+                                <div id="radar-risk-list" class="radar-list">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Checklist -->
+                            <div class="radar-section">
+                                <h3 data-i18n="radar_checklist">✅ 사업부별 사전 체크리스트 & 유의사항</h3>
+                                <div id="radar-checklist-content" class="radar-list">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button id="radar-close-btn" class="btn-secondary" data-i18n="close">닫기 (Close)</button>
                     </div>
                 </div>
             </div>
