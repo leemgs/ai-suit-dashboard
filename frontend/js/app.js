@@ -3320,7 +3320,7 @@ function renderTrendStats(cases) {
         <div class="excel-chart-container" style="position: relative; height: ${chartHeight}px; margin-top: 40px; border-left: 2px solid var(--border); border-bottom: 2px solid var(--border); padding-left: 10px;">
             <div class="axis-label-y" style="left: -80px; font-weight: 900; color: var(--text-muted);">${TRANSLATIONS[lang].axis_y_cases || '소송 건수'}</div>
             <div class="axis-label-x" style="bottom: -50px;">${TRANSLATIONS[lang].axis_x_time || '시기'}</div>
-            <div class="grid-lines-container" style="position: absolute; width: 100%; height: ${barAreaHeight}px; top: 0; left: 0; pointer-events: none;">
+            <div class="grid-lines-container" style="position: absolute; width: 100%; height: ${barAreaHeight}px; bottom: ${paddingBottom}px; left: 0; pointer-events: none;">
                 ${gridLinesHtml}
             </div>
             
