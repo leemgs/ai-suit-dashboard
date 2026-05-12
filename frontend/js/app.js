@@ -3285,12 +3285,20 @@ function renderTrendStats(cases) {
         runningTrend[key] = runningTotal;
     });
 
-    // Optimize Y-axis Max to reduce whitespace
-    const maxVal = chartType === 'stacked' ? runningTotal : Math.max(...Object.values(trend));
+    // Optimize Y-axis Max to ensure clean grid steps and adequate headroom (approx 40% buffer)
+    const rawMax = chartType === 'stacked' ? runningTotal : Math.max(...Object.values(trend));
+    const maxVal = rawMax || 1;
     let yAxisMaxFinal;
-    if (maxVal <= 10) yAxisMaxFinal = Math.ceil(maxVal * 1.1) || 5;
-    else if (maxVal <= 50) yAxisMaxFinal = Math.ceil(maxVal / 5) * 5 + 5;
-    else yAxisMaxFinal = Math.ceil(maxVal / 10) * 10 + 10;
+    
+    // Provide enough headroom so labels above bars aren't clipped
+    const suggestedMax = maxVal * 1.4;
+    
+    if (suggestedMax <= 10) yAxisMaxFinal = 15;
+    else if (suggestedMax <= 25) yAxisMaxFinal = 30;
+    else if (suggestedMax <= 50) yAxisMaxFinal = 60;
+    else if (suggestedMax <= 100) yAxisMaxFinal = 120;
+    else if (suggestedMax <= 200) yAxisMaxFinal = 250;
+    else yAxisMaxFinal = Math.ceil(suggestedMax / 50) * 50;
     
     const chartHeight = isExpanded ? 550 : 260;
     const paddingBottom = isExpanded ? 60 : 45;
@@ -3304,19 +3312,19 @@ function renderTrendStats(cases) {
         const topPos = (i / stepCount) * 100;
         gridLinesHtml += `
             <div style="position: absolute; width: 100%; top: ${topPos}%; border-top: 1px dashed rgba(255,255,255,${i === stepCount ? '0.2' : '0.08'}); z-index: 1;">
-                <span style="position: absolute; left: -40px; top: -8px; font-size: 0.65rem; font-weight: 700; color: var(--text-muted); width: 35px; text-align: right;">${labelVal}</span>
+                <span style="position: absolute; left: -55px; top: 0; transform: translateY(-50%); font-size: ${(isExpanded ? 1.0 : 0.8)}rem; font-weight: 800; color: var(--primary-bright); width: 45px; text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">${labelVal}</span>
             </div>`;
     }
 
     let html = `
-        <div class="excel-chart-container" style="position: relative; height: ${chartHeight}px; margin-top: 40px; border-left: 2px solid var(--border); border-bottom: 2px solid var(--border); padding-left: 5px;">
-            <div class="axis-label-y" style="left: -60px;">${TRANSLATIONS[lang].axis_y_cases || '소송 건수'}</div>
+        <div class="excel-chart-container" style="position: relative; height: ${chartHeight}px; margin-top: 40px; border-left: 2px solid var(--border); border-bottom: 2px solid var(--border); padding-left: 10px;">
+            <div class="axis-label-y" style="left: -80px; font-weight: 900; color: var(--text-muted);">${TRANSLATIONS[lang].axis_y_cases || '소송 건수'}</div>
             <div class="axis-label-x" style="bottom: -50px;">${TRANSLATIONS[lang].axis_x_time || '시기'}</div>
             <div class="grid-lines-container" style="position: absolute; width: 100%; height: ${barAreaHeight}px; top: 0; left: 0; pointer-events: none;">
                 ${gridLinesHtml}
             </div>
             
-            <div class="trend-chart-scroll" id="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: ${(isExpanded ? 12 : 8) * trendZoomLevel}px; height: 100%; overflow-x: auto; position: relative; z-index: 2; padding-bottom: ${paddingBottom}px; scrollbar-width: thin; padding-left: 10px;">
+            <div class="trend-chart-scroll" id="trend-chart-scroll" style="display: flex; align-items: flex-end; gap: ${(isExpanded ? 12 : 8) * trendZoomLevel}px; height: ${chartHeight}px; overflow-x: auto; position: relative; z-index: 2; scrollbar-width: thin; padding-left: 10px; box-sizing: border-box;">
     `;
 
     const PALETTE = [
@@ -3378,7 +3386,7 @@ function renderTrendStats(cases) {
             sortedSubs.forEach(([name, count], sIdx) => {
                 const sHeightPct = (count / displayTotal) * 100;
                 const color = catColorMap[name] || PALETTE[0];
-                barInnerHtml += `<div class="bar-segment" style="height: ${sHeightPct}%; width: 100%; background: ${color}; border-top: 1px solid rgba(255,255,255,0.15); transition: all 0.3s;" title="${name}: ${count}건 (누적)"></div>`;
+                barInnerHtml += `<div class="bar-segment" style="height: ${sHeightPct}%; width: 100%; background: ${color}; border-top: 1px solid rgba(255,255,255,0.15); transition: all 0.3s; box-sizing: border-box;" title="${name}: ${count}건 (누적)"></div>`;
             });
         } else {
             barInnerHtml = `<div class="excel-bar" style="height: 100%; width: 100%; background: linear-gradient(180deg, var(--primary-bright) 0%, var(--primary) 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px 6px 0 0; position: relative; transition: all 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2);"></div>`;
@@ -3390,12 +3398,12 @@ function renderTrendStats(cases) {
         
         html += `
             <div class="excel-bar-item" 
-                 style="flex: 0 0 ${barWidth}px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; position: relative;" 
+                 style="flex: 0 0 ${barWidth}px; display: flex; flex-direction: column; align-items: center; height: ${chartHeight}px; justify-content: flex-end; cursor: pointer; position: relative;" 
                  data-period="${key}" data-ids="${caseIds}" data-count="${displayTotal}"
                  onclick="event.stopPropagation(); handleTrendClick(this)">
                 <div style="width: 100%; height: ${barAreaHeight}px; position: absolute; bottom: ${paddingBottom}px; left: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none;">
-                    <div class="bar-value-label" style="position: absolute; bottom: calc(${heightPct}% + 4px); left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.9 : 0.7) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 800; color: var(--text-main); white-space: nowrap; z-index: 10;">${displayTotal}</div>
-                    <div class="bar-wrapper" style="width: 70%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; pointer-events: auto; border-radius: 6px 6px 0 0; overflow: hidden;">
+                    <div class="bar-value-label" style="position: absolute; bottom: calc(${heightPct}% + 5px); left: 50%; transform: translateX(-50%); font-size: ${(isExpanded ? 0.95 : 0.75) * Math.max(0.7, trendZoomLevel)}rem; font-weight: 900; color: var(--primary-bright); white-space: nowrap; z-index: 10; text-shadow: 0 0 8px rgba(0,0,0,0.4);">${displayTotal}</div>
+                    <div class="bar-wrapper" style="width: 70%; height: ${heightPct}%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; pointer-events: auto; border-radius: 6px 6px 0 0; overflow: hidden; box-sizing: border-box;">
                         ${barInnerHtml}
                     </div>
                 </div>
@@ -3410,7 +3418,11 @@ function renderTrendStats(cases) {
     container.innerHTML = html;
     
     const scrollArea = container.querySelector('#trend-chart-scroll');
-    if (scrollArea) scrollArea.scrollLeft = scrollArea.scrollWidth;
+    if (scrollArea) {
+        requestAnimationFrame(() => {
+            scrollArea.scrollLeft = scrollArea.scrollWidth;
+        });
+    }
 
     if (chartType === 'stacked') {
         const legendContainer = document.getElementById('trend-legend');
