@@ -4489,8 +4489,8 @@ body.theme-professional .formatted-summary strong {
 .formatted-summary-cards {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 10px 0;
+    gap: 40px;
+    padding: 20px 0;
 }
 
 .summary-card {
