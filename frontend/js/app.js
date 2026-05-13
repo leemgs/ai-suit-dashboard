@@ -2556,24 +2556,44 @@ function parseHistoryCards(text) {
 function formatCaseSummary(text) {
     if (!text) return "<p>No detailed summary available.</p>";
 
-    // Split text into sections based on keywords: 원고, 피고, 타임라인, ##내용
-    // This handles cases where sections might be jammed together in the text.
-    const sections = text.split(/(?=원고[:\s(]|피고[:\s(]|타임라인[:\s]|##)/g)
-                         .map(s => s.trim())
-                         .filter(s => s.length > 0);
-
-    let html = '<div class="summary-container-v4">';
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
+    let html = '<div class="summary-container-v5">';
     
-    sections.forEach((section) => {
-        // Clean up leading symbols (*, ##) and extra whitespace
-        let cleanContent = section.replace(/^[\*#\s]+/, '').trim();
+    let currentBoxContent = "";
+
+    lines.forEach((line, index) => {
+        const isNewSection = line.startsWith('*') || line.startsWith('##');
         
-        // Output each section in its own grey rounded card
-        html += `
-            <div class="summary-grey-card">
-                <div class="card-body">${cleanContent}</div>
-            </div>
-        `;
+        if (isNewSection) {
+            // If we have previous content, close that box first
+            if (currentBoxContent) {
+                html += `
+                    <div class="summary-grey-card">
+                        <div class="card-body">${currentBoxContent}</div>
+                    </div>
+                `;
+                currentBoxContent = "";
+            }
+            // Start new content for this section (remove symbols)
+            currentBoxContent = line.replace(/^[\*#\s]+/, '').trim();
+        } else {
+            // Append to current box content as a new paragraph
+            if (currentBoxContent) {
+                currentBoxContent += `<br><br>${line}`;
+            } else {
+                // If no box started yet, start one with this line
+                currentBoxContent = line;
+            }
+        }
+
+        // If it's the last line, close the box
+        if (index === lines.length - 1 && currentBoxContent) {
+            html += `
+                <div class="summary-grey-card">
+                    <div class="card-body">${currentBoxContent}</div>
+                </div>
+            `;
+        }
     });
 
     html += '</div>';
