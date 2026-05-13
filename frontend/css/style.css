@@ -3464,6 +3464,10 @@ main {
 
 .detail-summary-section {
     margin-top: 20px;
+    background-color: #FEF9E7; /* 연한 노랑색 바탕화면 */
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .detail-summary-box {
