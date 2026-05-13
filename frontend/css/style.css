@@ -4657,3 +4657,58 @@ body.theme-professional .box-content {
 body.theme-professional .summary-section-box:hover {
     background: #f8fafc;
 }
+
+/* --- Summary V4: Grey Card System --- */
+.summary-container-v4 {
+    display: flex;
+    flex-direction: column;
+    gap: 40px; /* 각 박스 사이의 간격 (2줄 정도의 공간) */
+    padding: 20px 0;
+}
+
+.summary-grey-card {
+    background: rgba(255, 255, 255, 0.05); /* 다크모드용 회색 배경 */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px; /* 동그란 네모박스 */
+    padding: 25px 30px;
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+body.theme-professional .summary-grey-card {
+    background: #f1f5f9; /* 라이트모드(Professional)용 회색 배경 */
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.summary-grey-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-professional .summary-grey-card:hover {
+    background: #e2e8f0;
+}
+
+.card-body {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: var(--text-main);
+    word-break: keep-all;
+    white-space: pre-wrap; /* 줄바꿈 보존 */
+}
+
+body.theme-professional .card-body {
+    color: #1e293b;
+}
+
+/* 강조 텍스트 스타일 (원고:, 피고:, 타임라인:) */
+.card-body strong, 
+.card-body b {
+    color: var(--primary-bright);
+    font-weight: 800;
+}
+
+body.theme-professional .card-body strong, 
+body.theme-professional .card-body b {
+    color: var(--primary);
+}

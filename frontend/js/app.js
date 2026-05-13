@@ -2556,33 +2556,24 @@ function parseHistoryCards(text) {
 function formatCaseSummary(text) {
     if (!text) return "<p>No detailed summary available.</p>";
 
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
-    let html = '<div class="summary-container-v3">';
+    // Split text into sections based on keywords: 원고, 피고, 타임라인, ##내용
+    // This handles cases where sections might be jammed together in the text.
+    const sections = text.split(/(?=원고[:\s(]|피고[:\s(]|타임라인[:\s]|##)/g)
+                         .map(s => s.trim())
+                         .filter(s => s.length > 0);
+
+    let html = '<div class="summary-container-v4">';
     
-    lines.forEach((line) => {
-        // Check for symbols (* or ##)
-        const isSection = line.startsWith('*') || line.startsWith('##');
+    sections.forEach((section) => {
+        // Clean up leading symbols (*, ##) and extra whitespace
+        let cleanContent = section.replace(/^[\*#\s]+/, '').trim();
         
-        if (isSection) {
-            // Remove the symbols and any leading whitespace
-            let content = line.replace(/^[\*#\s]+/, '').trim();
-            
-            // Output as a rounded box (card) with no icons
-            html += `
-                <div class="summary-section-box">
-                    <div class="box-content">${content}</div>
-                </div>
-            `;
-        } else {
-            // For lines that don't start with symbols, 
-            // we can either add them to the previous box or make a simple box.
-            // Based on the user's request for "each section", let's make them boxes too.
-            html += `
-                <div class="summary-simple-box">
-                    <div class="box-content">${line}</div>
-                </div>
-            `;
-        }
+        // Output each section in its own grey rounded card
+        html += `
+            <div class="summary-grey-card">
+                <div class="card-body">${cleanContent}</div>
+            </div>
+        `;
     });
 
     html += '</div>';
