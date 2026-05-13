@@ -102,4 +102,4 @@ Converts Markdown report content into a Word (`.docx`) file for download.
 *   `/js/*`: JavaScript files
 *   `/assets/*`: Icons and static assets
 *   `/img/*`: SVG maps and demo images
-*   `/doc/*`: Documentation files (including this guide)
+*   `/manual/*`: Documentation files (including this guide)

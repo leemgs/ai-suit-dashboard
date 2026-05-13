@@ -94,11 +94,53 @@
             text-decoration: none;
             color: var(--gray);
             font-weight: 600;
-            transition: color 0.3s;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 0;
         }
 
         .nav-links a:hover {
             color: var(--light);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a.active {
+            color: var(--light);
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .lang-switch {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+            padding: 0.3rem 0.8rem;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin-left: 1rem;
+        }
+
+        .lang-switch:hover {
+            background: var(--primary);
+            border-color: var(--primary);
         }
 
         .btn-github {
@@ -523,18 +565,18 @@
 
     <nav>
         <div class="container nav-content">
-            <a href="#" class="logo">
-                <i class="fas fa-shield-halved"></i> AI Litigation Monitor
+            <a href="index.html" class="logo">
+                <i class="fas fa-shield-halved"></i> AI Litigation Dashboard
             </a>
             <div class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#showcase">Showcase</a>
-                <a href="#architecture">Tech Stack</a>
-                <a href="#start">Start</a>
+                <a href="index.html" class="active">Home</a>
+                <a href="user_guide.html">User Guide</a>
+                <a href="api_guide.html">API Guide</a>
+                <a href="https://github.com/aigovsensing/ai-suit-dashboard" target="_blank">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+                <a href="#" class="lang-switch">EN</a>
             </div>
-            <a href="https://github.com/aigovsensing/ai-suit-dashboard" class="btn-github">
-                <i class="fab fa-github"></i> GitHub
-            </a>
         </div>
     </nav>
 
@@ -726,15 +768,15 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="#" class="footer-logo logo">AI Litigation Monitor</a>
+                    <a href="#" class="footer-logo logo">AI Litigation Dashboard</a>
                     <p class="footer-desc">전 세계 AI 소송의 흐름을 파악하고 대응할 수 있는 혁신적인 분석 대시보드를 제공합니다.</p>
                 </div>
                 <div class="footer-links">
                     <h4>Resources</h4>
                     <ul>
-                        <li><a href="#">Documentation</a></li>
-                        <li><a href="#">API Reference</a></li>
-                        <li><a href="#">User Guide</a></li>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="api_guide.html">API Guide</a></li>
+                        <li><a href="user_guide.html">User Guide</a></li>
                     </ul>
                 </div>
                 <div class="footer-links">

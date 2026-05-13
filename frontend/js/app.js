@@ -142,8 +142,8 @@ const TRANSLATIONS = {
         title_country: "3. 국가별",
         title_decision: "4. 판결 결과별",
         title_target_data: "5. 학습 데이터별",
-        nav_doc_label: "DOC",
-        select_doc: "문서 선택...",
+        nav_doc_label: "MANUAL",
+        select_doc: "매뉴얼 선택...",
         select_dataset: "데이터셋 선택...",
         continental_zoom_label: "대륙별줌인:",
         hide_forever: "다시 보지 않기",
@@ -287,8 +287,8 @@ const TRANSLATIONS = {
         title_country: "3. By Country",
         title_decision: "4. By Decision",
         title_target_data: "5. By Target Data",
-        nav_doc_label: "DOC",
-        select_doc: "Select Doc...",
+        nav_doc_label: "MANUAL",
+        select_doc: "Select Manual...",
         select_dataset: "Select Dataset...",
         continental_zoom_label: "Continental Zoom:",
         hide_forever: "Don't show again",
@@ -691,7 +691,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     }
 
-    const docSelect = document.getElementById('doc-select');
+    const docSelect = document.getElementById('manual-select');
     if (docSelect) {
         docSelect.onchange = (e) => {
             const val = e.target.value;
@@ -1206,7 +1206,7 @@ async function openDocModal(type) {
     if (helpContentPlaceholder) {
         helpContentPlaceholder.innerHTML = '<p><span class="loader"></span> Loading documentation...</p>';
         try {
-            let filePath = type === 'api' ? 'doc/api_guide.md' : 'doc/user_guide.md';
+            let filePath = type === 'api' ? 'manual/api_guide.md' : 'manual/user_guide.md';
             if (lang === 'en') {
                 filePath = filePath.replace('.md', '_en.md');
             }

@@ -39,7 +39,7 @@
 ├── backend/            # FastAPI 라우터 및 비즈니스 로직
 ├── collector/          # 데이터 수집 및 정제 (ELT)
 ├── data/               # 소송 데이터셋 (CSV 형식) 저장소
-├── doc/                # API 가이드 및 사용자 매뉴얼
+├── manual/             # API 가이드 및 사용자 매뉴얼
 ├── frontend/           # 대시보드 UI (JS, React, HTML)
 ├── img/                # 벡터 맵(SVG) 및 데모 이미지
 └── scripts/            # 유틸리티 및 데이터 변환 스크립트
