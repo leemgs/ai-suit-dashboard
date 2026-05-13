@@ -143,6 +143,27 @@
             border-color: var(--primary);
         }
 
+        .demo-link {
+            color: var(--secondary) !important;
+            font-weight: 800 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.3rem 0.8rem;
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .demo-link:hover {
+            background: var(--secondary);
+            color: white !important;
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+            transform: translateY(-1px);
+        }
+
         .btn-github {
             background: var(--glass);
             border: 1px solid var(--glass-border);
@@ -575,6 +596,7 @@
                 <a href="https://github.com/aigovsensing/ai-suit-dashboard" target="_blank">
                     <i class="fab fa-github"></i> GitHub
                 </a>
+                <a href="http://mymate.mooo.com:8007/" target="_blank" class="demo-link">DEMO</a>
                 <a href="#" class="lang-switch">EN</a>
             </div>
         </div>
