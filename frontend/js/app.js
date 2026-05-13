@@ -2552,7 +2552,118 @@ function parseHistoryCards(text) {
     return html;
 }
 
+
+function formatCaseSummary(text) {
+    if (!text) return "<p>No detailed summary available.</p>";
+
+    // Clean up text
+    let lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
+
+    let html = '<div class="formatted-summary">';
+    let inList = false;
+    let inTimeline = false;
+
+    lines.forEach((line, index) => {
+        // Handle 🖼️ (Decorative Icon/Header)
+        if (line.includes('🖼️')) {
+            html += `<div class="summary-hero-icon">🖼️</div>`;
+            return;
+        }
+
+        // Handle Section Headers
+        if (line.startsWith('##내용:') || line.trim() === '타임라인' || line.startsWith('##타임라인')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            if (inTimeline) { html += '</div>'; inTimeline = false; }
+            
+            const isTimeline = line.includes('타임라인');
+            const title = isTimeline ? 'Litigation Timeline (소송 타임라인)' : 'Case Overview (사건 개요)';
+            const icon = isTimeline ? 
+                `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>` :
+                `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`;
+            
+            html += `<h5 class="summary-section-title">${icon} ${title}</h5>`;
+            
+            if (isTimeline) {
+                html += '<div class="summary-timeline">';
+                inTimeline = true;
+            } else {
+                let content = line.replace('##내용:', '').trim();
+                if (content) html += `<p class="summary-paragraph">${content}</p>`;
+            }
+            return;
+        }
+
+        // Handle Status Indicator |
+        if (line.startsWith('|')) {
+            let status = line.replace('|', '').trim();
+            html += `<div class="summary-status-tag"><span class="pulse-dot"></span>${status}</div>`;
+            return;
+        }
+
+        // Handle Timeline Items (e.g., 2020.09: Content)
+        const timelineMatch = line.match(/^(\d{4}\.\d{2}):(.*)/);
+        if (timelineMatch && inTimeline) {
+            const date = timelineMatch[1];
+            const content = timelineMatch[2].trim();
+            html += `
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <span class="timeline-date">${date}</span>
+                        <p class="timeline-text">${content}</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        // Handle Bullet Points *
+        if (line.startsWith('*')) {
+            if (inTimeline) { html += '</div>'; inTimeline = false; }
+            if (!inList) {
+                html += '<ul class="summary-list">';
+                inList = true;
+            }
+            let content = line.replace('*', '').trim();
+            if (content.includes(':')) {
+                let parts = content.split(':');
+                html += `<li class="summary-list-item"><strong>${parts[0].trim()}</strong><span>${parts.slice(1).join(':')}</span></li>`;
+            } else {
+                html += `<li class="summary-list-item">${content}</li>`;
+            }
+            return;
+        }
+
+        // Handle Sub-bullets -
+        if (line.startsWith('-')) {
+            html += `<div class="summary-sub-item"><span class="sub-bullet"></span>${line.replace('-', '').trim()}</div>`;
+            return;
+        }
+
+        // Default Paragraph or Header Info
+        if (line.length > 100) {
+            html += `<p class="summary-paragraph">${line}</p>`;
+        } else if (index < 6 && !inList && !inTimeline) {
+            html += `<div class="summary-info-line">${line}</div>`;
+        } else {
+            // If in timeline but doesn't match date pattern, treat as continuation
+            if (inTimeline) {
+                html += `<div class="timeline-item simple"><div class="timeline-text">${line}</div></div>`;
+            } else {
+                html += `<p class="summary-paragraph">${line}</p>`;
+            }
+        }
+    });
+
+    if (inList) html += '</ul>';
+    if (inTimeline) html += '</div>';
+    html += '</div>';
+
+    return html;
+}
+
 function showStatusCasesModal(statusLabel, statusKey) {
+
     const cases = (currentVisibleCases || []).filter(c => getStatusKey(c.status) === statusKey);
     
     const list = document.getElementById('litigation-list');
@@ -2630,9 +2741,7 @@ function showCaseDetail(c) {
             <h4>Full Case Summary</h4>
             <div class="foldable-content">
                 <div class="summary-text">
-                    <div class="history-summary-box detail-summary-box">
-                        ${c.summary ? `<p>${c.summary}</p>` : "<p>No detailed summary available.</p>"}
-                    </div>
+                    ${formatCaseSummary(c.summary)}
                 </div>
             </div>
         </div>
