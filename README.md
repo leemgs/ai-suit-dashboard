@@ -41,7 +41,7 @@
 ├── data/               # 소송 데이터셋 (CSV 형식) 저장소
 ├── doc/                # API 가이드 및 사용자 매뉴얼
 ├── frontend/           # 대시보드 UI (JS, React, HTML)
-├── image/              # 벡터 맵(SVG) 및 데모 이미지
+├── img/                # 벡터 맵(SVG) 및 데모 이미지
 └── scripts/            # 유틸리티 및 데이터 변환 스크립트
 ```
 
@@ -95,7 +95,7 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8007 --reload
 ## 6. 데모 스크린샷 (Demo Screenshots)
 | 메인 대시보드 및 히트맵 | 소송 관계 리니지 그래프 | 통계 분석 및 AI 보고서 |
 | :---: | :---: | :---: |
-| ![Dashboard](./image/dashboard.png) | ![Lineage](./image/lineage.png) | ![Statistics](./image/api_docs.png) |
+| ![Dashboard](./img/dashboard.png) | ![Lineage](./img/lineage.png) | ![Statistics](./img/api_docs.png) |
 
 ## 7. 데이터 관리 및 유지보수
 ### 7.1 데이터 포맷 (CSV v2.1)

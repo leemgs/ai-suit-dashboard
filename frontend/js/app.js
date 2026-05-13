@@ -975,7 +975,7 @@ function refreshVisualization() {
 
 async function loadWorldMap() {
     try {
-        const response = await fetch('/image/world_map.svg');
+        const response = await fetch('/img/world_map.svg');
         const text = await response.text();
         const parser = new DOMParser();
         const xmlDoc = parser.parseFromString(text, "image/svg+xml");
