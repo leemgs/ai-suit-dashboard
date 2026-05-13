@@ -2556,40 +2556,22 @@ function parseHistoryCards(text) {
 function formatCaseSummary(text) {
     if (!text) return "<p>No detailed summary available.</p>";
 
-    // Clean up text
-    let lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
+    // Pre-process text to ensure keywords are on new lines for better parsing
+    let processedText = text
+        .replace(/(원고:)/g, '\n* $1')
+        .replace(/(피고:)/g, '\n* $1')
+        .replace(/(타임라인)/g, '\n$1\n');
 
-    let html = '<div class="formatted-summary">';
-    let inList = false;
+    let lines = processedText.split('\n').map(l => l.trim()).filter(l => l !== '');
+
+    let html = '<div class="formatted-summary-cards">';
     let inTimeline = false;
+    let inList = false;
 
     lines.forEach((line, index) => {
-        // Handle 🖼️ (Decorative Icon/Header)
+        // Handle 🖼️
         if (line.includes('🖼️')) {
             html += `<div class="summary-hero-icon">🖼️</div>`;
-            return;
-        }
-
-        // Handle Section Headers
-        if (line.startsWith('##내용:') || line.trim() === '타임라인' || line.startsWith('##타임라인')) {
-            if (inList) { html += '</ul>'; inList = false; }
-            if (inTimeline) { html += '</div>'; inTimeline = false; }
-            
-            const isTimeline = line.includes('타임라인');
-            const title = isTimeline ? 'Litigation Timeline (소송 타임라인)' : 'Case Overview (사건 개요)';
-            const icon = isTimeline ? 
-                `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>` :
-                `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`;
-            
-            html += `<h5 class="summary-section-title">${icon} ${title}</h5>`;
-            
-            if (isTimeline) {
-                html += '<div class="summary-timeline">';
-                inTimeline = true;
-            } else {
-                let content = line.replace('##내용:', '').trim();
-                if (content) html += `<p class="summary-paragraph">${content}</p>`;
-            }
             return;
         }
 
@@ -2600,7 +2582,34 @@ function formatCaseSummary(text) {
             return;
         }
 
-        // Handle Timeline Items (e.g., 2020.09: Content)
+        // Handle Section Headers (Overview / Timeline)
+        if (line.startsWith('##내용:') || line.trim() === '타임라인' || line.startsWith('##타임라인')) {
+            if (inList) { inList = false; }
+            if (inTimeline) { html += '</div></div>'; inTimeline = false; }
+            
+            const isTimeline = line.includes('타임라인');
+            const title = isTimeline ? 'Litigation Timeline' : 'Case Overview';
+            const icon = isTimeline ? 
+                `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>` :
+                `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`;
+            
+            if (isTimeline) {
+                html += `<div class="summary-card timeline-card">
+                            <h5 class="card-label">${icon} ${title}</h5>
+                            <div class="summary-timeline">`;
+                inTimeline = true;
+            } else {
+                let content = line.replace('##내용:', '').trim();
+                html += `<div class="summary-card overview-card">
+                            <h5 class="card-label">${icon} ${title}</h5>
+                            <p class="card-text">${content}</p>`;
+                if (!content) { /* expect next lines to fill this card */ }
+                else { html += '</div>'; }
+            }
+            return;
+        }
+
+        // Handle Timeline Items
         const timelineMatch = line.match(/^(\d{4}\.\d{2}):(.*)/);
         if (timelineMatch && inTimeline) {
             const date = timelineMatch[1];
@@ -2617,46 +2626,55 @@ function formatCaseSummary(text) {
             return;
         }
 
-        // Handle Bullet Points *
+        // Handle Bullet Points (Plaintiff / Defendant / etc.)
         if (line.startsWith('*')) {
-            if (inTimeline) { html += '</div>'; inTimeline = false; }
-            if (!inList) {
-                html += '<ul class="summary-list">';
-                inList = true;
-            }
+            if (inTimeline) { html += '</div></div>'; inTimeline = false; }
             let content = line.replace('*', '').trim();
+            
             if (content.includes(':')) {
                 let parts = content.split(':');
-                html += `<li class="summary-list-item"><strong>${parts[0].trim()}</strong><span>${parts.slice(1).join(':')}</span></li>`;
+                const label = parts[0].trim();
+                const text = parts.slice(1).join(':').trim();
+                const icon = label.includes('원고') ? '⚖️' : (label.includes('피고') ? '🛡️' : '📝');
+                
+                html += `
+                    <div class="summary-card info-card">
+                        <h5 class="card-label"><span>${icon}</span> ${label}</h5>
+                        <p class="card-text">${text}</p>
+                    </div>
+                `;
             } else {
-                html += `<li class="summary-list-item">${content}</li>`;
+                html += `
+                    <div class="summary-card info-card">
+                        <p class="card-text">${content}</p>
+                    </div>
+                `;
             }
             return;
         }
 
-        // Handle Sub-bullets -
+        // Handle Sub-bullets
         if (line.startsWith('-')) {
-            html += `<div class="summary-sub-item"><span class="sub-bullet"></span>${line.replace('-', '').trim()}</div>`;
+            html += `<div class="card-sub-text"><span class="sub-dot"></span>${line.replace('-', '').trim()}</div>`;
             return;
         }
 
-        // Default Paragraph or Header Info
-        if (line.length > 100) {
-            html += `<p class="summary-paragraph">${line}</p>`;
-        } else if (index < 6 && !inList && !inTimeline) {
-            html += `<div class="summary-info-line">${line}</div>`;
-        } else {
-            // If in timeline but doesn't match date pattern, treat as continuation
+        // Default: Add to current card or create simple card
+        if (line.length > 5) {
             if (inTimeline) {
                 html += `<div class="timeline-item simple"><div class="timeline-text">${line}</div></div>`;
             } else {
-                html += `<p class="summary-paragraph">${line}</p>`;
+                // If the previous element was a card that wasn't closed, append to it
+                if (html.endsWith('</div>') === false && html.includes('summary-card')) {
+                    html += `<p class="card-text continuation">${line}</p></div>`;
+                } else {
+                    html += `<div class="summary-card simple-card"><p class="card-text">${line}</p></div>`;
+                }
             }
         }
     });
 
-    if (inList) html += '</ul>';
-    if (inTimeline) html += '</div>';
+    if (inTimeline) html += '</div></div>';
     html += '</div>';
 
     return html;

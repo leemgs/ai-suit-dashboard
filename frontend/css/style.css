@@ -4484,3 +4484,122 @@ body.theme-professional .formatted-summary strong {
     border-radius: 2px;
     font-weight: bold;
 }
+
+/* --- Card-Based Summary Styles (V2) --- */
+.formatted-summary-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 10px 0;
+}
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+body.theme-professional .summary-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+body.theme-professional .summary-card:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+}
+
+.card-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--primary-bright);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-bright);
+}
+
+body.theme-professional .card-label {
+    color: var(--primary);
+}
+
+.card-label span {
+    font-size: 1.3rem;
+}
+
+.card-label svg {
+    color: var(--primary);
+}
+
+.card-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-main);
+    margin: 0;
+}
+
+body.theme-professional .card-text {
+    color: #334155;
+}
+
+.card-sub-text {
+    margin-top: 12px;
+    padding-left: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.95rem;
+    color: var(--text-dim);
+}
+
+.sub-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--primary);
+    border-radius: 50%;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
+/* Specific Card Variants */
+.overview-card {
+    border-left: 4px solid var(--primary);
+}
+
+.timeline-card {
+    border-left: 4px solid var(--accent);
+}
+
+.timeline-card .summary-timeline {
+    padding-left: 10px;
+    margin-top: 10px;
+}
+
+.info-card {
+    border-top: 3px solid rgba(255, 255, 255, 0.05);
+}
+
+body.theme-professional .info-card {
+    border-top-color: rgba(0,0,0,0.02);
+}
+
+/* Fix for jammed text continuation */
+.card-text.continuation {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+}
+
