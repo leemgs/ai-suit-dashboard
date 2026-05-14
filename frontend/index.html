@@ -587,11 +587,23 @@
     <div id="case-list-modal" class="modal-overlay">
         <div class="modal inner-modal case-list-modal-content">
             <button class="modal-close-top" onclick="document.getElementById('case-list-modal').style.display='none'">&times;</button>
-            <div class="detail-header">
+            <div class="detail-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 id="modal-list-title">Filtered Case List</h2>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <label style="font-size: 0.8rem; color: var(--text-dim);" data-i18n="page_size_label">Page Size:</label>
+                    <select id="case-list-page-size" class="btn-secondary" style="padding: 5px 10px; height: auto;">
+                        <option value="15">15</option>
+                        <option value="30">30</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
             </div>
             <div id="modal-list-content" class="modal-list-container">
                 <!-- List of cases will be injected here -->
+            </div>
+            <div id="case-list-pagination" class="pagination-container" style="margin-top: 20px; display: flex; justify-content: center; gap: 10px; padding-bottom: 20px;">
+                <!-- Pagination buttons injected here -->
             </div>
             <div class="modal-actions">
                 <button class="btn-secondary" onclick="document.getElementById('case-list-modal').style.display='none'">Close</button>

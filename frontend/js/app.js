@@ -381,18 +381,18 @@ const CATEGORY_ICONS = {
         "기타": "🏢"
     },
     country: {
-        "미국": "🇺🇸", "US": "🇺🇸", "United States": "🇺🇸",
-        "독일": "🇩🇪", "Germany": "🇩🇪",
-        "캐나다": "🇨🇦", "Canada": "🇨🇦",
-        "한국": "🇰🇷", "Korea": "🇰🇷", "South Korea": "🇰🇷",
-        "영국": "🇬🇧", "UK": "🇬🇧", "United Kingdom": "🇬🇧",
-        "인도": "🇮🇳", "India": "🇮🇳",
-        "일본": "🇯🇵", "Japan": "🇯🇵",
-        "이탈리아": "🇮🇹", "Italy": "🇮🇹",
-        "프랑스": "🇫🇷", "France": "🇫🇷",
-        "브라질": "🇧🇷", "Brazil": "🇧🇷",
-        "헝가리": "🇭🇺", "Hungary": "🇭🇺",
-        "덴마크": "🇩🇰", "Denmark": "🇩🇰"
+        "미국": "<img src='https://flagcdn.com/w20/us.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='US'>", "US": "<img src='https://flagcdn.com/w20/us.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='US'>", "United States": "<img src='https://flagcdn.com/w20/us.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='US'>",
+        "독일": "<img src='https://flagcdn.com/w20/de.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Germany'>", "Germany": "<img src='https://flagcdn.com/w20/de.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Germany'>",
+        "캐나다": "<img src='https://flagcdn.com/w20/ca.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Canada'>", "Canada": "<img src='https://flagcdn.com/w20/ca.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Canada'>",
+        "한국": "<img src='https://flagcdn.com/w20/kr.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Korea'>", "Korea": "<img src='https://flagcdn.com/w20/kr.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Korea'>", "South Korea": "<img src='https://flagcdn.com/w20/kr.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Korea'>",
+        "영국": "<img src='https://flagcdn.com/w20/gb.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='UK'>", "UK": "<img src='https://flagcdn.com/w20/gb.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='UK'>", "United Kingdom": "<img src='https://flagcdn.com/w20/gb.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='UK'>",
+        "인도": "<img src='https://flagcdn.com/w20/in.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='India'>", "India": "<img src='https://flagcdn.com/w20/in.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='India'>",
+        "일본": "<img src='https://flagcdn.com/w20/jp.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Japan'>", "Japan": "<img src='https://flagcdn.com/w20/jp.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Japan'>",
+        "이탈리아": "<img src='https://flagcdn.com/w20/it.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Italy'>", "Italy": "<img src='https://flagcdn.com/w20/it.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Italy'>",
+        "프랑스": "<img src='https://flagcdn.com/w20/fr.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='France'>", "France": "<img src='https://flagcdn.com/w20/fr.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='France'>",
+        "브라질": "<img src='https://flagcdn.com/w20/br.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Brazil'>", "Brazil": "<img src='https://flagcdn.com/w20/br.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Brazil'>",
+        "헝가리": "<img src='https://flagcdn.com/w20/hu.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Hungary'>", "Hungary": "<img src='https://flagcdn.com/w20/hu.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Hungary'>",
+        "덴마크": "<img src='https://flagcdn.com/w20/dk.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Denmark'>", "Denmark": "<img src='https://flagcdn.com/w20/dk.png' width='16' style='vertical-align: middle; border-radius: 2px;' alt='Denmark'>"
     },
     decision: {
         "소 제기됨": "📁",
@@ -1515,35 +1515,7 @@ function showCategoryCases(type, itemName) {
         return;
     }
 
-    // Display in Modal instead of Sidebar
-    const modal = document.getElementById('case-list-modal');
-    const title = document.getElementById('modal-list-title');
-    const content = document.getElementById('modal-list-content');
-
-    if (modal && title && content) {
-        title.textContent = `${itemName} (${filtered.length}건)`;
-        content.innerHTML = '';
-        
-        filtered.forEach(c => {
-            const item = document.createElement('div');
-            item.className = 'modal-case-item';
-            item.innerHTML = `
-                <h4>${c.case_name || 'Untitled Case'}</h4>
-                <div class="modal-case-meta">
-                    <span>📅 ${c.file_date || 'Unknown'}</span>
-                    <span>📍 ${c.court || 'Unknown'}</span>
-                    <span>⚖️ ${c.status || 'Unknown'}</span>
-                </div>
-            `;
-            item.onclick = () => {
-                modal.style.display = 'none'; // Close list
-                showCaseDetail(c); // Show detail modal
-            };
-            content.appendChild(item);
-        });
-        
-        modal.style.display = 'flex';
-    }
+    showCasesPopup(itemName, filtered);
 }
 
 function updateToggleBtnText() {
@@ -2561,6 +2533,10 @@ function formatCaseSummary(text) {
     
     let currentBoxContent = "";
 
+    const formatLine = (line) => {
+        return line.replace(/^([^:]+:)/, '<strong style="color: black;">$1</strong>');
+    };
+
     lines.forEach((line, index) => {
         const isNewSection = line.startsWith('*') || line.startsWith('##');
         
@@ -2575,14 +2551,15 @@ function formatCaseSummary(text) {
                 currentBoxContent = "";
             }
             // Start new content for this section (remove symbols)
-            currentBoxContent = line.replace(/^[\*#\s]+/, '').trim();
+            let cleanedLine = line.replace(/^[\*#\s]+/, '').trim();
+            currentBoxContent = formatLine(cleanedLine);
         } else {
-            // Append to current box content as a new paragraph
+            // Append to current box content as a new paragraph without extra spacing
             if (currentBoxContent) {
-                currentBoxContent += `<br><br>${line}`;
+                currentBoxContent += `<br>${formatLine(line)}`;
             } else {
                 // If no box started yet, start one with this line
-                currentBoxContent = line;
+                currentBoxContent = formatLine(line);
             }
         }
 
@@ -3543,30 +3520,94 @@ function showTrendCasesPopup(period, ids, count) {
 }
 
 
-function showCasesPopup(titleText, filteredCases) {
+let modalListCurrentPage = 1;
+let modalListFilteredCases = [];
+let modalListTitle = "";
+
+function renderModalList() {
     const modal = document.getElementById('case-list-modal');
     const title = document.getElementById('modal-list-title');
     const content = document.getElementById('modal-list-content');
-    if (modal && title && content) {
-        title.textContent = titleText;
-        content.innerHTML = '';
-        if (filteredCases.length === 0) {
-            content.innerHTML = '<p style="padding: 20px; color: var(--text-muted);">해당 조건의 소송 데이터가 없습니다.</p>';
-        } else {
-            filteredCases.forEach(c => {
-                const item = document.createElement('div');
-                item.className = 'modal-case-item';
-                item.innerHTML = '<h4>' + (c.case_name || 'Untitled Case') + '</h4><div class="modal-case-meta"><span>📅 ' + (c.file_date || 'Unknown') + '</span><span>📍 ' + (c.country || 'Unknown') + '</span><span class="badge ' + getStatusKey(c.status) + '">' + (c.status || 'Unknown') + '</span></div>';
-                item.onclick = () => {
-                    if (typeof closeAllModals === 'function') closeAllModals();
-                    else modal.style.display = 'none';
-                    showCaseDetail(c);
+    const paginationContainer = document.getElementById('case-list-pagination');
+    const pageSizeSelect = document.getElementById('case-list-page-size');
+    
+    if (!modal || !title || !content) return;
+
+    const itemsPerPage = pageSizeSelect ? parseInt(pageSizeSelect.value) : 15;
+    const totalItems = modalListFilteredCases.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+
+    if (modalListCurrentPage > totalPages) modalListCurrentPage = totalPages;
+
+    title.textContent = `${modalListTitle} (${totalItems}건)`;
+    content.innerHTML = '';
+
+    if (totalItems === 0) {
+        content.innerHTML = '<p style="padding: 20px; color: var(--text-muted);">해당 조건의 소송 데이터가 없습니다.</p>';
+        if (paginationContainer) paginationContainer.innerHTML = '';
+    } else {
+        const startIdx = (modalListCurrentPage - 1) * itemsPerPage;
+        const endIdx = startIdx + itemsPerPage;
+        const currentItems = modalListFilteredCases.slice(startIdx, endIdx);
+
+        currentItems.forEach(c => {
+            const item = document.createElement('div');
+            item.className = 'modal-case-item';
+            item.innerHTML = '<h4>' + (c.case_name || 'Untitled Case') + '</h4><div class="modal-case-meta"><span>📅 ' + (c.file_date || 'Unknown') + '</span><span>📍 ' + (c.country || c.court || 'Unknown') + '</span><span class="badge ' + getStatusKey(c.status) + '">' + (c.status || 'Unknown') + '</span></div>';
+            item.onclick = () => {
+                if (typeof closeAllModals === 'function') closeAllModals();
+                else modal.style.display = 'none';
+                showCaseDetail(c);
+            };
+            content.appendChild(item);
+        });
+
+        if (paginationContainer) {
+            paginationContainer.innerHTML = '';
+            if (totalPages > 1) {
+                const createBtn = (text, targetPage, isActive = false) => {
+                    const btn = document.createElement('button');
+                    btn.textContent = text;
+                    btn.className = `pagination-btn ${isActive ? 'active' : ''}`;
+                    btn.onclick = () => {
+                        modalListCurrentPage = targetPage;
+                        renderModalList();
+                    };
+                    return btn;
                 };
-                content.appendChild(item);
-            });
+
+                if (modalListCurrentPage > 1) paginationContainer.appendChild(createBtn('←', modalListCurrentPage - 1));
+                
+                let startPage = Math.max(1, modalListCurrentPage - 2);
+                let endPage = Math.min(totalPages, startPage + 4);
+                if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationContainer.appendChild(createBtn(i, i, i === modalListCurrentPage));
+                }
+
+                if (modalListCurrentPage < totalPages) paginationContainer.appendChild(createBtn('→', modalListCurrentPage + 1));
+            }
         }
-        modal.style.display = 'flex';
     }
+    modal.style.display = 'flex';
+}
+
+function showCasesPopup(titleText, filteredCases) {
+    modalListTitle = titleText.replace(/\s*\(\d+건\)$/, '');
+    modalListFilteredCases = filteredCases;
+    modalListCurrentPage = 1;
+    
+    const pageSizeSelect = document.getElementById('case-list-page-size');
+    if (pageSizeSelect && !pageSizeSelect.hasAttribute('data-bound')) {
+        pageSizeSelect.setAttribute('data-bound', 'true');
+        pageSizeSelect.addEventListener('change', () => {
+            modalListCurrentPage = 1;
+            renderModalList();
+        });
+    }
+
+    renderModalList();
 }
 function renderUserToolsResults(cases, title) {
     const resultsArea = document.getElementById('user-tools-results-area');

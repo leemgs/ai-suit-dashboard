@@ -4733,9 +4733,17 @@ body.theme-professional .card-body b {
     border: none;
 }
 
+.summary-grey-card:hover {
+    background: #d4d4d4; /* 좀 더 밝은 회색 */
+}
+
 body.theme-professional .summary-grey-card {
     background: #cfcfcf;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+body.theme-professional .summary-grey-card:hover {
+    background: #e0e0e0;
 }
 
 .card-body {
