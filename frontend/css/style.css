@@ -169,6 +169,7 @@ body.theme-pet {
     --text-dim: #40482d;
     --text-muted: #4e512d;
     --border: rgba(64, 72, 45, 0.15);
+    --border-bright: rgba(64, 72, 45, 0.35);
     --map-base: #c2c3c5;
     --map-stroke: #ffffff;
     --map-hover: #3b82f6;
@@ -190,6 +191,7 @@ body.theme-illustration {
     --text-dim: #6e8654;
     --text-muted: #5a544a;
     --border: rgba(48, 41, 32, 0.15);
+    --border-bright: rgba(48, 41, 32, 0.35);
     --map-base: #c5b9a8;
     --map-stroke: #ffffff;
     --map-hover: #6e8654;
@@ -211,6 +213,7 @@ body.theme-fashion {
     --text-dim: #916a51;
     --text-muted: #635e58;
     --border: rgba(145, 106, 81, 0.15);
+    --border-bright: rgba(145, 106, 81, 0.35);
     --map-base: #aaa49b;
     --map-stroke: #ffffff;
     --map-hover: #916a51;
@@ -232,6 +235,7 @@ body.theme-ux {
     --text-dim: #3a4b4f;
     --text-muted: #1e2a2d;
     --border: rgba(30, 42, 45, 0.15);
+    --border-bright: rgba(30, 42, 45, 0.35);
     --map-base: #1e2a2d;
     --map-stroke: #ffffff;
     --map-hover: #ef4444;
@@ -253,6 +257,7 @@ body.theme-model {
     --text-dim: #d1d5db;
     --text-muted: #9ca3af;
     --border: rgba(255, 255, 255, 0.15);
+    --border-bright: rgba(255, 255, 255, 0.35);
     --map-base: #1f2937;
     --map-stroke: #374151;
     --map-hover: #ffffff;
