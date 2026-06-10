@@ -459,4 +459,4 @@ def read_lineage():
     return FileResponse("frontend/lineage.html")
 
 # Fallback for any other static files in frontend root
-app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
+app.mount("/timeline", StaticFiles(directory="timeline"), name="timeline")

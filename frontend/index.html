@@ -88,6 +88,15 @@
     </header>
 
     <main>
+    <!-- Timeline Section -->
+    <div id="timeline-section" style="margin: 20px;">
+        <label for="timeline-select" style="font-weight: bold; margin-right: 8px;">타임라인</label>
+        <select id="timeline-select">
+            <option value="timeline-aisuit.html" selected>AI소송</option>
+            <option value="timeline-reulation.html">AI규제</option>
+        </select>
+    </div>
+    <div id="timeline-content" style="margin: 20px;"></div>
         <aside class="sidebar">
             <header class="sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 id="list-title" data-i18n="case_details_title">Case Details</h2>
@@ -730,3 +739,30 @@
     <script src="js/app.js?v=1777540128"></script>
 </body>
 </html>
+<script>
+    // Load default timeline on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const select = document.getElementById('timeline-select');
+        const loadTimeline = function() {
+            const file = select.value;
+            fetch(`/timeline/${file}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load timeline');
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('timeline-content').innerHTML = html;
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('timeline-content').innerHTML = '<p>Unable to load timeline.</p>';
+                });
+        };
+        select.addEventListener('change', loadTimeline);
+        // Initial load
+        loadTimeline();
+    });
+</script>
+</body>
