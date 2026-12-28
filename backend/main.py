@@ -15,7 +15,7 @@ from io import BytesIO
 from fastapi.responses import StreamingResponse
 import json
 import datetime
-import subprocess
+from backend.version import read_version
 
 # 로깅 설정: 시간 정보를 포함하도록 포맷 지정
 LOG_FORMAT = '%(asctime)s %(levelname)s: %(message)s'
@@ -115,49 +115,7 @@ def get_version():
     """
     Returns the current application version based on git tags and commit hash.
     """
-    try:
-        import shutil
-        if not shutil.which('git'):
-            return {"version": "git-not-found", "commit": "unknown"}
-
-        # Avoid 'dubious ownership' error in Docker
-        subprocess.run(["git", "config", "--global", "--add", "safe.directory", "/app"], check=False)
-        
-        # Get the latest tag
-        try:
-            version = subprocess.check_output(["git", "tag", "--sort=-v:refname"], 
-                                             stderr=subprocess.STDOUT, 
-                                             cwd="/app").decode("utf-8").split('\n')[0].strip()
-            if not version:
-                 version = subprocess.check_output(["git", "describe", "--tags", "--always"], 
-                                                  stderr=subprocess.STDOUT, 
-                                                  cwd="/app").decode("utf-8").strip()
-        except:
-            version = subprocess.check_output(["git", "describe", "--tags", "--always"], 
-                                              stderr=subprocess.STDOUT, 
-                                              cwd="/app").decode("utf-8").strip()
-            
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], 
-                                         stderr=subprocess.STDOUT, 
-                                         cwd="/app").decode("utf-8").strip()
-        
-        # Get commit date in "May 3 19:14:33 2026" format
-        try:
-            # Use LC_ALL=C to ensure English month names
-            env = os.environ.copy()
-            env["LC_ALL"] = "C"
-            date = subprocess.check_output(["git", "show", "-s", "--format=%cd", "--date=format:%b %-d %H:%M:%S %Y", "HEAD"], 
-                                          stderr=subprocess.STDOUT, 
-                                          cwd="/app",
-                                          env=env).decode("utf-8").strip()
-        except:
-            date = "unknown-date"
-            
-        return {"version": version, "commit": commit, "date": date}
-    except Exception as e:
-        logger.error(f"Error getting git version: {str(e)}")
-        # Return error info in version field to help debugging
-        return {"version": f"error: {str(e)[:50]}", "commit": "unknown", "date": "unknown"}
+    return read_version(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 @app.get("/api/db-cases")
 def get_db_cases():

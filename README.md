@@ -42,7 +42,8 @@
 ai-suit-dashboard/
 ├── backend/
 │   ├── main.py         # FastAPI 앱 (API + 정적 프론트엔드 서빙)
-│   └── paths.py        # data/ CSV 파일 이름 검증
+│   ├── paths.py        # data/ CSV 파일 이름 검증
+│   └── version.py      # 현재 체크아웃 Git 버전 정보
 ├── collector/          # CourtListener(API v3) 조회·정제, CSV 빌드, MariaDB 저장
 ├── data/               # 소송 데이터셋 (aisuit_YYYYMMDD[_HHMM].csv)
 ├── database/, docker/database/   # MariaDB 초기화 스키마 (schema.sql)
@@ -65,7 +66,7 @@ ai-suit-dashboard/
 | GET | `/api/statistics?file_name=<csv>` | 청구 내용·피고·국가·진행현황·대상 데이터별 Top 15 집계 |
 | POST | `/api/report/generate` | `{type, month(YYYY-MM), file_name}`로 Gemini 월간 보고서 생성 (`type`: `filing_date` 또는 Last Update 기준) |
 | POST | `/api/report/download` | `{content, title}` Markdown 보고서를 DOCX로 변환 |
-| GET | `/api/version` | Git 태그·커밋·커밋 날짜 (컨테이너의 `/app` 저장소 기준) |
+| GET | `/api/version` | 현재 체크아웃 HEAD의 Git 태그/설명·커밋·커밋 날짜 (로컬 및 컨테이너 지원, 전역 Git 설정 변경 없음) |
 | GET | `/api/db-cases` | MariaDB `lawsuits` 테이블 조회 |
 | GET | `/`, `/lineage.html` | 대시보드, 리니지 그래프 페이지 |
 
