@@ -76,7 +76,9 @@ if __name__ == "__main__":
     # api_data = build_from_api()
     # print(f"API Data: {len(api_data)} cases")
     
-    csv_path = "data/aisuit_20260313.csv"
-    if os.path.exists(csv_path):
+    # Use the latest dataset in data/ (data/aisuit_20260313.csv is not in this repo)
+    csv_files = sorted(f for f in os.listdir("data") if f.endswith(".csv")) if os.path.isdir("data") else []
+    if csv_files:
+        csv_path = os.path.join("data", csv_files[-1])
         csv_data = build_from_csv(csv_path)
-        print(f"CSV Data: {len(csv_data)} cases")
+        print(f"CSV Data ({csv_path}): {len(csv_data)} cases")

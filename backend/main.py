@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from typing import Optional, List
 from collector.builder import build_from_api, build_from_csv
+from backend.paths import resolve_data_file
 import google.generativeai as genai
 from docx import Document
 from io import BytesIO
@@ -92,8 +93,8 @@ def get_cases(file_name: Optional[str] = Query(None, description="Name of the CS
     2. Otherwise, fetch live data from CourtListener API.
     """
     if file_name:
-        csv_path = os.path.join(get_data_dir(), file_name)
-        if os.path.exists(csv_path):
+        csv_path = resolve_data_file(get_data_dir(), file_name)
+        if csv_path and os.path.exists(csv_path):
             try:
                 data = build_from_csv(csv_path)
                 return {"source": "csv", "file": file_name, "count": len(data), "data": data}
@@ -187,8 +188,8 @@ def get_statistics(file_name: Optional[str] = Query(None)):
     Returns aggregated statistics for the dashboard.
     """
     if file_name:
-        csv_path = os.path.join(get_data_dir(), file_name)
-        if os.path.exists(csv_path):
+        csv_path = resolve_data_file(get_data_dir(), file_name)
+        if csv_path and os.path.exists(csv_path):
             # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
             df = pd.read_csv(csv_path, skiprows=2).fillna("")
             # Robust filtering: Ensure only rows with a valid case title are kept
@@ -298,8 +299,8 @@ async def generate_report(request: dict):
         raise HTTPException(status_code=500, detail="Gemini API Key not configured")
 
     if file_name:
-        csv_path = os.path.join(get_data_dir(), file_name)
-        if os.path.exists(csv_path):
+        csv_path = resolve_data_file(get_data_dir(), file_name)
+        if csv_path and os.path.exists(csv_path):
             # Skip first 2 lines based on format: 1. Title, 2. Extraction Date
             df = pd.read_csv(csv_path, skiprows=2).fillna("")
             # Filter empty rows
