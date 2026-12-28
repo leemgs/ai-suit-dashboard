@@ -31,23 +31,52 @@
 
 ## 3. 기술 스택 및 구조 (Tech Stack & Structure)
 ### 3.1 기술 스택
-- **Backend**: FastAPI (Python 3.10+), Uvicorn
-- **Database**: MariaDB 10.6 (or SQLite fallback)
+- **Backend**: FastAPI, Uvicorn, pandas (Docker 이미지는 `python:3.10`)
+- **Database**: MariaDB 10.6 (선택: `/api/db-cases` 전용, 기본 데이터 소스는 `data/` CSV)
 - **Frontend**: Vanilla JS, React 18 (Lineage UI), Cytoscape.js, CSS3 (Glassmorphism)
-- **AI**: Google Gemini Pro API (Report Generation)
+- **AI**: Google Gemini API (`google-generativeai`, 모델 `gemini-flash-latest`) 월간 보고서 생성, `python-docx`로 DOCX 내보내기
 - **Containerization**: Docker, Docker-compose
 
 ### 3.2 프로젝트 구조
-```bash
-/work/github-aigovsensing/ai-suit-dashboard/
-├── backend/            # FastAPI 라우터 및 비즈니스 로직
-├── collector/          # 데이터 수집 및 정제 (ELT)
-├── data/               # 소송 데이터셋 (CSV 형식) 저장소
-├── manual/             # API 가이드 및 사용자 매뉴얼
-├── frontend/           # 대시보드 UI (JS, React, HTML)
+```text
+ai-suit-dashboard/
+├── backend/
+│   ├── main.py         # FastAPI 앱 (API + 정적 프론트엔드 서빙)
+│   └── paths.py        # data/ CSV 파일 이름 검증
+├── collector/          # CourtListener(API v3) 조회·정제, CSV 빌드, MariaDB 저장
+├── data/               # 소송 데이터셋 (aisuit_YYYYMMDD[_HHMM].csv)
+├── database/, docker/database/   # MariaDB 초기화 스키마 (schema.sql)
+├── docker/docker-compose.yml     # mariadb:10.6 + python:3.10 백엔드
+├── frontend/           # index.html, lineage.html, js/app.js, css/, manual/
+├── manual/             # API 가이드 및 사용자 매뉴얼 (KO/EN, Markdown)
+├── docs/               # 매뉴얼 HTML 버전 및 이미지
+├── timeline/           # AI 소송·규제 타임라인 HTML (/timeline 경로로 서빙)
 ├── img/                # 벡터 맵(SVG) 및 데모 이미지
-└── scripts/            # 유틸리티 및 데이터 변환 스크립트
+├── scripts/csv_converter.py      # 이전 CSV 포맷 → 현재 헤더 포맷 변환
+├── scratch/            # 메모리 추정 등 실험용 스크립트
+└── tests/              # 단위 테스트
 ```
+
+### 3.3 API 엔드포인트 (`backend/main.py`)
+| Method | Path | 설명 |
+|---|---|---|
+| GET | `/api/files` | `data/` 안의 CSV 목록 (이름 내림차순) |
+| GET | `/api/cases?file_name=<csv>` | 지정한 CSV의 사건 목록. `file_name`이 없으면 CourtListener API 실시간 조회 |
+| GET | `/api/statistics?file_name=<csv>` | 청구 내용·피고·국가·진행현황·대상 데이터별 Top 15 집계 |
+| POST | `/api/report/generate` | `{type, month(YYYY-MM), file_name}`로 Gemini 월간 보고서 생성 (`type`: `filing_date` 또는 Last Update 기준) |
+| POST | `/api/report/download` | `{content, title}` Markdown 보고서를 DOCX로 변환 |
+| GET | `/api/version` | Git 태그·커밋·커밋 날짜 (컨테이너의 `/app` 저장소 기준) |
+| GET | `/api/db-cases` | MariaDB `lawsuits` 테이블 조회 |
+| GET | `/`, `/lineage.html` | 대시보드, 리니지 그래프 페이지 |
+
+`file_name`은 `data/` 바로 아래의 `.csv` 파일 이름만 허용됩니다. 정적 파일은 `/css`, `/js`, `/assets`, `/img`, `/timeline` 경로로 제공됩니다. 자세한 내용은 `manual/api_guide.md`를 참고하세요.
+
+### 3.4 설정
+| 환경 변수 | 설명 |
+|---|---|
+| `GEMINI_API_KEY` | Gemini 보고서 생성용 API 키. 없으면 `/api/report/generate`가 500 오류를 반환 |
+
+MariaDB 접속 정보(호스트 `mariadb`, DB `ai_lawsuits`)는 `backend/main.py`, `collector/storage.py`에 고정되어 있어 `/api/db-cases`와 `collector/main.py`는 Docker Compose 네트워크 안에서 동작합니다.
 
 ## 4. 시작하기 (Getting Started)
 ### 4.1 Docker를 사용한 실행 (권장)
@@ -85,8 +114,23 @@ sudo mv ~/bin/docker-compose /usr/local/bin/docker-compose
 # 1. 패키지 설치
 pip install -r requirements.txt
 
-# 2. 서버 실행
+# 2. 서버 실행 (저장소 루트에서: frontend/, img/ 상대 경로 사용)
 uvicorn backend.main:app --host 0.0.0.0 --port 8007 --reload
+```
+
+### 4.3 데이터 수집기 / 변환 스크립트
+```bash
+# CourtListener → MariaDB (Docker 네트워크 안에서)
+PYTHONPATH=. python3 collector/main.py
+
+# 이전 포맷 CSV를 현재 헤더 포맷으로 변환 (기본 출력: <입력>_updated.csv)
+python3 scripts/csv_converter.py data/<input>.csv [output.csv]
+```
+
+### 4.4 테스트
+```bash
+python3 -m pytest -q tests
+node --check frontend/js/app.js
 ```
 
 ## 5. 사용 가이드 (How to Use)
@@ -103,7 +147,8 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8007 --reload
 
 ## 7. 데이터 관리 및 유지보수
 ### 7.1 데이터 포맷 (CSV v2.1)
-*   `aisuit_YYYYMMDD_HHMM.csv` 형식을 사용하며, 데이터 폴더에 저장 시 자동으로 인식됩니다.
+*   `aisuit_YYYYMMDD_HHMM.csv`(또는 `aisuit_YYYYMMDD.csv`) 형식을 사용하며, `data/` 폴더에 저장 시 자동으로 인식됩니다.
+*   첫 두 줄은 제목과 추출기간이며, 세 번째 줄부터 헤더/데이터로 읽습니다.
 *   다중 피고(Multiple Defendants) 지원: 콤마(`,`)로 구분된 피고 데이터를 개별적으로 집계합니다.
 
 ### 7.2 메모리 프로파일 (Memory Profile)
