@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from typing import Optional, List
 from collector.builder import build_from_api, build_from_csv
+from collector.courtlistener import CourtListenerUnavailable
 from backend.paths import resolve_data_file
 import google.generativeai as genai
 from docx import Document
@@ -107,6 +108,8 @@ def get_cases(file_name: Optional[str] = Query(None, description="Name of the CS
     try:
         data = build_from_api()
         return {"source": "api", "query": "artificial intelligence", "count": len(data), "data": data}
+    except CourtListenerUnavailable as exc:
+        raise HTTPException(status_code=502, detail="CourtListener service is unavailable. Try again later or select a CSV dataset.") from exc
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching from API: {str(e)}")
 

@@ -70,7 +70,7 @@ ai-suit-dashboard/
 | GET | `/api/db-cases` | MariaDB `lawsuits` 테이블 조회 |
 | GET | `/`, `/lineage.html` | 대시보드, 리니지 그래프 페이지 |
 
-`file_name`은 `data/` 바로 아래의 `.csv` 파일 이름만 허용됩니다. 정적 파일은 `/css`, `/js`, `/assets`, `/img`, `/timeline` 경로로 제공됩니다. 자세한 내용은 `manual/api_guide.md`를 참고하세요.
+`file_name`은 `data/` 바로 아래의 `.csv` 파일 이름만 허용됩니다. CourtListener 실시간 조회는 기존 v3 API를 사용하며, 요청 실패(타임아웃·HTTP 오류)나 잘못된 응답은 HTTP 502로 반환합니다. 정상 응답에 사건이 없을 때만 API 출처의 0건으로 표시하며, CSV 조회는 별도로 유지됩니다. UI는 조회 오류를 경고로 표시합니다. v3 API의 실시간 가용성은 보장되지 않으며 v4 전환은 별도 검증이 필요합니다. 정적 파일은 `/css`, `/js`, `/assets`, `/img`, `/timeline` 경로로 제공됩니다. 자세한 내용은 `manual/api_guide.md`를 참고하세요.
 
 ### 3.4 설정
 | 환경 변수 | 설명 |
