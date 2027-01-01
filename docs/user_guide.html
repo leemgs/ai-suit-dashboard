@@ -258,6 +258,20 @@
             .guide-body { padding: 1.5rem; }
         }
     </style>
+<style>
+.visual-roadmap {margin:1.5rem 0;padding:1.2rem;border:1px solid #64748b66;border-radius:14px;background:linear-gradient(145deg,#64748b10,#0ea5e910);text-align:left;color:inherit}
+.visual-roadmap h2{font-size:1.25rem;margin:0 0 .8rem;color:inherit}
+.visual-roadmap ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.65rem;list-style:none;margin:0;padding:0}
+.visual-roadmap li{padding:.85rem;border-radius:10px;border:1px solid #64748b66;min-width:0;overflow-wrap:anywhere;margin:0}
+.visual-roadmap li strong{display:block;color:inherit;margin-bottom:.4rem;font-size:1rem}
+.visual-roadmap .step-num{display:block;font-size:.8rem;color:inherit;font-weight:bold;margin-bottom:.5rem;opacity:.9}
+.visual-roadmap p{font-size:.88rem;line-height:1.5;margin:.8rem 0 0;color:inherit}
+.visual-roadmap a{text-decoration:underline;text-underline-offset:3px}
+.visual-roadmap .summary-row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.visual-roadmap meter{width:100%;height:1rem;accent-color:#0284c7}
+.visual-roadmap ul{list-style:none;padding:0;margin:0}
+.visual-roadmap ul li{border:0;padding:.25rem 0}
+</style>
 </head>
 <body>
 
@@ -286,7 +300,7 @@
                 <p>AI Litigation Dashboard의 세부적인 기능과 프리미엄 활용 방법을 안내합니다.</p>
             </header>
 
-            <article class="guide-body">
+            <article class="guide-body"><section class="visual-roadmap" aria-label="사건 탐색 순서"><h2>사건 탐색 순서</h2><ol><li><span class="step-num">01</span><strong>데이터 선택</strong>CSV 또는 실시간 조회</li><li><span class="step-num">02</span><strong>필터</strong>지역·날짜·진행상태</li><li><span class="step-num">03</span><strong>상세 검토</strong>사건 목록 및 리니지</li><li><span class="step-num">04</span><strong>원문 확인</strong>결론 전 출처와 사건 기록 검토</li></ol><p>조회 실패와 정상적인 사건 0건을 구분하고, 생성된 요약은 원문과 대조하세요.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
                 <blockquote>
                     <strong>이 앱의 목표:</strong> AI 회사들이 허가받지 않은 데이터를 이용하여 AI 모델을 학습시키는 과정에서 발생한 저작권 및 권리 침해 소송들을 지도 기반으로 조회하고 실시간으로 추적하는 것입니다.
                 </blockquote>

@@ -274,6 +274,20 @@
             .guide-body { padding: 1.5rem; }
         }
     </style>
+<style>
+.visual-roadmap {margin:1.5rem 0;padding:1.2rem;border:1px solid #64748b66;border-radius:14px;background:linear-gradient(145deg,#64748b10,#0ea5e910);text-align:left;color:inherit}
+.visual-roadmap h2{font-size:1.25rem;margin:0 0 .8rem;color:inherit}
+.visual-roadmap ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.65rem;list-style:none;margin:0;padding:0}
+.visual-roadmap li{padding:.85rem;border-radius:10px;border:1px solid #64748b66;min-width:0;overflow-wrap:anywhere;margin:0}
+.visual-roadmap li strong{display:block;color:inherit;margin-bottom:.4rem;font-size:1rem}
+.visual-roadmap .step-num{display:block;font-size:.8rem;color:inherit;font-weight:bold;margin-bottom:.5rem;opacity:.9}
+.visual-roadmap p{font-size:.88rem;line-height:1.5;margin:.8rem 0 0;color:inherit}
+.visual-roadmap a{text-decoration:underline;text-underline-offset:3px}
+.visual-roadmap .summary-row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.visual-roadmap meter{width:100%;height:1rem;accent-color:#0284c7}
+.visual-roadmap ul{list-style:none;padding:0;margin:0}
+.visual-roadmap ul li{border:0;padding:.25rem 0}
+</style>
 </head>
 <body>
 
@@ -302,7 +316,7 @@
                 <p>AI Litigation Dashboard에서 제공하는 REST API 엔드포인트에 대한 기술적인 세부 정보를 제공합니다.</p>
             </header>
 
-            <article class="guide-body">
+            <article class="guide-body"><section class="visual-roadmap" aria-label="API 데이터 경로"><h2>API 데이터 경로</h2><ol><li><span class="step-num">01</span><strong>CSV 목록</strong>GET /api/files</li><li><span class="step-num">02</span><strong>사건 조회</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>집계</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>보고서</strong>POST /api/report/generate</li></ol><p>file_name 생략 시 CourtListener v3를 조회하며 실패는 HTTP 502로 반환됩니다. CSV 조회는 별도 경로입니다.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
                 <h3>1. 데이터 조회 엔드포인트</h3>
                 
                 <div class="endpoint-card">
