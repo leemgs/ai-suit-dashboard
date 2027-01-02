@@ -288,6 +288,7 @@
 .visual-roadmap ul{list-style:none;padding:0;margin:0}
 .visual-roadmap ul li{border:0;padding:.25rem 0}
 </style>
+    <link rel="stylesheet" href="evidence-layout.css?v=2">
 </head>
 <body>
 
@@ -316,8 +317,10 @@
                 <p>Technical details for the REST API endpoints available in the AI Litigation Dashboard.</p>
             </header>
 
-            <article class="guide-body"><section class="visual-roadmap" aria-label="API data paths"><h2>API data paths</h2><ol><li><span class="step-num">01</span><strong>List CSV</strong>GET /api/files</li><li><span class="step-num">02</span><strong>Retrieve</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>Aggregate</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>Report</strong>POST /api/report/generate</li></ol><p>Without file_name, cases uses CourtListener v3; failures return HTTP 502. CSV lookup remains separate.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
-                <h3>1. Data Retrieval Endpoints</h3>
+            <article class="guide-body"><nav class="evidence-nav" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#retrieval"><span>01</span>Data retrieval</a></li><li><a href="#analysis"><span>02</span>Analysis and reports</a></li><li><a href="#static-paths"><span>03</span>Static paths</a></li></ul><div class="guide-links"><a href="index.html">Home</a><a href="user_guide_en.html">User Guide</a><a href="api_guide_en.html">API Guide</a></div></nav>
+                <section class="visual-roadmap" aria-label="API data paths"><h2>API data paths</h2><ol><li><span class="step-num">01</span><strong>List CSV</strong>GET /api/files</li><li><span class="step-num">02</span><strong>Retrieve</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>Aggregate</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>Report</strong>POST /api/report/generate</li></ol><p>Without file_name, cases uses CourtListener v3; failures return HTTP 502. CSV lookup remains separate.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
+<figure class="evidence-panel"><figcaption>Separate the two case-query branches</figcaption><div class="evidence-fork"><div class="ev-center"><code>GET /api/cases</code></div><div class="ev-fork-branches"><article><span class="source-tag">Named CSV file</span><strong>Saved data</strong></article><article><span class="source-tag">No file_name</span><strong>CourtListener v3</strong><div class="ev-outcomes"><div class="ev-success">Successful response → inspect returned case list (zero is possible)</div><div class="ev-warn">Live request failure or invalid response → HTTP 502 (not zero cases)</div></div></article></div></div><p class="evidence-source">Source paths in the README and the case endpoint below. No API calls are made by this diagram. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source: project README · data format / API</a></p></figure>
+                <h3 id="retrieval">1. Data Retrieval Endpoints</h3>
                 
                 <div class="endpoint-card">
                     <span class="method">GET</span> <span class="url">/api/files</span>
@@ -339,7 +342,7 @@
 
                 <hr>
 
-                <h3>2. Analysis & Statistics Endpoints</h3>
+                <h3 id="analysis">2. Analysis & Statistics Endpoints</h3>
 
                 <div class="endpoint-card">
                     <span class="method">GET</span> <span class="url">/api/statistics</span>
@@ -363,7 +366,7 @@
 
                 <hr>
 
-                <h3>3. Static Paths</h3>
+                <h3 id="static-paths">3. Static Paths</h3>
                 <ul style="list-style:none; color: var(--gray)">
                     <li style="margin-bottom:0.5rem"><code>/css/*</code>: Stylesheets</li>
                     <li style="margin-bottom:0.5rem"><code>/js/*</code>: JavaScript files</li>

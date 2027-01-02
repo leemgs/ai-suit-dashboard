@@ -272,6 +272,7 @@
 .visual-roadmap ul{list-style:none;padding:0;margin:0}
 .visual-roadmap ul li{border:0;padding:.25rem 0}
 </style>
+    <link rel="stylesheet" href="evidence-layout.css?v=2">
 </head>
 <body>
 
@@ -300,12 +301,15 @@
                 <p>Detailed features and premium utilization methods of the AI Litigation Dashboard.</p>
             </header>
 
-            <article class="guide-body"><section class="visual-roadmap" aria-label="How to investigate a case"><h2>How to investigate a case</h2><ol><li><span class="step-num">01</span><strong>Choose dataset</strong>Select CSV or live mode</li><li><span class="step-num">02</span><strong>Filter</strong>Region, filing date, status</li><li><span class="step-num">03</span><strong>Inspect</strong>Open table and lineage</li><li><span class="step-num">04</span><strong>Verify</strong>Check source before drawing conclusions</li></ol><p>A failed request is not an empty case list. Generated summaries require source verification.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
+            <article class="guide-body"><nav class="evidence-nav" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#data"><span>01</span>Data</a></li><li><a href="#map"><span>02</span>Map</a></li><li><a href="#filters"><span>03</span>Filters</a></li><li><a href="#statistics"><span>04</span>Statistics</a></li><li><a href="#search"><span>05</span>Search</a></li><li><a href="#case-status"><span>06</span>Case status</a></li><li><a href="#lineage"><span>07</span>Lineage</a></li></ul><div class="guide-links"><a href="index.html">Home</a><a href="user_guide_en.html">User Guide</a><a href="api_guide_en.html">API Guide</a></div></nav>
+                <section class="visual-roadmap" aria-label="How to investigate a case"><h2>How to investigate a case</h2><ol><li><span class="step-num">01</span><strong>Choose dataset</strong>Select CSV or live mode</li><li><span class="step-num">02</span><strong>Filter</strong>Region, filing date, status</li><li><span class="step-num">03</span><strong>Inspect</strong>Open table and lineage</li><li><span class="step-num">04</span><strong>Verify</strong>Check source before drawing conclusions</li></ol><p>A failed request is not an empty case list. Generated summaries require source verification.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
                 <blockquote>
                     <strong>App Goal:</strong> To track and visualize copyright and rights infringement lawsuits arising from AI companies training models using unauthorized data, providing real-time geographical and relational insights.
                 </blockquote>
 
-                <h3>1. 🚀 Data Loading & Visualization (Initial Setup)</h3>
+<figure class="evidence-panel"><figcaption>Where to look, depending on your question</figcaption><div class="evidence-four"><article><span class="source-tag">WHERE</span><strong>Map</strong><p>Geographic distribution and source coverage</p></article><article><span class="source-tag">WHAT</span><strong>Case list</strong><p>Case name, date, court and status</p></article><article><span class="source-tag">WHO / DATA</span><strong>Lineage</strong><p>Links among parties and data entities</p></article><article><span class="source-tag">TREND</span><strong>Statistics</strong><p>Aggregations for the selected data</p></article></div><p class="evidence-source">Local conceptual diagram, not a live screenshot. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source: project README · data format / API</a></p></figure>
+                <section class="evidence-panel source-mode" aria-label="Choose the evidence source before analysis"><h2>Choose the evidence source before analysis</h2><div class="evidence-pair"><article><span class="source-tag">SOURCE 1</span><h3>CSV snapshot</h3><p>Use a named file for repeatable comparisons.</p><p class="evidence-check">Record the file name; it represents a saved snapshot, not necessarily current litigation.</p></article><article><span class="source-tag">SOURCE 2</span><h3>Live CourtListener</h3><p>Fetch the current v3 API response without a file name.</p><p class="evidence-check">A timeout, invalid response, or HTTP error returns 502. A successful zero-case response is different.</p></article></div><p class="evidence-source"> <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source: project README · data format / API</a></p></section>
+                <h3 id="data">1. 🚀 Data Loading & Visualization (Initial Setup)</h3>
                 <ul>
                     <li><strong>Dataset Selection</strong>: Select a specific dataset from the <code>CSV Select</code> dropdown in the header to analyze a particular point in time.</li>
                     <li><strong>Refresh Visualization</strong>: Before manually adjusting filters, click the <code>Update Map</code> button to synchronize the map and statistics with the latest data.</li>
@@ -313,7 +317,7 @@
 
                 <hr>
 
-                <h3>2. 🗺 Interactive Map Navigation</h3>
+                <h3 id="map">2. 🗺 Interactive Map Navigation</h3>
                 <ul>
                     <li><strong>Global Toggle</strong>: Instantly switch between <strong>USA (US)</strong> and <strong>Global (WORLD)</strong> maps via the <code>REGION</code> menu in the header.</li>
                     <li><strong>High-Precision Zoom (Marquee Zoom)</strong>:
@@ -327,7 +331,7 @@
 
                 <hr>
 
-                <h3>3. 🎯 Advanced Multi-dimensional Filtering</h3>
+                <h3 id="filters">3. 🎯 Advanced Multi-dimensional Filtering</h3>
                 <ul>
                     <li><strong>Defendant Filter</strong>: Select a specific company (e.g., OpenAI, Meta, Google) to focus on litigation involving that entity.</li>
                     <li><strong>Theme Filter</strong>: Filter by the data type involved in the lawsuit (e.g., Music, Visual Art, Code, Book) to identify industry-specific trends.</li>
@@ -336,7 +340,7 @@
 
                 <hr>
 
-                <h3>4. 📈 Statistics & Trend Analysis</h3>
+                <h3 id="statistics">4. 📈 Statistics & Trend Analysis</h3>
                 <ul>
                     <li><strong>Litigation Trend</strong>: View monthly and yearly litigation frequency via the 'Litigation Trend' chart at the bottom of the <strong>[STATISTICS]</strong> menu.</li>
                     <li><strong>Comprehensive Stats</strong>: Provides six core charts including claims, defendant market share, and court decisions.</li>
@@ -344,7 +348,7 @@
 
                 <hr>
 
-                <h3>5. 🔍 High-Performance Case Search</h3>
+                <h3 id="search">5. 🔍 High-Performance Case Search</h3>
                 <ul>
                     <li><strong>Integrated Search</strong>: Enter keywords in the sidebar search box to simultaneously search across case titles, plaintiffs, defendants, and regional codes.</li>
                     <li><strong>Result Listing</strong>: Matching lawsuits are listed as elegant cards; click any card to view detailed information immediately.</li>
@@ -352,7 +356,8 @@
 
                 <hr>
 
-                <h3>6. 🔑 Key Status Definitions (Glossary)</h3>
+<figure class="evidence-panel"><figcaption>Read a case state without assuming the outcome</figcaption><div class="evidence-three"><article><span class="source-tag">Ready / Started</span><strong>Entry or initial procedure</strong><p>A filing or allegation is not a ruling.</p></article><article><span class="source-tag">Trial / Appeal</span><strong>Proceedings or appeal</strong><p>Check the latest docket entry and court level.</p></article><article><span class="source-tag">Decision / Closed</span><strong>Ruling or closure</strong><p>Closure can reflect judgment, settlement or withdrawal. Verify the basis.</p></article></div><p class="evidence-source">Conceptual grouping of the glossary below, not a mandatory case lifecycle.</p></figure>
+                <h3 id="case-status">6. 🔑 Key Status Definitions (Glossary)</h3>
                 <ul>
                     <li><strong>Ready</strong>: Lawsuit filed, but detailed documents are not yet public.</li>
                     <li><strong>Started</strong>: Official legal proceedings and discovery have commenced.</li>
@@ -364,7 +369,7 @@
 
                 <hr>
 
-                <h3>7. 🕸️ Lineage Graph Analysis</h3>
+                <h3 id="lineage">7. 🕸️ Lineage Graph Analysis</h3>
                 <p>An advanced visualization tool to understand the network between complex legal parties.</p>
                 <ul>
                     <li><strong>Plaintiff/Defendant Tracking</strong>: Visually analyze the connections between parties.</li>

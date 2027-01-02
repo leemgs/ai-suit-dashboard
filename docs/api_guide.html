@@ -288,6 +288,7 @@
 .visual-roadmap ul{list-style:none;padding:0;margin:0}
 .visual-roadmap ul li{border:0;padding:.25rem 0}
 </style>
+    <link rel="stylesheet" href="evidence-layout.css?v=2">
 </head>
 <body>
 
@@ -316,8 +317,10 @@
                 <p>AI Litigation Dashboard에서 제공하는 REST API 엔드포인트에 대한 기술적인 세부 정보를 제공합니다.</p>
             </header>
 
-            <article class="guide-body"><section class="visual-roadmap" aria-label="API 데이터 경로"><h2>API 데이터 경로</h2><ol><li><span class="step-num">01</span><strong>CSV 목록</strong>GET /api/files</li><li><span class="step-num">02</span><strong>사건 조회</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>집계</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>보고서</strong>POST /api/report/generate</li></ol><p>file_name 생략 시 CourtListener v3를 조회하며 실패는 HTTP 502로 반환됩니다. CSV 조회는 별도 경로입니다.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
-                <h3>1. 데이터 조회 엔드포인트</h3>
+            <article class="guide-body"><nav class="evidence-nav" aria-label="이 페이지의 목차"><strong>이 페이지에서 찾기</strong><ul><li><a href="#retrieval"><span>01</span>데이터 조회</a></li><li><a href="#analysis"><span>02</span>분석 및 보고서</a></li><li><a href="#static-paths"><span>03</span>정적 파일</a></li></ul><div class="guide-links"><a href="index.html">홈</a><a href="user_guide.html">사용자 가이드</a><a href="api_guide.html">API 가이드</a></div></nav>
+                <section class="visual-roadmap" aria-label="API 데이터 경로"><h2>API 데이터 경로</h2><ol><li><span class="step-num">01</span><strong>CSV 목록</strong>GET /api/files</li><li><span class="step-num">02</span><strong>사건 조회</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>집계</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>보고서</strong>POST /api/report/generate</li></ol><p>file_name 생략 시 CourtListener v3를 조회하며 실패는 HTTP 502로 반환됩니다. CSV 조회는 별도 경로입니다.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
+<figure class="evidence-panel"><figcaption>사건 조회의 두 경로를 구분하세요</figcaption><div class="evidence-fork"><div class="ev-center"><code>GET /api/cases</code></div><div class="ev-fork-branches"><article><span class="source-tag">CSV 파일명 지정</span><strong>저장 데이터</strong></article><article><span class="source-tag">file_name 생략</span><strong>CourtListener v3</strong><div class="ev-outcomes"><div class="ev-success">정상 응답 → 반환 사건 목록 확인 (0건 가능)</div><div class="ev-warn">실시간 조회 실패·잘못된 응답 → HTTP 502 (0건 아님)</div></div></article></div></div><p class="evidence-source">README 및 아래 사건 조회 엔드포인트의 경로를 정리했습니다. 이 도표는 API를 호출하지 않습니다. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">출처: 프로젝트 README · 데이터 형식 / API</a></p></figure>
+                <h3 id="retrieval">1. 데이터 조회 엔드포인트</h3>
                 
                 <div class="endpoint-card">
                     <span class="method">GET</span> <span class="url">/api/files</span>
@@ -339,7 +342,7 @@
 
                 <hr>
 
-                <h3>2. 분석 및 보고서 엔드포인트</h3>
+                <h3 id="analysis">2. 분석 및 보고서 엔드포인트</h3>
 
                 <div class="endpoint-card">
                     <span class="method">GET</span> <span class="url">/api/statistics</span>
@@ -363,7 +366,7 @@
 
                 <hr>
 
-                <h3>3. 정적 파일 경로</h3>
+                <h3 id="static-paths">3. 정적 파일 경로</h3>
                 <ul style="list-style:none; color: var(--gray)">
                     <li style="margin-bottom:0.5rem"><code>/css/*</code>: 스타일시트</li>
                     <li style="margin-bottom:0.5rem"><code>/js/*</code>: 자바스크립트 파일</li>

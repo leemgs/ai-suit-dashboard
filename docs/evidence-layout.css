@@ -1,0 +1,68 @@
+/* Source-linked, data-free conceptual diagrams for static documentation. */
+.evidence-nav,.evidence-panel { border:1px solid #64748b75; border-radius:14px; padding:clamp(.85rem,2.5vw,1.5rem); margin:1.3rem 0; background:#1e293b; color:#f1f5f9; text-align:left; min-width:0; }
+.evidence-nav strong,.evidence-panel h2,.evidence-panel figcaption { display:block; font-size:1.2rem; color:#f8fafc; font-weight:700; margin:0 0 .85rem; line-height:1.4; }
+.evidence-panel h3 { font-size:1.12rem; color:#f8fafc; padding:0; border:0; margin:.35rem 0; }
+.evidence-panel p { font-size:.93rem; color:#cbd5e1; line-height:1.6; margin:.45rem 0; overflow-wrap:anywhere; }
+.evidence-nav ul,.guide-body .evidence-nav ul,.evidence-reading-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:.65rem; list-style:none; padding:0; margin:0; }
+.evidence-nav li,.guide-body .evidence-nav li,.evidence-reading-list li { list-style:none; padding:0; margin:0; }
+.guide-body .evidence-nav li::before { content:none; }
+.evidence-nav a { display:flex; align-items:center; gap:.55rem; color:#e2e8f0; background:#0f172a; border:1px solid #64748b85; padding:.7rem; border-radius:8px; text-decoration:none; font-size:.91rem; }
+.evidence-nav a span,.source-tag { display:block; font:700 .8rem 'Inter',sans-serif; letter-spacing:.025em; color:#93c5fd; }
+.evidence-nav a:focus-visible,.evidence-nav a:hover { outline:2px solid #93c5fd; outline-offset:2px; }
+.evidence-panel a { color:#93c5fd; text-decoration:underline; text-underline-offset:3px; }
+.evidence-panel .evidence-source { font-size:.83rem; color:#cbd5e1; margin-top:1rem; border-top:1px solid #64748b60; padding-top:.65rem; }
+.evidence-pair,.evidence-three,.evidence-four { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); gap:.75rem; }
+.evidence-pair { grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); }
+.evidence-panel article { display:flex; flex-direction:column; gap:.35rem; min-width:0; padding:.85rem; background:#0f172a; border:1px solid #64748b80; border-top:3px solid #60a5fa; border-radius:9px; }
+.evidence-panel article strong { color:#f1f5f9; font-size:1rem; line-height:1.4; overflow-wrap:anywhere; }
+.evidence-panel article:nth-child(2) { border-top-color:#5eead4; }
+.evidence-panel article:nth-child(3) { border-top-color:#fbbf24; }
+.evidence-panel article:nth-child(4) { border-top-color:#c4b5fd; }
+.evidence-panel .evidence-check { border-top:1px solid #64748b60; padding-top:.55rem; }
+.evidence-fork .ev-center { margin:0 auto .8rem; max-width:20rem; text-align:center; padding:.8rem; background:#0f172a; border:1px solid #60a5fa; border-radius:8px; }
+.ev-fork-branches,.ev-outcomes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.ev-fork-branches article { position:relative; }
+.ev-fork-branches article::after { content:"↓"; color:#93c5fd; position:absolute; top:-1.15rem; left:50%; transform:translateX(-50%); }
+.ev-outcomes { margin-top:.75rem; }
+.ev-outcomes > div { padding:.75rem; color:#f8fafc; border-radius:8px; border:1px solid; font-size:.91rem; }
+.ev-outcomes .ev-success { border-color:#5eead4; background:#134e4a52; }
+.ev-outcomes .ev-warn { border-color:#fbbf24; background:#78350f52; }
+.evidence-fork code { overflow-wrap:anywhere; }
+.hero-mockup .hero-concept { margin:0; border:0; width:100%; max-width:none; border-radius:14px; }
+.hero-concept .concept-source { border:1px solid #64748b80; background:#0f172a; border-radius:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; padding:.75rem; margin:.7rem 0; color:#cbd5e1; font-size:.9rem; }
+.concept-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.concept-map svg { width:min(100%,160px); height:auto; color:#93c5fd; }
+.showcase-image .diagram-card { margin:0; width:100%; }
+.relationship-map { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); justify-items:center; align-items:center; gap:.35rem; }
+.concept-node { display:block; text-align:center; padding:.75rem .2rem; width:100%; min-width:0; border:1px solid #93c5fd; border-radius:8px; background:#0f172a; color:#f1f5f9; overflow-wrap:anywhere; }
+.concept-edge,.relationship-down { color:#93c5fd; font-size:1.2rem; }
+.relationship-down { grid-column:3; }
+.relationship-data { grid-column:2 / 5; max-width:13rem; border-color:#5eead4; }
+.evidence-reading-list { grid-template-columns:repeat(2,minmax(0,1fr)); counter-reset:doc-step; }
+.evidence-reading-list li { counter-increment:doc-step; padding:.7rem; background:#0f172a; border:1px solid #64748b80; border-radius:7px; display:flex; flex-direction:column; gap:.3rem; }
+.evidence-reading-list li::before { content:counter(doc-step,decimal-leading-zero); color:#93c5fd; font-size:.8rem; }
+.evidence-reading-list li span { color:#cbd5e1; font-size:.88rem; }
+.guide-body [id],.features[id],.showcase[id],.tech-stack[id],.quick-start[id] { scroll-margin-top:6.5rem; }
+.guide-body p,.guide-header p { color:#cbd5e1; }
+.guide-body .visual-roadmap li::before { content:none; }
+@media (max-width:480px) {
+  .evidence-nav ul,.guide-body .evidence-nav ul,.evidence-pair,.ev-fork-branches,.ev-outcomes { grid-template-columns:minmax(0,1fr); }
+  .ev-fork-branches article::after { display:none; }
+  .concept-grid,.evidence-reading-list { grid-template-columns:minmax(0,1fr); }
+  .relationship-map { font-size:.83rem; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+/* The legacy site styles its primary nav with a global fixed selector. */
+nav.evidence-nav { position:static; inset:auto; z-index:auto; backdrop-filter:none; background:#1e293b; padding:clamp(.85rem,2.5vw,1.5rem); border:1px solid #64748b75; }
+.evidence-nav .guide-links { display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0 0; padding-top:.7rem; border-top:1px solid #64748b60; }
+.evidence-nav .guide-links a { display:inline-block; padding:.45rem .65rem; }
+.hero-mockup .mockup-container { transform:none; }
+.hero-concept article p,.hero .hero-concept p { font-size:.93rem; color:#cbd5e1; margin:.45rem 0; }
+.hero-concept .concept-map p { margin:.2rem 0; }
+.evidence-fork .ev-fork-branches .ev-outcomes { grid-template-columns:minmax(0,1fr); }
+.showcase-image { min-width:0; }
+@media(max-width:480px){
+  .showcase-image { width:100%; }
+  .hero-btns { flex-wrap:wrap; gap:.75rem; }
+  .hero h1 { overflow-wrap:anywhere; font-size:clamp(2rem,8vw,3rem); }
+}
