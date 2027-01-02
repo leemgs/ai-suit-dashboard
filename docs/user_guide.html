@@ -272,7 +272,7 @@
 .visual-roadmap ul{list-style:none;padding:0;margin:0}
 .visual-roadmap ul li{border:0;padding:.25rem 0}
 </style>
-    <link rel="stylesheet" href="evidence-layout.css?v=2">
+    <link rel="stylesheet" href="evidence-layout.css?v=3">
 </head>
 <body>
 
@@ -309,6 +309,7 @@
 
 <figure class="evidence-panel"><figcaption>질문에 맞는 화면 선택</figcaption><div class="evidence-four"><article><span class="source-tag">어디</span><strong>지도</strong><p>지역별 분포와 데이터 범위</p></article><article><span class="source-tag">무엇</span><strong>사건 목록</strong><p>사건명·접수일·법원·상태</p></article><article><span class="source-tag">누구 / 데이터</span><strong>리니지</strong><p>당사자·데이터 항목 간 관계</p></article><article><span class="source-tag">추이</span><strong>통계</strong><p>선택한 데이터의 집계</p></article></div><p class="evidence-source">화면 구성 개념도이며 실시간 화면 캡처가 아닙니다. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">출처: 프로젝트 README · 데이터 형식 / API</a></p></figure>
                 <section class="evidence-panel source-mode" aria-label="분석 전 데이터 출처부터 선택하세요"><h2>분석 전 데이터 출처부터 선택하세요</h2><div class="evidence-pair"><article><span class="source-tag">자료 1</span><h3>CSV 스냅샷</h3><p>파일을 지정하면 같은 자료를 비교·재검토할 수 있습니다.</p><p class="evidence-check">파일명과 시점을 기록하세요. 저장본은 최신 소송 전체를 뜻하지 않습니다.</p></article><article><span class="source-tag">자료 2</span><h3>CourtListener 실시간</h3><p>파일명을 생략하면 CourtListener v3 API를 조회합니다.</p><p class="evidence-check">타임아웃·잘못된 응답·HTTP 오류는 502입니다. 정상 조회에서 0건인 경우와 다릅니다.</p></article></div><p class="evidence-source"> <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">출처: 프로젝트 README · 데이터 형식 / API</a></p></section>
+                <figure class="evidence-panel snap-panel" aria-label="예시 스냅샷 한눈에 보기"><figcaption>예시 스냅샷 한눈에 보기 — 저장소에 든 최신 CSV</figcaption><div class="snap-kpis"><div><b>170</b><span>건 소송</span></div><div><b>13</b><span>개국</span></div><div><b>7</b><span>가지 진행상태</span></div><div><b>2020–2026</b><span>소송제기 연도 범위</span></div></div><p class="evidence-source">산출: 저장소 <code>data/aisuit_20260526_1050.csv</code> (170건) 집계. 대시보드에서 다른 CSV나 CourtListener 실시간 조회를 고르면 값이 달라집니다. 아래 각 절의 막대도 같은 파일에서 셌습니다.</p></figure>
                 <h3 id="data">1. 🚀 데이터 로드 및 시각화 (Initial Setup)</h3>
                 <ul>
                     <li><strong>Dataset 선택</strong>: 상단 헤더의 <code>CSV Select</code> 드롭다운에서 분석하고자 하는 특정 시점의 데이터셋을 선택합니다.</li>
@@ -328,6 +329,8 @@
                     </li>
                     <li><strong>스마트 툴팁</strong>: 지역 위에 마우스를 올리면 해당 지역의 명칭과 실시간 소송 건수가 즉시 표시됩니다.</li>
                 </ul>
+<figure class="evidence-panel snap-panel" aria-label="국가별 사건 수"><figcaption>지도에 표시되는 분포 — 국가별 사건 수</figcaption><ul class="snap-bars"><li class="tone-a"><span class="snap-label">미국</span><span class="snap-track"><span style="width:100%"></span></span><span class="snap-val">143</span></li><li class="tone-a"><span class="snap-label">독일</span><span class="snap-track"><span style="width:4%"></span></span><span class="snap-val">6</span></li><li class="tone-a"><span class="snap-label">캐나다</span><span class="snap-track"><span style="width:3%"></span></span><span class="snap-val">5</span></li><li class="tone-a"><span class="snap-label">한국</span><span class="snap-track"><span style="width:2%"></span></span><span class="snap-val">3</span></li><li class="tone-a"><span class="snap-label">영국</span><span class="snap-track"><span style="width:2%"></span></span><span class="snap-val">3</span></li><li class="tone-a"><span class="snap-label">인도</span><span class="snap-track"><span style="width:2%"></span></span><span class="snap-val">2</span></li><li class="tone-a"><span class="snap-label">기타 국가</span><span class="snap-track"><span style="width:6%"></span></span><span class="snap-val">8</span></li></ul><p class="evidence-source">산출: 저장소 <code>data/aisuit_20260526_1050.csv</code> (170건) 집계. 대시보드에서 다른 CSV나 CourtListener 실시간 조회를 고르면 값이 달라집니다. 미국 비중이 커서 WORLD 지도에서는 미국 외 국가가 옅게 보일 수 있습니다.</p></figure>
+
 
                 <hr>
 
@@ -337,6 +340,8 @@
                     <li><strong>학습 데이터(Theme) 필터</strong>: 소송의 쟁점이 된 데이터 분야(Music, Art, Code 등)별로 필터링하십시오.</li>
                     <li><strong>다중 상태 필터</strong>: 진행 상태 드롭다운에서 복수의 상태를 자유롭게 선택할 수 있습니다.</li>
                 </ul>
+<figure class="evidence-panel snap-panel" aria-label="피고별 언급 횟수"><figcaption>피고 필터에서 자주 만나는 업체 — 사건에 이름이 오른 횟수</figcaption><ul class="snap-bars"><li class="tone-a"><span class="snap-label">OpenAI</span><span class="snap-track"><span style="width:100%"></span></span><span class="snap-val">38</span></li><li class="tone-a"><span class="snap-label">Meta</span><span class="snap-track"><span style="width:74%"></span></span><span class="snap-val">28</span></li><li class="tone-a"><span class="snap-label">Anthropic</span><span class="snap-track"><span style="width:42%"></span></span><span class="snap-val">16</span></li><li class="tone-a"><span class="snap-label">기타</span><span class="snap-track"><span style="width:39%"></span></span><span class="snap-val">15</span></li><li class="tone-a"><span class="snap-label">Alphabet(Google)</span><span class="snap-track"><span style="width:37%"></span></span><span class="snap-val">14</span></li><li class="tone-a"><span class="snap-label">Perplexity</span><span class="snap-track"><span style="width:34%"></span></span><span class="snap-val">13</span></li><li class="tone-a"><span class="snap-label">Microsoft</span><span class="snap-track"><span style="width:26%"></span></span><span class="snap-val">10</span></li><li class="tone-a"><span class="snap-label">Nvidia</span><span class="snap-track"><span style="width:21%"></span></span><span class="snap-val">8</span></li></ul><p class="evidence-source">산출: 저장소 <code>data/aisuit_20260526_1050.csv</code> (170건) 집계. 대시보드에서 다른 CSV나 CourtListener 실시간 조회를 고르면 값이 달라집니다. 한 사건에 피고가 여럿이면 각각 한 번씩 셌습니다(산출).</p></figure>
+
 
                 <hr>
 
@@ -345,6 +350,9 @@
                     <li><strong>시기별 소송 트렌드</strong>: <strong>[STATISTICS]</strong> 메뉴 하단의 'Litigation Trend' 차트를 통해 발생 추이를 확인하십시오.</li>
                     <li><strong>종합 통계</strong>: 청구 내용, 피고 점유율, 판결 결과 등 6가지 핵심 차트를 제공합니다.</li>
                 </ul>
+<figure class="evidence-panel snap-panel" aria-label="소송제기 연도별 사건 수"><figcaption>Litigation Trend 차트가 보여 주는 흐름 — 소송제기 연도별 사건 수</figcaption><div class="snap-cols" role="img" aria-label="2020: 1, 2021: 1, 2022: 2, 2023: 17, 2024: 27, 2025: 67, 2026: 55"><div><span class="snap-colval">1</span><span class="snap-col" style="height:3%"></span><span class="snap-collab">2020</span></div><div><span class="snap-colval">1</span><span class="snap-col" style="height:3%"></span><span class="snap-collab">2021</span></div><div><span class="snap-colval">2</span><span class="snap-col" style="height:3%"></span><span class="snap-collab">2022</span></div><div><span class="snap-colval">17</span><span class="snap-col" style="height:25%"></span><span class="snap-collab">2023</span></div><div><span class="snap-colval">27</span><span class="snap-col" style="height:40%"></span><span class="snap-collab">2024</span></div><div><span class="snap-colval">67</span><span class="snap-col" style="height:100%"></span><span class="snap-collab">2025</span></div><div><span class="snap-colval">55</span><span class="snap-col" style="height:82%"></span><span class="snap-collab">2026</span></div></div><p class="evidence-source">산출: 저장소 <code>data/aisuit_20260526_1050.csv</code> (170건) 집계. 대시보드에서 다른 CSV나 CourtListener 실시간 조회를 고르면 값이 달라집니다. 2026년은 2026-05-22까지 제기된 사건만 포함합니다.</p></figure>
+<figure class="evidence-panel" aria-label="통계 화면의 6가지 차트"><figcaption>STATISTICS 화면의 6가지 차트</figcaption><ol class="snap-chartgrid"><li><span class="source-tag">01</span>청구 내용별</li><li><span class="source-tag">02</span>피고별</li><li><span class="source-tag">03</span>국가별</li><li><span class="source-tag">04</span>판결 결과별</li><li><span class="source-tag">05</span>학습 데이터별</li><li><span class="source-tag">06</span>시기별 추이</li></ol><p class="evidence-source">출처: 앱 화면 문구(frontend/js/app.js의 stats_* 항목).</p></figure>
+
 
                 <hr>
 
@@ -366,6 +374,8 @@
                     <li><strong>항소 제기됨 (Appeal)</strong>: 상급 법원에 항소하여 법적 공방이 진행 중인 소송.</li>
                     <li><strong>사건 종결 (Closed)</strong>: 판결 확정, 합의 또는 취하를 통해 마무리된 상태.</li>
                 </ul>
+<figure class="evidence-panel snap-panel" aria-label="진행상태별 사건 수"><figcaption>용어별 실제 사건 수 — 진행상태 분포</figcaption><ul class="snap-bars"><li class="tone-a"><span class="snap-label">준비중</span><span class="snap-track"><span style="width:9%"></span></span><span class="snap-val">13</span></li><li class="tone-a"><span class="snap-label">소 제기됨</span><span class="snap-track"><span style="width:100%"></span></span><span class="snap-val">138</span></li><li class="tone-b"><span class="snap-label">1심 진행중</span><span class="snap-track"><span style="width:2%"></span></span><span class="snap-val">1</span></li><li class="tone-b"><span class="snap-label">2심 진행중</span><span class="snap-track"><span style="width:2%"></span></span><span class="snap-val">1</span></li><li class="tone-c"><span class="snap-label">판결 선고</span><span class="snap-track"><span style="width:3%"></span></span><span class="snap-val">4</span></li><li class="tone-b"><span class="snap-label">항소 제기됨</span><span class="snap-track"><span style="width:2%"></span></span><span class="snap-val">2</span></li><li class="tone-c"><span class="snap-label">사건 종결</span><span class="snap-track"><span style="width:8%"></span></span><span class="snap-val">11</span></li></ul><p class="snap-legend"><span class="tone-a">접수·초기</span><span class="tone-b">심리·항소</span><span class="tone-c">판결·종결</span></p><p class="evidence-source">산출: 저장소 <code>data/aisuit_20260526_1050.csv</code> (170건) 집계. 대시보드에서 다른 CSV나 CourtListener 실시간 조회를 고르면 값이 달라집니다.</p></figure>
+
 
                 <hr>
 
