@@ -288,7 +288,7 @@
 .visual-roadmap ul{list-style:none;padding:0;margin:0}
 .visual-roadmap ul li{border:0;padding:.25rem 0}
 </style>
-    <link rel="stylesheet" href="evidence-layout.css?v=2">
+    <link rel="stylesheet" href="evidence-layout.css?v=3">
 </head>
 <body>
 
@@ -320,22 +320,27 @@
             <article class="guide-body"><nav class="evidence-nav" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#retrieval"><span>01</span>Data retrieval</a></li><li><a href="#analysis"><span>02</span>Analysis and reports</a></li><li><a href="#static-paths"><span>03</span>Static paths</a></li></ul><div class="guide-links"><a href="index.html">Home</a><a href="user_guide_en.html">User Guide</a><a href="api_guide_en.html">API Guide</a></div></nav>
                 <section class="visual-roadmap" aria-label="API data paths"><h2>API data paths</h2><ol><li><span class="step-num">01</span><strong>List CSV</strong>GET /api/files</li><li><span class="step-num">02</span><strong>Retrieve</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>Aggregate</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>Report</strong>POST /api/report/generate</li></ol><p>Without file_name, cases uses CourtListener v3; failures return HTTP 502. CSV lookup remains separate.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
 <figure class="evidence-panel"><figcaption>Separate the two case-query branches</figcaption><div class="evidence-fork"><div class="ev-center"><code>GET /api/cases</code></div><div class="ev-fork-branches"><article><span class="source-tag">Named CSV file</span><strong>Saved data</strong></article><article><span class="source-tag">No file_name</span><strong>CourtListener v3</strong><div class="ev-outcomes"><div class="ev-success">Successful response → inspect returned case list (zero is possible)</div><div class="ev-warn">Live request failure or invalid response → HTTP 502 (not zero cases)</div></div></article></div></div><p class="evidence-source">Source paths in the README and the case endpoint below. No API calls are made by this diagram. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source: project README · data format / API</a></p></figure>
+                <figure class="evidence-panel endpoint-map" id="endpoint-map"><figcaption>Choose an endpoint by intent</figcaption>
+<p>Six endpoints documented below, grouped by purpose; not an exhaustive inventory of server routes.</p>
+<div class="endpoint-summary" aria-label="4 GET: retrieval & verification · 2 POST: generation & export"><span><b>4</b> GET</span><div class="endpoint-count-bar" aria-hidden="true"><span></span><span></span></div><span><b>2</b> POST</span></div>
+<ul class="endpoint-map-list"><li><a href="#api-files"><span class="endpoint-purpose">Find available datasets</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/files</code></span><span class="endpoint-io"><span><strong>Input</strong> None</span><span><strong>Result</strong> CSV file name list</span></span></a></li><li><a href="#api-cases"><span class="endpoint-purpose">Inspect case records</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/cases</code></span><span class="endpoint-io"><span><strong>Input</strong> file_name (optional)</span><span><strong>Result</strong> source, count, data</span></span></a></li><li><a href="#api-version"><span class="endpoint-purpose">Check the running build</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/version</code></span><span class="endpoint-io"><span><strong>Input</strong> None</span><span><strong>Result</strong> Git version information</span></span></a></li><li><a href="#api-statistics"><span class="endpoint-purpose">Retrieve chart aggregates</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/statistics</code></span><span class="endpoint-io"><span><strong>Input</strong> file_name (optional)</span><span><strong>Result</strong> Aggregated statistics object</span></span></a></li><li><a href="#api-report-generate"><span class="endpoint-purpose">Generate a monthly report</span><span class="endpoint-route"><b class="endpoint-method post">POST</b><code>/api/report/generate</code></span><span class="endpoint-io"><span><strong>Input</strong> type, month, file_name (optional)</span><span><strong>Result</strong> report text</span></span></a></li><li><a href="#api-report-download"><span class="endpoint-purpose">Export an existing report</span><span class="endpoint-route"><b class="endpoint-method post">POST</b><code>/api/report/download</code></span><span class="endpoint-io"><span><strong>Input</strong> content, title (optional)</span><span><strong>Result</strong> DOCX file</span></span></a></li></ul>
+<p class="evidence-source">Gemini report generation is a separate operation, not an automatic consequence of reading cases. Links jump to this guide; no request is executed. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/b8cd580f8051556fbcd90f9105473d6c118328b6/backend/main.py">Source: pinned backend implementation · b8cd580</a></p></figure>
                 <h3 id="retrieval">1. Data Retrieval Endpoints</h3>
                 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-files">
                     <span class="method">GET</span> <span class="url">/api/files</span>
                     <p class="description">Returns a list of available CSV datasets in the <code>./data</code> directory, sorted by name descending (latest first).</p>
                     <pre><code>// Response Example
 ["aisuit_20260429_1700.csv", "aisuit_20260414.csv"]</code></pre>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-cases">
                     <span class="method">GET</span> <span class="url">/api/cases</span>
                     <p class="description">The main endpoint to fetch litigation data. It can load a specific CSV file or fetch real-time data from the CourtListener API.</p>
                     <p style="font-size:0.9rem; margin-top:0.5rem"><strong>Params:</strong> <code>file_name</code> (optional)</p>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-version">
                     <span class="method">GET</span> <span class="url">/api/version</span>
                     <p class="description">Returns the current application version based on git tags and commit hash.</p>
                 </div>
@@ -344,12 +349,12 @@
 
                 <h3 id="analysis">2. Analysis & Statistics Endpoints</h3>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-statistics">
                     <span class="method">GET</span> <span class="url">/api/statistics</span>
                     <p class="description">Returns aggregated statistics for dashboard visualization (claims, defendants, countries, status, etc.).</p>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-report-generate">
                     <span class="method post">POST</span> <span class="url">/api/report/generate</span>
                     <p class="description">Triggers AI analysis using Gemini to generate a professional monthly trend report.</p>
                     <pre><code>// Payload
@@ -359,7 +364,7 @@
 }</code></pre>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-report-download">
                     <span class="method post">POST</span> <span class="url">/api/report/download</span>
                     <p class="description">Converts Markdown report content into a Word (<code>.docx</code>) file for download.</p>
                 </div>

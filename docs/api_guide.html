@@ -288,7 +288,7 @@
 .visual-roadmap ul{list-style:none;padding:0;margin:0}
 .visual-roadmap ul li{border:0;padding:.25rem 0}
 </style>
-    <link rel="stylesheet" href="evidence-layout.css?v=2">
+    <link rel="stylesheet" href="evidence-layout.css?v=3">
 </head>
 <body>
 
@@ -320,22 +320,27 @@
             <article class="guide-body"><nav class="evidence-nav" aria-label="이 페이지의 목차"><strong>이 페이지에서 찾기</strong><ul><li><a href="#retrieval"><span>01</span>데이터 조회</a></li><li><a href="#analysis"><span>02</span>분석 및 보고서</a></li><li><a href="#static-paths"><span>03</span>정적 파일</a></li></ul><div class="guide-links"><a href="index.html">홈</a><a href="user_guide.html">사용자 가이드</a><a href="api_guide.html">API 가이드</a></div></nav>
                 <section class="visual-roadmap" aria-label="API 데이터 경로"><h2>API 데이터 경로</h2><ol><li><span class="step-num">01</span><strong>CSV 목록</strong>GET /api/files</li><li><span class="step-num">02</span><strong>사건 조회</strong>GET /api/cases?file_name=…</li><li><span class="step-num">03</span><strong>집계</strong>GET /api/statistics</li><li><span class="step-num">04</span><strong>보고서</strong>POST /api/report/generate</li></ol><p>file_name 생략 시 CourtListener v3를 조회하며 실패는 HTTP 502로 반환됩니다. CSV 조회는 별도 경로입니다.</p><p><a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">Source / 출처: README · architecture &amp; API</a></p></section>
 <figure class="evidence-panel"><figcaption>사건 조회의 두 경로를 구분하세요</figcaption><div class="evidence-fork"><div class="ev-center"><code>GET /api/cases</code></div><div class="ev-fork-branches"><article><span class="source-tag">CSV 파일명 지정</span><strong>저장 데이터</strong></article><article><span class="source-tag">file_name 생략</span><strong>CourtListener v3</strong><div class="ev-outcomes"><div class="ev-success">정상 응답 → 반환 사건 목록 확인 (0건 가능)</div><div class="ev-warn">실시간 조회 실패·잘못된 응답 → HTTP 502 (0건 아님)</div></div></article></div></div><p class="evidence-source">README 및 아래 사건 조회 엔드포인트의 경로를 정리했습니다. 이 도표는 API를 호출하지 않습니다. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/main/README.md">출처: 프로젝트 README · 데이터 형식 / API</a></p></figure>
+                <figure class="evidence-panel endpoint-map" id="endpoint-map"><figcaption>목적에 맞는 엔드포인트를 바로 찾기</figcaption>
+<p>아래 안내에 소개된 엔드포인트 6개의 목적별 분류입니다. 서버의 전체 경로 목록은 아닙니다.</p>
+<div class="endpoint-summary" aria-label="GET 4개: 조회·검증 · POST 2개: 생성·내보내기"><span><b>4</b> GET</span><div class="endpoint-count-bar" aria-hidden="true"><span></span><span></span></div><span><b>2</b> POST</span></div>
+<ul class="endpoint-map-list"><li><a href="#api-files"><span class="endpoint-purpose">사용 가능한 자료 찾기</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/files</code></span><span class="endpoint-io"><span><strong>입력</strong> 없음</span><span><strong>결과</strong> CSV 파일명 목록</span></span></a></li><li><a href="#api-cases"><span class="endpoint-purpose">사건 원자료 검토</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/cases</code></span><span class="endpoint-io"><span><strong>입력</strong> file_name (선택)</span><span><strong>결과</strong> source, count, data</span></span></a></li><li><a href="#api-version"><span class="endpoint-purpose">실행 버전 확인</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/version</code></span><span class="endpoint-io"><span><strong>입력</strong> 없음</span><span><strong>결과</strong> Git 버전 정보</span></span></a></li><li><a href="#api-statistics"><span class="endpoint-purpose">시각화 집계 조회</span><span class="endpoint-route"><b class="endpoint-method get">GET</b><code>/api/statistics</code></span><span class="endpoint-io"><span><strong>입력</strong> file_name (선택)</span><span><strong>결과</strong> 통계 집계 객체</span></span></a></li><li><a href="#api-report-generate"><span class="endpoint-purpose">월간 보고서 생성</span><span class="endpoint-route"><b class="endpoint-method post">POST</b><code>/api/report/generate</code></span><span class="endpoint-io"><span><strong>입력</strong> type, month, file_name (선택)</span><span><strong>결과</strong> report 문자열</span></span></a></li><li><a href="#api-report-download"><span class="endpoint-purpose">기존 보고서 내보내기</span><span class="endpoint-route"><b class="endpoint-method post">POST</b><code>/api/report/download</code></span><span class="endpoint-io"><span><strong>입력</strong> content, title (선택)</span><span><strong>결과</strong> DOCX 파일</span></span></a></li></ul>
+<p class="evidence-source">Gemini 보고서 생성은 사건 조회와 별도의 작업입니다. 링크는 아래 문서 설명으로 이동하며 API 요청을 실행하지 않습니다. <a href="https://github.com/leemgs/ai-suit-dashboard/blob/b8cd580f8051556fbcd90f9105473d6c118328b6/backend/main.py">근거: 확인한 백엔드 구현 · b8cd580</a></p></figure>
                 <h3 id="retrieval">1. 데이터 조회 엔드포인트</h3>
                 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-files">
                     <span class="method">GET</span> <span class="url">/api/files</span>
                     <p class="description"><code>./data</code> 디렉토리에 있는 CSV 데이터셋 목록을 반환합니다. 최신순으로 정렬됩니다.</p>
                     <pre><code>// Response Example
 ["aisuit_20260429_1700.csv", "aisuit_20260414.csv"]</code></pre>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-cases">
                     <span class="method">GET</span> <span class="url">/api/cases</span>
                     <p class="description">소송 데이터를 가져오는 메인 엔드포인트입니다. 특정 CSV 파일을 로드하거나 실시간 API 데이터를 페치합니다.</p>
                     <p style="font-size:0.9rem; margin-top:0.5rem"><strong>Params:</strong> <code>file_name</code> (optional)</p>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-version">
                     <span class="method">GET</span> <span class="url">/api/version</span>
                     <p class="description">현재 애플리케이션의 빌드 버전(Git Tag)과 커밋 정보를 반환합니다.</p>
                 </div>
@@ -344,12 +349,12 @@
 
                 <h3 id="analysis">2. 분석 및 보고서 엔드포인트</h3>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-statistics">
                     <span class="method">GET</span> <span class="url">/api/statistics</span>
                     <p class="description">대시보드 시각화를 위한 집계된 통계 데이터를 반환합니다.</p>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-report-generate">
                     <span class="method post">POST</span> <span class="url">/api/report/generate</span>
                     <p class="description">Gemini AI를 사용하여 전문적인 월간 동향 보고서를 생성합니다.</p>
                     <pre><code>// Payload
@@ -359,7 +364,7 @@
 }</code></pre>
                 </div>
 
-                <div class="endpoint-card">
+                <div class="endpoint-card" id="api-report-download">
                     <span class="method post">POST</span> <span class="url">/api/report/download</span>
                     <p class="description">마크다운 형식의 보고서를 워드(<code>.docx</code>) 파일로 변환하여 다운로드합니다.</p>
                 </div>

@@ -66,3 +66,21 @@ nav.evidence-nav { position:static; inset:auto; z-index:auto; backdrop-filter:no
   .hero-btns { flex-wrap:wrap; gap:.75rem; }
   .hero h1 { overflow-wrap:anywhere; font-size:clamp(2rem,8vw,3rem); }
 }
+
+/* Endpoint intent map: source-backed route counts, local anchors only. */
+.endpoint-map .endpoint-summary { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; color:#f1f5f9; font-size:.9rem; margin:.8rem 0 1rem; }
+.endpoint-count-bar { display:flex; flex:1 1 9rem; border-radius:6px; height:.9rem; overflow:hidden; border:1px solid #64748b; }
+.endpoint-count-bar span:first-child { flex:4; background:#60a5fa; }
+.endpoint-count-bar span:last-child { flex:2; background:#5eead4; }
+.guide-body .endpoint-map-list { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:.65rem; padding:0; margin:0; }
+.guide-body .endpoint-map-list li { list-style:none; margin:0; padding:0; min-width:0; }
+.guide-body .endpoint-map-list li::before { content:none; }
+.endpoint-map-list a { display:grid; gap:.55rem; height:100%; text-decoration:none; border:1px solid #64748b85; background:#0f172a; color:#f1f5f9; border-radius:9px; padding:.8rem; min-width:0; }
+.endpoint-map-list a:hover,.endpoint-map-list a:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+.endpoint-purpose { font-weight:700; color:#f8fafc; line-height:1.4; }
+.endpoint-route { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; min-width:0; }
+.endpoint-route code { overflow-wrap:anywhere; font-size:.82rem; color:#e2e8f0; }
+.endpoint-method { background:#1e3a5f; border:1px solid #60a5fa; color:#bfdbfe; padding:.12rem .4rem; border-radius:5px; font-size:.73rem; }
+.endpoint-method.post { background:#134e4a; border-color:#5eead4; color:#99f6e4; }
+.endpoint-io { display:grid; gap:.3rem; font-size:.85rem; color:#cbd5e1; overflow-wrap:anywhere; }
+.endpoint-io strong { color:#f1f5f9; margin-right:.3rem; }
