@@ -1,6 +1,8 @@
 # ai-suit-dashboard docs
 
-> 이 폴더는 **AI Litigation Dashboard의 소개·매뉴얼 정적 HTML 페이지 모음**입니다. 제품 소개 랜딩 페이지와 사용자 가이드·API 가이드의 한국어/영어 HTML판이 있으며, 대시보드 앱 자체(FastAPI + 프런트엔드)는 `docs/` 밖에서 동작합니다.
+> 이 폴더는 **AI Litigation Dashboard의 소개·매뉴얼 정적 HTML 페이지와 시각화 대시보드(SVG)**를 담습니다. 제품 소개 랜딩 페이지와 사용자 가이드·API 가이드의 한국어/영어 HTML판, 그리고 `data/aisuit_*.csv` 스냅샷을 실행 시점에 집계해 그린 SVG 4장이 있으며, 대시보드 앱 자체(FastAPI + 프런트엔드)는 `docs/` 밖에서 동작합니다.
+
+> 📊 **시각화 대시보드로 바로 가기:** [소송 데이터 대시보드](#소송-데이터-대시보드-svg-4장) — 개요 대시보드 · 아키텍처 · 스냅샷 증가 · 저장소 구성
 
 ## 한눈에 보기
 
@@ -17,6 +19,52 @@
 | 데이터 갱신 워크플로 | **없음** — 이 레포에는 `.github/workflows/`가 없습니다 | 저장소 루트 |
 | 앱 데이터셋 | `data/aisuit_*.csv` 5개 (2026-04-13 ~ 2026-05-26, 파일명 기준) | `data/` |
 | 접근 | 접속 코드 게이트 없음(공개 정적 페이지) | `docs/`에 `config/` 없음 |
+| SVG 대시보드 | **4장** — 개요 대시보드 · 아키텍처 · 스냅샷 증가 · 저장소 구성 | `docs/figures/*.svg` · [make_figures.py](figures/make_figures.py) |
+
+## 소송 데이터 대시보드 (SVG 4장)
+
+아래 그림은 모두 [`figures/make_figures.py`](figures/make_figures.py)가 **이 저장소의 `data/aisuit_*.csv` 5개 스냅샷을 실행 시점에 직접 집계**하고, `README.md`·`backend/`·`frontend/`·`tests/`의 실제 줄 수를 세어 그립니다. 재생성: `python3 docs/figures/make_figures.py`. 새 실험이나 추정치는 없습니다.
+
+![AI Litigation Dashboard 소송 데이터 대시보드: 최신 스냅샷 170건, 피고 58개, 국가 13개, 진행현황 분포, 피고·국가·연도별 건수](figures/aisuit-overview-dashboard.svg)
+
+<sub>최신 스냅샷 `data/aisuit_20260526_1050.csv`(170건, 추출기간 2025-06-27 17:34 ~ 2026-05-26 10:00)을 집계. 진행현황 1위는 소 제기됨 138건(81%)이고, 피고는 콤마로 분리해 세면 58개 엔티티·230회 등장합니다(OpenAI 38, Meta 28, Anthropic 16 …). 국가는 미국 143건(84%)이 가장 많습니다.</sub>
+
+| 스냅샷 파일 | 사건 행 수 | 추출기간 (파일 2행) |
+|---|---:|---|
+| `aisuit_20260413.csv` | 141 | 2025-06-27 17:34 ~ 2026-04-13 17:30 |
+| `aisuit_20260414.csv` | 143 | 2025-06-27 17:34 ~ 2026-04-13 17:30 |
+| `aisuit_20260429_1700.csv` | 146 | 2025-06-27 17:34 ~ 2026-04-13 17:30 |
+| `aisuit_20260513_1700.csv` | 153 | 2025-06-27 17:34 ~ 2026-05-13 17:00 |
+| `aisuit_20260526_1050.csv` | **170** | 2025-06-27 17:34 ~ 2026-05-26 10:00 |
+
+> [!NOTE]
+> 앞 3개 파일은 3,000행까지 빈 번호 패딩 행이 붙어 있습니다. 위 표와 차트는 `System ID`가 있는 실제 사건 행만 셉니다.
+
+### 앱 아키텍처와 데이터 흐름
+
+![AI Litigation Dashboard 구성요소: CourtListener API·CSV → collector → MariaDB → FastAPI 백엔드(:8007) → API 9개 라우트 → Gemini 보고서 → 프런트엔드 → 지도·리니지·타임라인](figures/aisuit-architecture.svg)
+
+<sub>근거: 루트 README §3.2–3.4, `backend/main.py` 라우트 9개와 정적 마운트 5개(`/css`, `/js`, `/assets`, `/img`, `/timeline`), `collector/*.py`, `docker/docker-compose.yml`(mariadb:10.6, python:3.10, 포트 8007).</sub>
+
+| 계층 | 파일 | 실측 |
+|---|---|---|
+| 백엔드 | `backend/main.py` · `paths.py` · `version.py` | 426줄 · FastAPI :8007, API 라우트 9개 |
+| 수집기 | `collector/*.py` 5모듈 | CourtListener API v3 조회 → CSV 빌드 · MariaDB 저장 |
+| 프런트엔드 | `index.html` · `lineage.html` · `js/app.js` · `css/style.css` | 756 · 1,377 · 4,225 · 4,766줄 |
+| 문서 | `docs/*.html` 5장 · `manual/*.md` 4개 · `docs/img/` 6개 | 2,726줄 |
+| 테스트 | `tests/test_live_cases.py` · `test_paths.py` · `test_version.py` | 테스트 함수 11개 |
+
+### 데이터 스냅샷 증가
+
+![data/aisuit_*.csv 스냅샷별 사건 행 수: 141 → 143 → 146 → 153 → 170건](figures/aisuit-dataset-growth.svg)
+
+<sub>`data/aisuit_*.csv` 5개 파일의 실제 사건 행 수를 그대로 그린 막대 차트. 마지막 두 스냅샷(05-13, 05-26)만 추출기간 머리말도 갱신되어 있습니다.</sub>
+
+### 저장소 구성
+
+![저장소 구성: frontend 9파일 11,524줄, docs 13파일 2,726줄, timeline 2/767, backend 4/479, manual 4/400, collector 6/187, tests 3/166, scripts+docker+database 4/178](figures/aisuit-repo-map.svg)
+
+<sub>2027-01-03 `cd10b48` 트리를 직접 세어 산출(`__pycache__`·`.git` 제외). 두 계열(파일 수·텍스트 줄 수)은 각자 자기 최댓값으로 정규화했습니다.</sub>
 
 ## 페이지 맵
 
@@ -113,7 +161,7 @@ flowchart LR
 ## 폴더 구조
 
 ```text
-docs/                       ← 정적 소개·매뉴얼 페이지
+docs/                       ← 정적 소개·매뉴얼 페이지 + 시각화 대시보드
 ├── README.md               ← 이 허브 문서
 ├── index.html              ← 랜딩 (소개 · 기능 · 기술 스택 · Quick Start)
 ├── user_guide.html         ← 사용자 가이드 (KO)
@@ -121,6 +169,13 @@ docs/                       ← 정적 소개·매뉴얼 페이지
 ├── api_guide.html          ← API 가이드 (KO)
 ├── api_guide_en.html       ← API 가이드 (EN)
 ├── evidence-layout.css     ← 공통 레이아웃
+├── figures/                ← SVG 대시보드 4장 + 생성기
+│   ├── make_figures.py     ← data/aisuit_*.csv를 실행 시점에 집계해 재생성
+│   ├── svgchart.py         ← 표준 라이브러리만 쓰는 SVG 헬퍼
+│   ├── aisuit-overview-dashboard.svg
+│   ├── aisuit-architecture.svg
+│   ├── aisuit-dataset-growth.svg
+│   └── aisuit-repo-map.svg
 └── img/
     ├── world_map.svg · usa-labels-boxes.svg
     └── dashboard.png · lineage.png · case_list.png · api_docs.png
